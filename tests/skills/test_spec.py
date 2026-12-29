@@ -42,9 +42,10 @@ def make_spec(**overrides: object) -> TechniqueSpec:
 
 def test_real_technique_catalog_loads_and_all_gates_fail_closed() -> None:
     library = load_techniques()
-    assert len(library) == 26
+    assert len(library) == 28
     ids = [spec.id for spec in library]
     assert len(ids) == len(set(ids))
+    assert {"cross_spit", "spike_scatter"} <= set(ids)
     for spec in library:
         assert spec.sources
         assert spec.evidence_level in set(EvidenceLevel)

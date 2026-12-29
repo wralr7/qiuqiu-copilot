@@ -1,0 +1,717 @@
+version: 1
+updated: "2026-12-30"
+source_id: USER-ORAL-2026-12-30
+source_path: docs/research/user-oral-notes-2026-12-30.md
+source_type: "用户整理的社区口述（抖音/B站/TapTap；用户消息原文整理，不是官方术语表）"
+evidence_note: "全部条目 evidence_level=community、verified_for_version=[]、source=USER-ORAL-2026-12-30。它们是社区口述/黑话归一化线索，不是官方定义，未逐项实测；不得升级为 tested，不得触发任何自动游戏宏。歧义与疑似同词异义保留在每条 ambiguities 中，待 E5/E4 分段录像和受控实验确认。"
+category_order: [mechanism, finisher, spatial, mindset, control]
+category_labels:
+  mechanism: "基础功/通用机制"
+  finisher: "终结技/吞噬终结"
+  spatial: "空间技/运球拉扯"
+  mindset: "心理战/骗球反制"
+  control: "操作与意识黑话"
+memory_framework:
+  - name: 基础功
+    category: mechanism
+    items: [分身, 中吐, 交叉合, 找合球点]
+  - name: 终结技
+    category: finisher
+    items: [侧涨, 母体, 花母, 大炮, 隐弹]
+  - name: 空间技
+    category: spatial
+    items: [弓箭, 蛇手, 冲击波, 勾球]
+  - name: 心理战
+    category: mindset
+    items: [跳骗, 反弹侧, 回马枪, 卡点反制]
+
+terms:
+  # ---------- 基础功 / 通用机制 ----------
+  - id: split
+    canonical_name: "分身"
+    aliases: ["分裂", "分球"]
+    category: mechanism
+    summary: "把自身体积拆成多颗球，用于突进、合球与吃球；基础输入动作。"
+    related_technique_ids: [split]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述只说‘分身’；具体质量阈值、分身上限、分球质量与弹射距离未实测，沿用社区/历史线索，不能当 19.6.0 已证实。"
+
+  - id: center_spit
+    canonical_name: "中吐"
+    aliases: ["中分", "原地合", "中心吐", "中心吐球"]
+    category: mechanism
+    summary: "多分身或中心目标位于中心时，停球回中后向中心吐球/合球；几乎所有花式的基础。"
+    related_technique_ids: [center_spit]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "用户口述把‘中吐 / 中分 / 原地合’并列，但是否完全等同待确认：‘中分’可能与分身数量/中分动作混淆，‘原地合’可能指原地合球而非中吐输入。"
+      - "M1 Wiki 将中吐与交叉吐区分；口述的‘原地合’是否覆盖中吐全部形态未验证。"
+      - "停球到稳定可中吐的间隔、中心偏差容差、吐球频率均未知，禁止自动脚本化。"
+
+  - id: cross_spit
+    canonical_name: "交叉吐"
+    aliases: ["交叉合", "交叉吐球"]
+    category: mechanism
+    summary: "摇杆保持在圆盘阴影范围内，让多颗分身的孢子/合球轨迹集中到目标点，而不是向外散开。"
+    related_technique_ids: [cross_spit, triangle_side_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把‘交叉吐 / 交叉合’并列；交叉合可能强调合球结果/几何，交叉吐强调吐孢子输入，是否为同一层概念待确认。"
+      - "与中吐的区别在口述中明确，但阴影区边界、摇杆幅度档和与三角侧合的输入关系未实测；本次只新增 community 占位卡 cross_spit，步骤仍为 unknown。"
+
+  - id: merge_point
+    canonical_name: "合球点"
+    aliases: ["接球点", "找合球点"]
+    category: mechanism
+    summary: "队友要合到的那颗球的位置/目标点；口述称其为现代花式的核心概念。"
+    related_technique_ids: [center_spit, straight_four_center_merge, four_way_center_merge, eight_part_center_merge, triangle_side_merge, rotation_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "这是位置/目标概念而非单一步骤动作；没有独立动作卡，暂关联到中吐与基础合球卡。"
+      - "‘找合球点’只在记忆框架出现，未给出几何定义、容差或屏幕坐标；不能当固定坐标常量。"
+
+  - id: split_scale
+    canonical_name: "四分"
+    aliases: ["八分", "十六分", "二分"]
+    category: mechanism
+    summary: "口述用四分/八分/十六分描述连续分身规模；二分等说法出现在侧涨/勾球等描述里，按上下文指分身体量。"
+    related_technique_ids: [split, straight_four_center_merge, four_way_center_merge, eight_part_center_merge, mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘四分/八分/十六分’可能指连续分身次数、形成的球数或命名形态，口述未严格区分；与 M1 卡片的‘四分中合’具体球数关系未知。"
+      - "二分母/四分母/八分母/十六分母是母体规模细分，已归入 mother_body 条目；不要与这里的数量词机械等同。"
+      - "口述‘跳二分’等短语属描述性用法，不单独建立动作；分身上限与模式例外待 19.6.0 复核。"
+
+  - id: straight_four_center_merge
+    canonical_name: "直线四分中合"
+    aliases: ["直线四分", "直线侧合"]
+    category: mechanism
+    summary: "基础合球方式之一；M1 Wiki 记为朝队友方向连续两次分身后中合，口述只列名称。"
+    related_technique_ids: [straight_four_center_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述未给步骤/时长；M1 的点击次数、停球-中吐时序与方向容差仍为 unknown，不能因口述提及而升级。"
+
+  - id: triangle_side_merge
+    canonical_name: "三角合"
+    aliases: ["三角侧合", "侧合"]
+    category: mechanism
+    summary: "基础合球方式之一；M1 称三角侧合，口述简称三角合。"
+    related_technique_ids: [triangle_side_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘三角合’是简称还是另一独立形态待确认；M1 步骤含摇杆不越阴影区，口述未重复细节，阴影边界/角度/时序未知。"
+
+  - id: rotation_merge
+    canonical_name: "旋转合"
+    aliases: ["旋转合球", "旋转中合"]
+    category: mechanism
+    summary: "基础合球方式之一；M1 描述为围绕队友多次分身并旋转摇杆后中合。"
+    related_technique_ids: [rotation_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述只列名称；旋转方向、每步角度、半径和中合切换点仍为 unknown。"
+      - "XHS 摘要曾把‘勾球’称作旋转合球；口述又把勾球描述为绕边跳二分/四分/八分/十六分，两者是否同一动作未证实。"
+
+  - id: card_timing
+    canonical_name: "卡点"
+    aliases: ["卡点反制"]
+    category: mindset
+    summary: "预判对方合球、分身、侧涨的时间点进行反打；记忆框架把‘卡点反制’归入心理战。"
+    related_technique_ids: [side_expand, side_launch, mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "卡点是时机预判意识，卡点反制是应对/反打视角；口述未区分二者，暂合并为一个条目并保留双名。"
+      - "不是独立动作卡；相关 finish 卡的时序窗口都未实测，不能据此设定自动反打时机。"
+
+  - id: overfeed_kill
+    canonical_name: "胀死"
+    aliases: ["涨死"]
+    category: mechanism
+    summary: "瞬间把体积喂到对方判定范围内直接吞掉；也写作‘涨死’。"
+    related_technique_ids: [side_expand, mother_body, side_launch, cannon]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘胀死/涨死’是同一口述结果的异体/错别字写法，口述未给判定阈值。"
+      - "这是吞噬结果/机制俗语，不是单一操作卡；与侧涨、母体、弹射等终结技的关系待 E4/E5 验证。"
+
+  - id: spike_scatter
+    canonical_name: "炸刺"
+    aliases: ["扎刺"]
+    category: mechanism
+    summary: "碰到绿刺会被扎散，常用来开视野、清障碍，也容易翻车；口述未给步骤与数值。"
+    related_technique_ids: [spike_scatter]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘炸刺’与‘炸刺开视野’底层相近但目的不同：前者可泛指撞刺，后者是主动换视野的战术；本文件分开两个条目。"
+      - "M1 Wiki 提及主动分身/扎刺会重置合球冷却；口述未涉及数值与冷却，本次只新增 community 占位卡 spike_scatter，步骤 unknown。"
+
+  # ---------- 终结技 / 吞噬终结 ----------
+  - id: side_expand
+    canonical_name: "侧涨"
+    aliases: ["侧胀", "测涨", "二分侧", "四分侧", "留球侧涨"]
+    category: finisher
+    summary: "你比对方大但正面一口吃不掉时，让队友小球贴到对方侧边，自己从侧面分身并瞬间合给队友，使队友突然变大吞掉对方。"
+    related_technique_ids: [side_expand, triangle_side_merge, straight_four_center_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘侧涨/侧胀/测涨’是同一口述动作的异体/同音写法（涨/胀/测），规范化 canonical 采用‘侧涨’，M1 卡名使用‘侧胀’。"
+      - "‘二分侧、四分侧、留球侧涨’是规模/留球细分，是否都用同一状态机、与 M1 side_expand 的三角侧合/直线四分搭配是否等价未验证。"
+      - "口述称最主流；主流程度不是证据等级，仍为 community、verified 为空，时序/距离/成功率未知。"
+
+  - id: mother_body
+    canonical_name: "母体"
+    aliases: ["基础母体", "二分母", "四分母", "八分母", "十六分母", "垫球"]
+    category: finisher
+    summary: "队友贴在敌人附近，你分出去后快速合给队友，队友像‘母体’一样瞬间胀大吞人；十六分母用于远距离冲过去。"
+    related_technique_ids: [mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘二分母/四分母/八分母/十六分母’按分身规模区分母体，但各档形成球数、质量门槛与‘十六分’是否受 16 上限约束未知。"
+      - "口述把‘基础母体’作为母体同义/基础档；M1 母体卡未区分档位，未给出完整几何/时序，禁止外推为脚本。"
+
+  - id: flower_mother_body
+    canonical_name: "花母"
+    aliases: ["花式母体", "三角母", "交叉花母", "三角侧合型母体"]
+    category: finisher
+    summary: "不走死板直线的母体变体，用三角、交叉、贴边方式完成母体，更难预判。"
+    related_technique_ids: [flower_mother_body, triangle_side_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "M1 把花式母体描述为三角侧合型母体；口述增列‘三角母、交叉花母’，其中‘交叉花母’可能暗示额外交叉变体，未证实。"
+      - "口述把花母列入终结技记忆框架；具体与三角侧合/母体卡的复用程度、精确时序未知。"
+
+  - id: reverse_mother
+    canonical_name: "反母"
+    aliases: ["反向母体", "反母体"]
+    category: finisher
+    summary: "被敌人从后面追时，反向调整合球方向再打回去的母体变体。"
+    related_technique_ids: [mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述只有原理级描述；没有独立动作卡，暂关联母体卡，反向方向/时机/是否要求转身均 unknown。"
+
+  - id: jump_mother
+    canonical_name: "跳母"
+    aliases: ["跳母体"]
+    category: finisher
+    summary: "带跳跃式假动作的母体，先骗对方走位再合。"
+    related_technique_ids: [mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘跳跃式假动作’是真实位移跳跃还是摇杆/分身节奏骗位，口述未给定义；无独立卡，暂关联母体卡，待 E5。"
+
+  - id: launch_mother
+    canonical_name: "抽母"
+    aliases: ["弹出去母体"]
+    category: finisher
+    summary: "在母体基础上加弹射，把球弹出去再合。"
+    related_technique_ids: [mother_body, launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把抽母描述为母体+弹射；与既有 launch 子类的输入顺序和爆炸点未定义，无独立卡。"
+
+  - id: countdown_flower_mother
+    canonical_name: "倒计时"
+    aliases: ["远距离花母"]
+    category: finisher
+    summary: "距离拉远，四分扑到敌人边缘的合球点再合，像倒数到点爆发；口述又称远距离花母。"
+    related_technique_ids: [flower_mother_body, mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "名称‘倒计时’与操作黑话‘倒数（听指令）’近似但不同：前者是远距离花母技法，后者是 3-2-1 同步口令；严禁按字符串混为同一意图。"
+      - "口述未给距离、‘四分’是否等于连续两次分身、扑点与合球时机；无独立卡，待 E5。"
+
+  - id: cannon
+    canonical_name: "大炮"
+    aliases: ["弹射大炮", "体内炮", "体外炮"]
+    category: finisher
+    summary: "队友藏在你体内或贴近，向敌人弹出，你同步给球，像炮弹一样轰出去。"
+    related_technique_ids: [cannon, hidden_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把‘弹射大炮、体内炮、体外炮’列为大炮别名/细分；M1 进阶文档曾把大炮描述为隐弹的一种，而口述把大炮与隐弹分列——层级冲突保留，不合并。"
+      - "体内炮/体外炮的输入差异、重叠容差和快速分身次数 unknown；WIKI 摘要仅提到两词，无步骤。"
+
+  - id: launch_side_expand
+    canonical_name: "弹侧"
+    aliases: ["弹射侧涨"]
+    category: finisher
+    summary: "小球从侧面跳进敌人边缘，队友中推形成侧涨；前摇明显，容易被卡点。"
+    related_technique_ids: [side_expand, side_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘弹侧/弹射侧涨’是侧涨+弹射组合还是独立终结技，口述未分层；可能被误叫‘侧射’，归并前需 E5 确认。"
+      - "前摇时长、跳跃/中推几何和卡点窗口均无实测。"
+
+  - id: feint_side_expand
+    canonical_name: "反弹侧"
+    aliases: []
+    category: mindset
+    summary: "做侧面假动作，队友实际合给你后面那颗球，敢卡点的敌人会被反吃。"
+    related_technique_ids: [side_expand]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "原表列在‘吞噬终结类’，记忆框架又把它归入‘心理战’；本文件 category 采用心理战并保留该冲突。"
+      - "‘反弹侧’易被误解为物理反弹或与‘弹侧/反侧射’混用；口述未给步骤，无独立卡。"
+
+  - id: hidden_launch
+    canonical_name: "隐弹"
+    aliases: ["隐身弹射"]
+    category: finisher
+    summary: "约 1/4 球藏进队友体内，从敌人和队友的缝里弹出，再侧涨，主打突然性。"
+    related_technique_ids: [hidden_launch, cannon]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述给出‘约 1/4 球’与‘从缝里弹出再侧涨’，M1 只说小球躲大球内分身飞出+队友合球；比例和收尾侧涨未验证。"
+      - "M1 文档把大炮归为隐弹子类，口述却与大炮分列；与 cannon 的层级关系待 E5 统一。"
+
+  - id: jump_feint
+    canonical_name: "跳骗"
+    aliases: []
+    category: mindset
+    summary: "一半球跳出到敌人眼前做假动作，立刻回原位，队友在原位合球反杀。"
+    related_technique_ids: [side_expand, mother_body]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "原表列在吞噬终结类，记忆框架列为心理战；category 采用心理战。"
+      - "‘一半球’是质量一半还是分身一半、如何回原位、与跳母/反弹侧区别均未实测；无独立卡。"
+
+  - id: cross_side_expand
+    canonical_name: "十字架"
+    aliases: ["十字侧涨"]
+    category: finisher
+    summary: "合球轨迹呈十字，多视为侧涨的特殊形态。"
+    related_technique_ids: [side_expand]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述称‘多视为’侧涨特殊形态，说明归类本身不确定；十字轨迹是两次分身夹角还是喂球轨迹未知，无独立卡。"
+
+  - id: immortal_guide
+    canonical_name: "仙人指路"
+    aliases: ["十六分指路"]
+    category: finisher
+    summary: "十六分朝一个方向冲，再快速把孢子集中吐到一个点，很吃手速。"
+    related_technique_ids: [immortal_guide, ball_lock]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述说‘快速把孢子集中吐到一个点’，M1 Wiki 说直线十六分后交叉吐、队友分身捡起，主要用于骗球；‘集中吐’是否等于交叉吐、主要用途是否骗球待 E5 核实。"
+      - "十六分是否受普通 16 分身上限约束、模式例外与手速门槛未知。"
+
+  - id: corner_swallow
+    canonical_name: "拐弯吞杀"
+    aliases: ["体内拐", "体外拐", "拐弯"]
+    category: finisher
+    summary: "分身先直线，再拐到敌人边缘；体内拐是合给内侧点，体外拐是合给外侧点。"
+    related_technique_ids: [side_expand, side_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘体内拐/体外拐’与‘体内炮/体外炮’名称近似但属于不同描述，禁止按字符串合并。"
+      - "拐弯角度、内外侧点定义、与侧涨/弹射的差异未给，无独立卡。"
+
+  # ---------- 空间技 / 运球拉扯 ----------
+  - id: bow_arrow
+    canonical_name: "弓箭"
+    aliases: ["贴边射分", "弓箭打法"]
+    category: spatial
+    summary: "贴边四分把‘箭’射向队友前面的合球点，适合拉开距离、打开视野。"
+    related_technique_ids: [bow_arrow, triangle_side_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述强调‘贴边四分’射向队友前方合球点；M1 Wiki 把弓箭定义为母体升级版、短时间远距离转移大球；WECHAT 摘要只提三角合球阴影区。三者是同一动作的不同侧面还是不同变体未证实。"
+      - "完整输入序列、四分数目、角度/距离、是否要求三角侧合与分身上限均 unknown；现有 bow_arrow 卡保持 community、verified 为空。"
+
+  - id: shooting
+    canonical_name: "射击"
+    aliases: ["内吐射击"]
+    category: spatial
+    summary: "周围安全时快速运球推进，团战常用。"
+    related_technique_ids: [shooting]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述描述为安全时快速运球推进；M1 Wiki 的射击是小体重玩家前分、大球队友前十六分、中吐合球，并称依赖账号‘内吐’，两者可能不是同一完整含义。"
+      - "‘内吐’账号属性未在 19.6.0 验证；口述未提内吐，不得据此升级或自动执行。"
+
+  - id: side_shot
+    canonical_name: "侧射"
+    aliases: []
+    category: spatial
+    summary: "带骗球性质的空间运球；口述把反侧射作为其反向版本。"
+    related_technique_ids: [side_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "同名冲突：M1 的 side_launch（侧射）是弹射子类——大球队友在侧方给小球队友合球；口述的侧射是带骗球性质的空间运球。二者是否同一动作未证实，暂只关联现有 side_launch。"
+      - "‘侧射’与‘弹侧/侧涨/反侧射’边界不清，口述未给步骤；禁止仅凭同名合并。"
+
+  - id: reverse_side_launch
+    canonical_name: "反侧射"
+    aliases: ["反侧"]
+    category: spatial
+    summary: "反向版本的侧射，带骗球性质的空间运球。"
+    related_technique_ids: [side_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述未给输入步骤；与‘反弹侧’‘反勾’‘回马枪’等反向动作的边界未知；暂无独立卡，仅关联 side_launch 家族。"
+
+  - id: hook_ball
+    canonical_name: "勾球"
+    aliases: ["钩球", "跳勾", "四分钩球"]
+    category: spatial
+    summary: "小母球绕队友边缘跳二分、四分、八分、十六分，把球勾出来，难度高。"
+    related_technique_ids: [four_quarter_hook, rotation_merge, ball_lock]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把‘勾球/跳勾/四分钩球’视为同族并描述为绕边跳二分/四分/八分/十六分；XHS 摘要却说‘勾球=旋转合球+注意队友分身、锁球、点吐’，两者动作形态冲突，未证实谁对。"
+      - "‘钩球’与‘勾球’为同音异体写法；勾球是否必须四分、是否等同旋转合球+锁球+点吐均待 E5；现有 four_quarter_hook 卡保持 hypothesis、verified 为空。"
+
+  - id: reverse_hook
+    canonical_name: "反勾"
+    aliases: []
+    category: spatial
+    summary: "反向勾球，用来骗对方掏球。"
+    related_technique_ids: [four_quarter_hook]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述只有一句用途；反向方向、与普通勾球的差异、是否能骗到掏球均未验证；暂关联 four_quarter_hook，不新增独立卡。"
+
+  - id: snake_hand
+    canonical_name: "蛇手"
+    aliases: ["直蛇手", "旋转蛇手"]
+    category: spatial
+    summary: "连续‘脚’：先吃队友分身，再避开母球，最后用弧度合回去，用于带球突进。"
+    related_technique_ids: [snake_hand, launch, outer_wrap]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把它描述为连续三步式‘脚’与弧度回收；M1 Wiki 说操作不唯一、通常侧前方分身后旋转合球或冲球给队友；口述还列‘直蛇手、旋转蛇手、外包蛇手’细分。"
+      - "‘外包蛇手’被口述列为蛇手子类，但本文件把‘外包/外包蛇手’单列 outer_wrap 条目（与 XHS ‘外包旋转蛇手’摘要一致）；是否同一动作待 E5，不能合并。"
+      - "蛇手究竟是一个动作还是动作族，M1 已标为开放问题；步数、角度、收尾一律未知。"
+
+  - id: outer_wrap
+    canonical_name: "外包"
+    aliases: ["外包蛇手", "外包旋转蛇手"]
+    category: spatial
+    summary: "社区口述把‘外包蛇手’与蛇手并列；XHS 摘要提到稍微斜着打再反方向绕，可帮队友清分身。"
+    related_technique_ids: [outer_wrap, snake_hand]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把‘外包蛇手’列为蛇手子类，但没有说明外包是否为独立动作；XHS 摘要将‘外包’与‘旋转蛇手’连用，M1 把 outer_wrap 与 snake_hand 分列——三者关系未证实。"
+      - "现有 outer_wrap 卡保持 hypothesis、verified 为空；斜角、反向绕半径/次数、收尾中合方式仍 unknown。"
+
+  - id: shockwave_spread
+    canonical_name: "拉菲冲击波"
+    aliases: ["冲击波"]
+    category: spatial
+    summary: "大球向一侧展开，制造视野和压迫感，方便捋球、连招。"
+    related_technique_ids: [snake_hand, side_expand]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘拉菲’可能是主播/社区冠名而非官方术语；‘冲击波’与‘拉菲冲击波’是否完全同义、是否只是侧向展开的泛称未知。"
+      - "无对应 M1/新增独立卡，仅关联空间展开/蛇手家族；方向、幅度、视野效果未实测。"
+
+  - id: leave_ball_quick_merge
+    canonical_name: "留球秒合"
+    aliases: ["留球", "对流球"]
+    category: spatial
+    summary: "主动留一颗球在指定位置，队友从别的方向合给它，灵活接花式。"
+    related_technique_ids: [spit, center_spit]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘留球’一词与 commands.zh.yaml 的 hold_ball 意图（保留质量/形态）同词不同层：口述留球秒合强调留一颗球作接应点，不可自动按同一意图执行。"
+      - "留几颗/何时留/如何与‘留球侧涨’‘对流球’区分未说明；无独立卡，暂关联吐球/中吐。"
+
+  - id: back_lean_merge
+    canonical_name: "后仰"
+    aliases: ["后仰悬空锁", "悬空锁"]
+    category: spatial
+    summary: "不靠正面对齐，用后仰轨迹接球，甚至有分身时也能合。"
+    related_technique_ids: [center_spit, triangle_side_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述把‘后仰/后仰悬空锁/悬空锁’列在一起；‘悬空锁’是否与既有 ball_lock（锁球）相关或同名异招未证实，禁止按‘锁’字合并。"
+      - "后仰轨迹方向、是否有空中/悬空判定、分身时如何合均 unknown；无独立卡。"
+
+  - id: return_strike
+    canonical_name: "回马枪"
+    aliases: []
+    category: mindset
+    summary: "假装离开，突然回头反打，骗对方追球员。"
+    related_technique_ids: [side_expand, side_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "原表列在‘运球、空间、拉扯类’，记忆框架把回马枪归入‘心理战’；本文件 category 采用心理战并保留该冲突。"
+      - "口述只有一句话，无输入序列和判定；无独立卡，不设自动反打。"
+
+  - id: inertia_pull
+    canonical_name: "拉扯"
+    aliases: ["惯性拉扯", "捋球", "聚球"]
+    category: spatial
+    summary: "向外扯出中星球再中吐，整理乱球、调整节奏。"
+    related_technique_ids: [center_spit, spit]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘拉扯/惯性拉扯/捋球/聚球’是否完全同义、‘中星球’具体指哪一批分身/孢子未定义；冲击波的描述也提到‘捋球’，上下文可能不同。"
+      - "与停球、摇杆回中、中吐的关系未知；无独立卡。"
+
+  - id: pick_off_cells
+    canonical_name: "掏球"
+    aliases: []
+    category: spatial
+    summary: "去吃对方小分身、母球，是高风险反制。"
+    related_technique_ids: [split, ball_lock]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘掏球’是战术/反制行为，不是单一动作；与‘勾球把球勾出来’、‘锁球’是否有关联未证实。"
+      - "目标选择、体重门槛、风险窗口均未知；无独立卡。"
+
+  - id: teleport_launch
+    canonical_name: "瞬移"
+    aliases: ["弹射瞬移"]
+    category: spatial
+    summary: "分身加合球在短时间内移动一大段，用于追杀或逃跑；口述称其为老说法。"
+    related_technique_ids: [teleport_launch, launch, bow_arrow]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "双含义冲突：M1 的 teleport_launch 是弹射子类——两玩家一条直线向前弹射；口述把‘瞬移’描述为老说法/统称——分身+合球短时间长距离位移。二者可能部分重叠但不等同。"
+      - "与弓箭（远距离转移）、大炮/弹射的边界未验证；现有 teleport_launch 卡保持 community、verified 为空。"
+
+  # ---------- 操作与意识黑话 ----------
+  - id: big_joystick
+    canonical_name: "大摇杆"
+    aliases: []
+    category: control
+    summary: "口述称大摇杆好练、稳；属于操作映射经验。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘大摇杆’不是 E0 官方设置页确认过的标签（官方可见有摇杆区域/灵敏度/响应速度等）；它具体指摇杆区域、触摸幅度还是灵敏度档位未定义，未验证。"
+
+  - id: small_joystick
+    canonical_name: "小摇杆"
+    aliases: []
+    category: control
+    summary: "口述称小摇杆上限高，适合连屏和精细勾球；属于操作映射经验。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘小摇杆’与‘连屏’的关系、对应官方哪项设置未确认；高上限说法是个体经验，未做受控对照。"
+
+  - id: linked_screen
+    canonical_name: "连屏"
+    aliases: []
+    category: control
+    summary: "手指和球的操作映射更紧凑，口述称上限高。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘连屏’不是 E0 调研确认的官方设置名；可能涉及摇杆区域/全屏映射/设备投屏方式，需后续客户端与操作定义复核。"
+
+  - id: off_screen
+    canonical_name: "离屏"
+    aliases: []
+    category: control
+    summary: "口述称离屏更符合新手习惯，与连屏相对。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘离屏’与‘连屏’的操作系统/客户端含义未定义，可能与官方设置项无直接对应；不得据此改设备设置。"
+
+  - id: single_command_play
+    canonical_name: "单动打法"
+    aliases: []
+    category: control
+    summary: "一个指挥核心发指令，辅助负责运球、格挡、执行花式。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "这是行为角色分工，不是官方职业；与 M1 commands.zh.yaml 的 support/commander 角色契约相近但不完全同义；不能假定每局固定一人指挥。"
+
+  - id: blocking
+    canonical_name: "格挡"
+    aliases: []
+    category: control
+    summary: "用球挡住路线，保护队友或限制敌人。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "没有对应技术卡或输入步骤；球体碰撞/吞食规则下‘挡住’是否可行与体重差有关，未知。"
+
+  - id: listen_commands
+    canonical_name: "听指令"
+    aliases: ["倒数"]
+    category: control
+    summary: "指挥喊‘3、2、1’后同步大炮、侧射、花母等终结技。"
+    related_technique_ids: [cannon, side_launch, flower_mother_body, side_expand]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "‘倒数’是同步口令，与终结技名称‘倒计时（远距离花母）’并非同义；语音识别/意图层必须区分，不得只按同音匹配到技能。"
+      - "口述称倒数同步大炮/侧射/花母；同步精度、延迟、语音通道未验证；实时热路径仍禁止未验证宏。"
+
+  - id: spike_vision
+    canonical_name: "炸刺开视野"
+    aliases: []
+    category: control
+    summary: "故意碰刺散开，换取周围信息；口述列为意识黑话。"
+    related_technique_ids: [spike_scatter]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "与‘炸刺’共享底层碰撞动作，但目的不同（换视野/清障碍 vs 泛指撞刺）；风险、散开后的可回收性、是否值得均未量化。"
+
+  - id: bluff_fail
+    canonical_name: "诈胡"
+    aliases: []
+    category: control
+    summary: "看起来要成，结果因为前摇或被卡点失败；口述用于形容失败形态。"
+    related_technique_ids: []
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "这是失败状态黑话，不是动作或可执行技巧；可能与相声/麻将‘诈和’用法相关，口述未解释词源，不追求真实来源推断。"
+
+  # ---------- 记忆框架标签 ----------
+  - id: fundamentals
+    canonical_name: "基础功"
+    aliases: []
+    category: mechanism
+    summary: "四类记忆框架之一：分身、中吐、交叉合、找合球点。"
+    related_technique_ids: [split, center_spit, cross_spit, straight_four_center_merge, triangle_side_merge, rotation_merge]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "记忆框架是口述分类，不是官方课程或等级；是否还有停球/摇杆/吐球等基础未列项，口述只列四项。"
+
+  - id: finishers
+    canonical_name: "终结技"
+    aliases: []
+    category: finisher
+    summary: "四类记忆框架之一：侧涨、母体、花母、大炮、隐弹。"
+    related_technique_ids: [side_expand, mother_body, flower_mother_body, cannon, hidden_launch]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "框架只列五个代表；终结技表还包含反母/跳母/抽母/倒计时/弹侧/反弹侧/跳骗/十字架/仙人指路/拐弯吞杀，分类边界不封闭。"
+
+  - id: spatial_play
+    canonical_name: "空间技"
+    aliases: []
+    category: spatial
+    summary: "四类记忆框架之一：弓箭、蛇手、冲击波、勾球。"
+    related_technique_ids: [bow_arrow, snake_hand, four_quarter_hook, immortal_guide]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "记忆框架用‘冲击波’指代‘拉菲冲击波’；框架只列四个代表，与‘运球、空间、拉扯类’整张表不完全一致。"
+
+  - id: mind_games
+    canonical_name: "心理战"
+    aliases: []
+    category: mindset
+    summary: "四类记忆框架之一：跳骗、反弹侧、回马枪、卡点反制。"
+    related_technique_ids: [side_expand, mother_body, four_quarter_hook]
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-2026-12-30
+    ambiguities:
+      - "口述表格把跳骗/反弹侧归入吞噬终结类、回马枪归入空间拉扯类，记忆框架又把它们归心理战；分类存在交叉，本文件以记忆框架为主并保留原表冲突。"

@@ -91,8 +91,8 @@ techniques:
     timings: {}
     success: ["中心球或中心队友持续增大", "外围分身同步缩小", "主要孢子落入中心目标"]
     failures: ["停球不充分", "中心目标不居中", "把交叉吐误当中吐", "被敌人抢食", "分身数量或质量不足"]
-    sources: [WIKI-ADV]
-    open_questions: ["停球到稳定可中吐的间隔", "中心偏差容差", "吐球频率与质量转移率", "被抢食时的中断条件"]
+    sources: [WIKI-ADV, USER-ORAL-2026-12-30]
+    open_questions: ["停球到稳定可中吐的间隔", "中心偏差容差", "吐球频率与质量转移率", "被抢食时的中断条件", "用户口述的‘中分/原地合’是否与中吐完全等同（中分/原地合可能另指分身体量或原地合球）"]
 
   - id: straight_four_center_merge
     name: "直线四分中合"
@@ -186,7 +186,7 @@ techniques:
   # ---------- 重点高阶：证据缺口 ----------
   - id: four_quarter_hook
     name: "四分钩球"
-    aliases: ["勾球", "钩球", "四分钩球"]
+    aliases: ["勾球", "钩球", "四分钩球", "跳勾"]
     evidence_level: hypothesis
     verified_for_version: []
     preconditions: ["unknown；需先在E5确认模式、站位与完整输入序列"]
@@ -198,12 +198,12 @@ techniques:
     timings: {}
     success: ["unknown；需依据完整信号录像先定义成功谓词"]
     failures: ["队友分身未全部覆盖，残留球在敌方一侧", "优先级竞争失败", "分身上限/冷却/延迟导致错位", "目标模式可能不支持该形态"]
-    sources: [XHS-HOOK-SNIPPET, WIKI-COMBO]
-    open_questions: ["是否等同于旋转合球+锁球+点吐的组合", "四分具体几何与方向", "点吐次数/频率", "适用模式与账号前提"]
+    sources: [XHS-HOOK-SNIPPET, WIKI-COMBO, USER-ORAL-2026-12-30]
+    open_questions: ["是否等同于旋转合球+锁球+点吐的组合", "四分具体几何与方向", "点吐次数/频率", "适用模式与账号前提", "用户口述称勾球/跳勾为小母球绕队友边缘跳二分/四分/八分/十六分，与 XHS 摘要‘勾球=旋转合球’冲突；二者是否同一动作待 E5"]
 
   - id: outer_wrap
     name: "外包"
-    aliases: ["外包", "外包旋转蛇手"]
+    aliases: ["外包", "外包旋转蛇手", "外包蛇手"]
     evidence_level: hypothesis
     verified_for_version: []
     preconditions: ["unknown；需先确认是否与旋转蛇手同族及适用模式"]
@@ -215,12 +215,12 @@ techniques:
     timings: {}
     success: ["unknown；候选谓词为队友分身被清掉并收到质量，但需E5确认"]
     failures: ["反向绕失败导致自身散落", "队友分身未清完", "被敌人卡点", "与旋转蛇手/勾球概念混淆"]
-    sources: [XHS-WAIBAG-SNIPPET, WIKI-FANCY]
-    open_questions: ["外包与旋转蛇手是否同一动作的不同说法", "斜向角度、反向绕半径/次数、收尾中合方式", "目标模式支持情况"]
+    sources: [XHS-WAIBAG-SNIPPET, WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["外包与旋转蛇手是否同一动作的不同说法", "斜向角度、反向绕半径/次数、收尾中合方式", "目标模式支持情况", "用户口述把‘外包蛇手’列为蛇手子类；外包是否独立于 snake_hand 待 E5 确认"]
 
   - id: bow_arrow
     name: "弓箭"
-    aliases: ["弓箭", "弓箭打法"]
+    aliases: ["弓箭", "弓箭打法", "贴边射分"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["团队协作", "来源称用于短时间远距离转移大球", "完整站位/时序unknown"]
@@ -234,13 +234,13 @@ techniques:
     timings: {}
     success: ["大球在短时间内明显远距离转移", "目标队友/敌人状态符合预定用途", "残球和暴露风险可控"]
     failures: ["摇杆越过阴影区导致不交叉", "时机/方向错误被拦截", "残球未回收", "模式或队形不支持"]
-    sources: [WIKI-FANCY, WECHAT-FANCY]
-    open_questions: ["完整步骤与各阶段时序", "与母体/三角侧合/瞬移的准确关系", "距离/弧度/摇杆幅度容差", "与16分/分身上限的关系"]
+    sources: [WIKI-FANCY, WECHAT-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["完整步骤与各阶段时序", "与母体/三角侧合/瞬移的准确关系", "距离/弧度/摇杆幅度容差", "与16分/分身上限的关系", "用户口述‘贴边射分：贴边四分把箭射向队友前面的合球点’与 Wiki‘母体升级版/远距离转移大球’是否为同一动作待 E5"]
 
   # ---------- 其余高阶概览 ----------
   - id: side_expand
     name: "侧胀"
-    aliases: ["侧合", "侧胀打法", "side expand"]
+    aliases: ["侧合", "侧胀打法", "side expand", "侧涨", "测涨", "二分侧", "四分侧", "留球侧涨"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["队友体重小于对手", "队友已贴近对手", "喂球者能快速侧合"]
@@ -254,12 +254,12 @@ techniques:
     timings: {}
     success: ["队友在被反吃前完成膨胀并吞噬对手"]
     failures: ["队友先被吃", "侧合太慢被一锅端", "使用直线/三角形态不当", "被第三方打断"]
-    sources: [WIKI-FANCY]
-    open_questions: ["三角侧合 vs 直线四分中合的成功率差异", "敌人反应窗口", "体重差范围", "与内/外吐的关系"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["三角侧合 vs 直线四分中合的成功率差异", "敌人反应窗口", "体重差范围", "与内/外吐的关系", "用户口述‘侧涨/侧胀/测涨’及二分侧/四分侧/留球侧涨细分是否共用同一状态机待 E5"]
 
   - id: mother_body
     name: "母体"
-    aliases: ["垫球", "mother body"]
+    aliases: ["垫球", "mother body", "基础母体", "二分母", "四分母", "八分母", "十六分母"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["团队协作", "队友准备向对手分身", "喂球者能在队友与对手间快速铺垫"]
@@ -273,12 +273,12 @@ techniques:
     timings: {}
     success: ["队友刚分出的球瞬间变大并吃掉对手"]
     failures: ["铺垫位置/时机错误", "队友分身被提前吃", "中合太慢", "被第三方干扰"]
-    sources: [WIKI-FANCY]
-    open_questions: ["队友与对手距离窗口", "喂球者站位与分身朝向", "中合点击时序", "与弹射/侧胀的成功率对比"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["队友与对手距离窗口", "喂球者站位与分身朝向", "中合点击时序", "与弹射/侧胀的成功率对比", "二分母/四分母/八分母/十六分母各档的球数、质量门槛与十六分限制 unknown"]
 
   - id: flower_mother_body
     name: "花式母体"
-    aliases: ["花母", "三角侧合型母体"]
+    aliases: ["花母", "三角侧合型母体", "花式母体", "三角母", "交叉花母"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["团队协作", "一玩家会做三角侧合", "另一玩家能朝同一点分身"]
@@ -290,8 +290,8 @@ techniques:
     timings: {}
     success: ["两人动作在同一目标点同步", "另一玩家分身瞬间变大"]
     failures: ["目标点不一致", "时机错位", "精度不足", "被敌人打断"]
-    sources: [WIKI-FANCY]
-    open_questions: ["目标点选择与同步容差", "两人站位/朝向", "与普通母体的质量门槛区别"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["目标点选择与同步容差", "两人站位/朝向", "与普通母体的质量门槛区别", "口述‘交叉花母’是否为三角侧合型母体之外的交叉变体 unknown"]
 
   - id: launch
     name: "弹射"
@@ -322,8 +322,8 @@ techniques:
     timings: {}
     success: ["小球队友分身获得质量并吞噬对手"]
     failures: ["侧方角度过偏", "合球时机不对", "被敌人先手"]
-    sources: [WIKI-FANCY]
-    open_questions: ["站位角度/距离", "与三角侧合的精确组合时序", "与直线弹射的差异"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["站位角度/距离", "与三角侧合的精确组合时序", "与直线弹射的差异", "同名冲突：用户口述的‘侧射’是带骗球性质的空间运球，与本卡弹射子类定义可能不同；‘反侧射/反侧’是否独立待 E5"]
 
   - id: teleport_launch
     name: "瞬移"
@@ -337,8 +337,8 @@ techniques:
     timings: {}
     success: ["大球位置快速前移", "用于逃跑/转移/偷队友或卡点达到目的"]
     failures: ["直线不齐", "时机错位", "被敌人拦截", "残球暴露"]
-    sources: [WIKI-FANCY]
-    open_questions: ["两人前后顺序与距离", "共用时/位移", "与弓箭/大炮的边界"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["两人前后顺序与距离", "共用时/位移", "与弓箭/大炮的边界", "用户口述把‘瞬移’当老说法/统称（分身+合球短时大位移），与本卡两玩家直线弹射是否同一动作待 E5"]
 
   - id: hidden_launch
     name: "隐弹"
@@ -354,12 +354,12 @@ techniques:
     timings: {}
     success: ["小球分身飞出后迅速变大并吞噬对手"]
     failures: ["小球被提前发现", "合球速度不够", "精度偏差被一锅端", "重叠状态不稳"]
-    sources: [WIKI-FANCY]
-    open_questions: ["躲藏/重叠容差", "大球到小球的传球时序", "失败的反制形态"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["躲藏/重叠容差", "大球到小球的传球时序", "失败的反制形态", "用户口述称约 1/4 球藏进队友体内并从缝隙弹出再侧涨；比例与收尾未验证", "口述把大炮与隐弹分列，而 M1 文档把大炮归为隐弹子类，层级待 E5 统一"]
 
   - id: cannon
     name: "大炮"
-    aliases: ["体内炮", "体外炮", "cannon"]
+    aliases: ["体内炮", "体外炮", "cannon", "弹射大炮"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["两个差不多大的球重叠", "队友准备分身飞出", "玩家能快速分身/合球给队友"]
@@ -373,8 +373,8 @@ techniques:
     timings: {}
     success: ["队友分身瞬间变大并吞噬对手"]
     failures: ["重叠/时机不准", "合球给错球", "被敌人打断", "精度不足"]
-    sources: [WIKI-FANCY, WECHAT-FANCY]
-    open_questions: ["体内炮/体外炮具体区别", "重叠半径/方向", "快速分身次数与时序"]
+    sources: [WIKI-FANCY, WECHAT-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["体内炮/体外炮具体区别", "重叠半径/方向", "快速分身次数与时序", "用户口述把弹射大炮/体内炮/体外炮列为大炮别名并单列隐弹；与 M1‘大炮是隐弹一种’层级冲突"]
 
   - id: immortal_guide
     name: "仙人指路"
@@ -390,8 +390,8 @@ techniques:
     timings: {}
     success: ["骗球成功或完成快速合球", "未因无视野被反吃"]
     failures: ["分身到上限/被敌人利用", "无视野时十六分进肚", "交叉吐轨迹偏外", "队友未接住"]
-    sources: [WIKI-FANCY]
-    open_questions: ["16分在当前模式/上限下是否成立", "交叉吐幅度", "队友接球队形", "实战骗球成功判据"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["16分在当前模式/上限下是否成立", "交叉吐幅度", "队友接球队形", "实战骗球成功判据", "口述称快速把孢子集中吐到一个点，与 Wiki 交叉吐/队友分身穿插捡球/骗球用途是否一致待 E5"]
 
   - id: shooting
     name: "射击"
@@ -409,8 +409,8 @@ techniques:
     timings: {}
     success: ["小球队友快速获得质量/位移符合预期"]
     failures: ["小球无内吐", "大球分身数量不足或方向错", "中吐落点偏离", "超过分身上限"]
-    sources: [WIKI-FANCY]
-    open_questions: ["19.6.0仍是否要求内吐", "小球体重范围", "大球十六分在当前模式是否可行", "双方距离与角度"]
+    sources: [WIKI-FANCY, USER-ORAL-2026-12-30]
+    open_questions: ["19.6.0仍是否要求内吐", "小球体重范围", "大球十六分在当前模式是否可行", "双方距离与角度", "口述称射击是周围安全时快速运球推进，与 Wiki 内吐合球定义是否同一动作待 E5"]
 
   - id: fixed_point_spit
     name: "定点吐"
@@ -433,7 +433,7 @@ techniques:
 
   - id: snake_hand
     name: "蛇手"
-    aliases: ["旋转蛇手", "snake hand"]
+    aliases: ["旋转蛇手", "snake hand", "直蛇手", "外包蛇手"]
     evidence_level: community
     verified_for_version: []
     preconditions: ["高阶团队协作", "操作不唯一", "来源称需要较高难度与配合"]
@@ -445,8 +445,8 @@ techniques:
     timings: {}
     success: ["成功清分身/喂球给队友或达成战术目的"]
     failures: ["动作不唯一导致形态失配", "被卡点/反吃", "与外包/钩球混淆", "残球散落"]
-    sources: [WIKI-FANCY, XHS-WAIBAG-SNIPPET]
-    open_questions: ["是否应拆成多个子型", "侧前方角度/距离", "旋转合球与冲球两种收尾的成功条件"]
+    sources: [WIKI-FANCY, XHS-WAIBAG-SNIPPET, USER-ORAL-2026-12-30]
+    open_questions: ["是否应拆成多个子型", "侧前方角度/距离", "旋转合球与冲球两种收尾的成功条件", "口述称连续‘脚’：吃队友分身→避开母球→弧度合回；与 Wiki 侧前方分身+旋转合球/冲球的描述是否一致待 E5", "口述把外包蛇手列为蛇手子类，与独立 outer_wrap 卡关系待 E5"]
 
   - id: ball_lock
     name: "锁球"
@@ -464,3 +464,36 @@ techniques:
     failures: ["执行者并非低赛季/无内吐", "目标模式不允许", "16分受上限影响", "账号优先级解释错误", "被敌人抢食"]
     sources: [WIKI-FANCY, OFFICIAL-2025-12]
     open_questions: ["19.6.0模式/账号规则是否仍成立", "“旋转16分”与16上限/模式例外关系", "动态优先是否影响锁球", "具体起点、旋转角和吐球时序"]
+
+  # ---------- M3D 社区口述补充卡（community；未实测，仅作术语引用占位，禁止自动执行） ----------
+  - id: cross_spit
+    name: "交叉吐"
+    aliases: ["交叉合", "交叉吐球"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["有多个分身或单侧目标", "需先标定摇杆幅度/圆盘阴影边界（unknown；待 E4/E2）"]
+    phases:
+      - step: "口述/来源概述"
+        detail: "WIKI-ADV 记载通过较小摇杆幅度使多个分身的孢子轨迹集中到单侧目标点；用户口述强调摇杆保持在圆盘阴影范围内，让多颗分身精准合到目标点。"
+      - step: "完整输入序列"
+        detail: "unknown；具体停球、摇杆幅度/阴影边界、吐球或分身步骤与时序未在 19.6.0 逐帧验证。"
+    timings: {}
+    success: ["目标点接到主要质量且轨迹不外散（候选；待 E4/E5 定义）"]
+    failures: ["摇杆超出阴影区不交叉", "拉太近变中吐/方向不准", "中心目标偏移", "敌人抢食"]
+    sources: [WIKI-ADV, USER-ORAL-2026-12-30]
+    open_questions: ["交叉吐与交叉合是否完全同义", "阴影区像素边界/角度/摇杆幅度档", "与三角侧合的输入关系"]
+
+  - id: spike_scatter
+    name: "炸刺"
+    aliases: ["扎刺"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["可操作状态", "场上有可碰撞的刺球（绿刺）", "碰撞后散开数量/控制权/冷却影响 unknown；待 E4/E5"]
+    phases:
+      - step: "口述概述"
+        detail: "用户口述：故意碰到绿刺会被扎散，常用来开视野、清障碍，也容易翻车；具体碰撞判定、散开数量与控制权变化 unknown。"
+    timings: {}
+    success: ["按预期被扎散并获得周围信息或清理障碍（候选；待 E4/E5 定义）"]
+    failures: ["被扎散后残球/质量不可控", "被敌人利用或被吃", "误触刺球导致翻车"]
+    sources: [USER-ORAL-2026-12-30, WIKI-FLASH-MERGE]
+    open_questions: ["碰撞判定与散开数量", "是否重置合球冷却", "炸刺开视野的成功/失败判据"]
