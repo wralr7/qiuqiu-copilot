@@ -1,136 +1,466 @@
-version: 1
+version: 2
 updated: "2026-12-30"
+version_note: "M1 研究卡。19.6.0 未做受控实测，所有 verified_for_version 为空；步骤只来自已登记来源，缺失字段保持空并在 open_questions 说明。"
 techniques:
+  # ---------- 基础动作 ----------
+  - id: move
+    name: "移动"
+    aliases: ["走位", "拖摇杆", "move"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["可操作状态", "摇杆有效区域未被按钮或防误触区占用"]
+    phases:
+      - step: "唤出摇杆"
+        detail: "在摇杆有效区域内的空闲位置按住屏幕。"
+      - step: "拖动"
+        detail: "向目标方向拖动；幅度越大通常速度越快。"
+      - step: "松开或继续"
+        detail: "松开后保持当前方向继续移动；停球使用单独的轻点屏幕动作。"
+    timings: {}
+    success: ["球体沿预期方向连续位移", "目标相对方位变化符合预期", "松开后方向保持且无明显漂移"]
+    failures: ["点到按钮触发其他动作", "摇杆幅度不足", "拖出有效区域导致方向卡住", "设置/坐标映射不符", "过期帧驱动错误方向"]
+    sources: [WIKI-BASIC, WIKI-BUTTON, WIKI-SETTINGS]
+    open_questions: ["摇杆死区与速度曲线", "触摸到运动起效延迟", "不同分辨率/摇杆区域下的归一化坐标"]
+
+  - id: stop
+    name: "停球"
+    aliases: ["停住", "轻点屏幕停球", "stop movement"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["可操作状态", "无正在按下的摇杆拖动"]
+    phases:
+      - step: "松开摇杆"
+        detail: "松开持续拖动；仅松开不会使方向回中。"
+      - step: "轻点屏幕"
+        detail: "轻点屏幕空闲位置使摇杆回中，球体停止移动。"
+    timings: {}
+    success: ["球体速度降至静止", "后续短时间位置稳定", "可用于停球中吐前置"]
+    failures: ["误点分身/吐球按钮", "摇杆未真正回中", "网络延迟导致继续滑行", "把停球误当最高优先级取消"]
+    sources: [WIKI-BASIC, WIKI-ADV]
+    open_questions: ["轻点阈值/时长", "停球到静止的延迟", "与操作灵敏度设置的关系"]
+
   - id: split
     name: "分身"
     aliases: ["分裂", "分球", "split"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["体重分>=36（社区Wiki，待实测）", "当前分身数未达模式上限", "除个别禁用模式外"]
+    phases:
+      - step: "确定朝向"
+        detail: "用摇杆指向预期分身方向。"
+      - step: "触发分身"
+        detail: "按操作设置以按下或抬起方式触发；足够大的球向当前方向分裂，质量约减半并弹射。"
+      - step: "等待/继续操作"
+        detail: "分裂球经历弹射、靠近和合球冷却阶段；主动分身会重置合球冷却。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-COMBO, WIKI-FANCY]
-    open_questions: ["当前版本最大分身数及模式例外", "按钮坐标与按下/抬起时序"]
+    success: ["符合条件的大球一分为二", "弹出方向与指向一致", "球数和质量变化符合预期", "未因误触连续多分"]
+    failures: ["体重不足", "达到分身上限", "方向指向错误", "按下/抬起设置导致晚一帧", "贴近刺球或敌人时送球", "连点导致额外分身"]
+    sources: [WIKI-BASIC, WIKI-BUTTON, WIKI-SETTINGS, WIKI-FLASH-MERGE]
+    open_questions: ["19.6.0实际门槛", "每球质量分配与弹射距离", "连续点击最小间隔", "接近16上限时分裂顺序", "模式化分身上限"]
+
   - id: spit
     name: "吐球"
     aliases: ["吐孢子", "喂球", "spit"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["体重分>=32（社区Wiki，待实测）", "有可见目标或明确中吐/定点目标", "除个别禁用模式外"]
+    phases:
+      - step: "确定方向/幅度"
+        detail: "用摇杆决定方向和内聚程度；幅度越小吐球越靠内。"
+      - step: "触发吐孢子"
+        detail: "点击吐孢子键；长按可连续发射。"
+      - step: "结果确认"
+        detail: "孢子沿方向飞出并减速；任何满足条件的玩家都可吃；自身质量下降。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-FANCY]
-    open_questions: ["点按/长按/连点的质量损失与频率", "内吐/外吐对落点的影响"]
+    success: ["目标方向出现孢子", "自身质量按预期下降", "队友吃球后质量增加", "没有主要质量误喂敌人"]
+    failures: ["方向/幅度错误", "目标不够大或太远", "敌人抢食", "长按过量", "网络抖动影响连发", "无目标盲吐"]
+    sources: [WIKI-BASIC, WIKI-BUTTON, WIKI-ADV]
+    open_questions: ["19.6.0单次消耗/阈值", "长按8颗每秒是否仍成立", "点按与长按差异", "孢子速度、寿命与落点分布"]
+
   - id: center_spit
     name: "中吐"
-    aliases: ["中心吐球", "中吐合球"]
+    aliases: ["中心吐球", "中心吐", "center spit"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["有多个分身或中心队友", "已轻点屏幕停球/摇杆回中", "吐球门槛满足"]
+    phases:
+      - step: "停球回中"
+        detail: "轻点屏幕，使摇杆回中，所有分身停止。"
+      - step: "摇杆保持中心"
+        detail: "在中心位置连续吐孢子；外侧分身朝中心吐，中心球/中心队友变大。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-COMBO, WIKI-FANCY]
-    open_questions: ["停球与分身布局的精确时序"]
+    success: ["中心球或中心队友持续增大", "外围分身同步缩小", "主要孢子落入中心目标"]
+    failures: ["停球不充分", "中心目标不居中", "把交叉吐误当中吐", "被敌人抢食", "分身数量或质量不足"]
+    sources: [WIKI-ADV]
+    open_questions: ["停球到稳定可中吐的间隔", "中心偏差容差", "吐球频率与质量转移率", "被抢食时的中断条件"]
+
   - id: straight_four_center_merge
     name: "直线四分中合"
-    aliases: ["直线四分", "四分中合"]
+    aliases: ["直线四分", "直线四分中合", "直线侧合"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作场景（来源来自游戏内技战室）", "队友方向稳定", "体重/分身数满足连续两次分身"]
+    phases:
+      - step: "朝队友方向连续分身两次"
+        detail: "形成朝队友方向延伸的四分形态。"
+      - step: "点击屏幕中合"
+        detail: "来源原文只说“再点击屏幕将球快速中合给队友”；精确点击次数、停球与中吐时序为 unknown。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-COMBO]
-    open_questions: ["连续分身间隔与中合开始时机"]
+    success: ["形成沿目标方向的四分形态", "队友获得质量且自身残球仍可控", "无主要质量误喂敌人"]
+    failures: ["两次分身方向改变", "分身上限或质量不足", "队友未在目标点", "误触按钮", "冷却/敌人干扰导致失败"]
+    sources: [WIKI-COMBO, WIKI-FANCY]
+    open_questions: ["两次分身间隔", "点击次数/停球-中吐时序", "队友距离与中心容差", "合球耗时与质量转移率"]
+
   - id: four_way_center_merge
     name: "四方四分中合"
-    aliases: ["四方四分", "四分中和"]
+    aliases: ["四方四分", "四分中合", "四方四分"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作场景", "计划围绕队友做两次垂直分身", "体重/分身数满足"]
+    phases:
+      - step: "围绕队友两次垂直分身"
+        detail: "两次分身方向互相垂直，形成围绕队友的四分布局。"
+      - step: "点击屏幕中合"
+        detail: "将球快速中合给队友；具体点击次数和时序来源未写，unknown。"
     timings: {}
-    success: []
-    failures: []
+    success: ["两次分身夹角约90度", "四个主要球围绕队友", "队友明显增大"]
+    failures: ["夹角不垂直", "队友不在中心", "方向受视角旋转影响", "分身过多", "触发时机错误"]
     sources: [WIKI-COMBO]
-    open_questions: ["围绕队友的两次垂直分身角度与距离"]
+    open_questions: ["Vertical角度容差", "从队友哪一侧开始/顺时针或逆时针", "两次间隔与中合时序", "队友中心偏差容忍度"]
+
   - id: eight_part_center_merge
     name: "八分中合"
-    aliases: ["八分中合教学", "八分中和"]
+    aliases: ["八分中和", "八分中合教学"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作场景", "喂球者质量/分身余量足够", "队友方向明确"]
+    phases:
+      - step: "向队友侧方连续分身两次"
+        detail: "先建立侧向多次分身。"
+      - step: "向队友所在垂直方向分身"
+        detail: "在侧向两次后再沿与队友所在方向垂直的方向分身。"
+      - step: "将球快速中合给队友"
+        detail: "来源称比基础四分更快；精确间隔/中合时序 unknown。"
     timings: {}
-    success: []
-    failures: []
+    success: ["侧方两次+垂直一次形成稳定多方布局", "队友接到高比例质量", "不超过模式分身上限"]
+    failures: ["侧方/垂直判反", "步骤间隔过长", "分身数不足或超限", "队友相对位置偏移", "中合触发错误"]
     sources: [WIKI-COMBO]
-    open_questions: ["与训练营自动手势冲突时的输入清理"]
+    open_questions: ["实际形成球数与是否受16/模式上限约束", "两步之间时间窗口", "角度/距离容差", "合球耗时与风险"]
+
   - id: triangle_side_merge
     name: "三角侧合"
-    aliases: ["三角侧合", "侧合"]
+    aliases: ["三角侧合", "侧合", "三角合"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作场景", "队友位于单侧", "摇杆幅度精度满足阴影区限制", "体重/分身数足够"]
+    phases:
+      - step: "向队友侧方连续分身两次"
+        detail: "来源步骤。"
+      - step: "向队友方向拉动摇杆"
+        detail: "轻拉摇杆，不要超出方向轮盘阴影区域，使轨迹内聚/交叉。"
+      - step: "连续向队友分身完成交叉合球"
+        detail: "在落点与队友单侧位置对齐时连续分身完成交叉合球。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-COMBO]
-    open_questions: ["摇杆偏移不超出方向轮盘阴影区间的数值范围"]
+    success: ["侧方两次分身后轨迹交叉到队友", "队友增大且喂球者未被一锅端", "未越出阴影区导致外散"]
+    failures: ["摇杆拉太远不交叉", "拉太近变中吐或不准", "镜像/朝向误差", "两次分身漂移", "敌人抢食"]
+    sources: [WIKI-COMBO, WIKI-ADV]
+    open_questions: ["阴影区在19.6.0/设备上的像素边界", "允许角度/间距误差", "两次分身与交叉分身的时序", "不同摇杆灵敏度下映射"]
+
   - id: rotation_merge
     name: "旋转合球"
     aliases: ["旋转合", "旋转中合"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作场景", "喂球者围绕稳定队友", "体重/分身数足够", "来源称常用于双刷/扫屏发育"]
+    phases:
+      - step: "环绕队友连续三次分身"
+        detail: "每次分身后将摇杆旋转约45度。"
+      - step: "连续分身或吐孢子完成旋转中合"
+        detail: "围绕队友时进行中合；来源称可在移动中快速合球。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-COMBO]
-    open_questions: ["每次分身后约 45 度旋转的实际输入轨迹"]
+    success: ["三次分割形成环绕队形", "队友持续获得质量", "喂球者可脱离且残球不过多"]
+    failures: ["旋转角偏差过大", "被打断/卡点", "分身数量超限", "继续分得过多", "未停球导致方向外散", "与钩球/外包混淆"]
+    sources: [WIKI-COMBO, WIKI-FANCY]
+    open_questions: ["顺/逆时针与起手位置", "每次旋转准确角度和耗时", "环绕半径/摇杆幅度", "第三次后中合切换点"]
+
+  # ---------- 重点高阶：证据缺口 ----------
   - id: four_quarter_hook
     name: "四分钩球"
-    aliases: ["四分钩球", "勾球", "钩球"]
+    aliases: ["勾球", "钩球", "四分钩球"]
     evidence_level: hypothesis
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["unknown；需先在E5确认模式、站位与完整输入序列"]
+    phases:
+      - step: "已知关联"
+        detail: "社区摘要把勾球称为旋转合球，并提到注意队友分身、锁球、点吐手速要快；没有给出先后顺序。"
+      - step: "完整输入序列"
+        detail: "unknown；不得在E5逐帧验证前写为自动技能。"
     timings: {}
-    success: []
-    failures: []
-    sources: []
-    open_questions: ["社区描述指向旋转合球/锁球/快速点吐组合，必须补充逐帧来源"]
+    success: ["unknown；需依据完整信号录像先定义成功谓词"]
+    failures: ["队友分身未全部覆盖，残留球在敌方一侧", "优先级竞争失败", "分身上限/冷却/延迟导致错位", "目标模式可能不支持该形态"]
+    sources: [XHS-HOOK-SNIPPET, WIKI-COMBO]
+    open_questions: ["是否等同于旋转合球+锁球+点吐的组合", "四分具体几何与方向", "点吐次数/频率", "适用模式与账号前提"]
+
   - id: outer_wrap
     name: "外包"
     aliases: ["外包", "外包旋转蛇手"]
     evidence_level: hypothesis
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["unknown；需先确认是否与旋转蛇手同族及适用模式"]
+    phases:
+      - step: "社区摘要线索"
+        detail: "摘要提到稍微斜着打一点，再反方向从另一边绕，可帮队友清掉分身；完整输入序列不明。"
+      - step: "完整输入序列"
+        detail: "unknown；禁止脑补角度、次数和收尾方式。"
     timings: {}
-    success: []
-    failures: []
-    sources: []
-    open_questions: ["公开文字步骤不足；需补充案例并验证其与旋转蛇手的关系"]
+    success: ["unknown；候选谓词为队友分身被清掉并收到质量，但需E5确认"]
+    failures: ["反向绕失败导致自身散落", "队友分身未清完", "被敌人卡点", "与旋转蛇手/勾球概念混淆"]
+    sources: [XHS-WAIBAG-SNIPPET, WIKI-FANCY]
+    open_questions: ["外包与旋转蛇手是否同一动作的不同说法", "斜向角度、反向绕半径/次数、收尾中合方式", "目标模式支持情况"]
+
   - id: bow_arrow
     name: "弓箭"
     aliases: ["弓箭", "弓箭打法"]
     evidence_level: community
     verified_for_version: []
-    preconditions: []
-    phases: []
+    preconditions: ["团队协作", "来源称用于短时间远距离转移大球", "完整站位/时序unknown"]
+    phases:
+      - step: "已知上位定义"
+        detail: "母体升级版；短时间内将大球转移到很远位置，用于卡点/偷队友、逃杀进圈或追击、视野外发动。"
+      - step: "局部控制线索"
+        detail: "攻略摘要称给队友三角合球时摇杆中心圆不能超过阴影区域，否则不交叉；正文不可达。"
+      - step: "完整输入序列"
+        detail: "unknown；需E5分段录像验证，不得直接套用母体或瞬移脚本。"
     timings: {}
-    success: []
-    failures: []
-    sources: [WIKI-FANCY, COMMUNITY-BOW-2025]
-    open_questions: ["母体铺垫、队友分身路径与大球转移的精确配合时序"]
+    success: ["大球在短时间内明显远距离转移", "目标队友/敌人状态符合预定用途", "残球和暴露风险可控"]
+    failures: ["摇杆越过阴影区导致不交叉", "时机/方向错误被拦截", "残球未回收", "模式或队形不支持"]
+    sources: [WIKI-FANCY, WECHAT-FANCY]
+    open_questions: ["完整步骤与各阶段时序", "与母体/三角侧合/瞬移的准确关系", "距离/弧度/摇杆幅度容差", "与16分/分身上限的关系"]
 
+  # ---------- 其余高阶概览 ----------
+  - id: side_expand
+    name: "侧胀"
+    aliases: ["侧合", "侧胀打法", "side expand"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["队友体重小于对手", "队友已贴近对手", "喂球者能快速侧合"]
+    phases:
+      - step: "贴近"
+        detail: "体重较小的队友移动并贴近对手。"
+      - step: "快速侧合"
+        detail: "另一玩家将球快速侧合给该队友，使队友瞬间涨大。"
+      - step: "吞噬"
+        detail: "队友借助瞬间增大的体积吞噬对手。"
+    timings: {}
+    success: ["队友在被反吃前完成膨胀并吞噬对手"]
+    failures: ["队友先被吃", "侧合太慢被一锅端", "使用直线/三角形态不当", "被第三方打断"]
+    sources: [WIKI-FANCY]
+    open_questions: ["三角侧合 vs 直线四分中合的成功率差异", "敌人反应窗口", "体重差范围", "与内/外吐的关系"]
+
+  - id: mother_body
+    name: "母体"
+    aliases: ["垫球", "mother body"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队协作", "队友准备向对手分身", "喂球者能在队友与对手间快速铺垫"]
+    phases:
+      - step: "铺垫"
+        detail: "队友分身前，喂球者快速分身铺垫在队友与对方之间。"
+      - step: "队友分身"
+        detail: "队友向对手方向分身。"
+      - step: "迅速中合"
+        detail: "喂球者迅速中合，使队友分出的分身瞬间涨大并吞噬。"
+    timings: {}
+    success: ["队友刚分出的球瞬间变大并吃掉对手"]
+    failures: ["铺垫位置/时机错误", "队友分身被提前吃", "中合太慢", "被第三方干扰"]
+    sources: [WIKI-FANCY]
+    open_questions: ["队友与对手距离窗口", "喂球者站位与分身朝向", "中合点击时序", "与弹射/侧胀的成功率对比"]
+
+  - id: flower_mother_body
+    name: "花式母体"
+    aliases: ["花母", "三角侧合型母体"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队协作", "一玩家会做三角侧合", "另一玩家能朝同一点分身"]
+    phases:
+      - step: "一方三角侧合"
+        detail: "一名玩家朝一点进行三角侧合。"
+      - step: "另一方同步分身"
+        detail: "另一名玩家朝此点分身，使分身瞬间涨大。"
+    timings: {}
+    success: ["两人动作在同一目标点同步", "另一玩家分身瞬间变大"]
+    failures: ["目标点不一致", "时机错位", "精度不足", "被敌人打断"]
+    sources: [WIKI-FANCY]
+    open_questions: ["目标点选择与同步容差", "两人站位/朝向", "与普通母体的质量门槛区别"]
+
+  - id: launch
+    name: "弹射"
+    aliases: ["弹射技巧", "launch"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队协作", "队友准备向对手快速分身", "来源称是侧胀升级版、精度/时机要求更高"]
+    phases:
+      - step: "队友分身靠近"
+        detail: "队友分身快速靠近对手。"
+      - step: "快速合球给前方分身"
+        detail: "另一玩家快速合球给队友前方分身，使其瞬间涨大并吞噬对手。"
+    timings: {}
+    success: ["队友前方分身瞬间涨大并吞噬对手"]
+    failures: ["时机/距离偏差", "把质量喂给非目标分身", "队友被提前拦截", "精度不足"]
+    sources: [WIKI-FANCY]
+    open_questions: ["各子类的完整步骤", "对手距离/反应窗口", "弹射触发失败的典型形态"]
+
+  - id: side_launch
+    name: "侧射"
+    aliases: ["侧弹", "side launch"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["弹射场景", "大球队友位于侧方", "通常配合三角侧合"]
+    phases:
+      - step: "侧方快速合球"
+        detail: "大球队友从侧方给小球队友合球，使前方分身变大。"
+    timings: {}
+    success: ["小球队友分身获得质量并吞噬对手"]
+    failures: ["侧方角度过偏", "合球时机不对", "被敌人先手"]
+    sources: [WIKI-FANCY]
+    open_questions: ["站位角度/距离", "与三角侧合的精确组合时序", "与直线弹射的差异"]
+
+  - id: teleport_launch
+    name: "瞬移"
+    aliases: ["弹射瞬移", "teleport launch"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队协作", "两玩家在一条直线上", "向前弹射"]
+    phases:
+      - step: "直线向前弹射"
+        detail: "两个玩家在一条直线上向前弹射，快速转移大球位置。"
+    timings: {}
+    success: ["大球位置快速前移", "用于逃跑/转移/偷队友或卡点达到目的"]
+    failures: ["直线不齐", "时机错位", "被敌人拦截", "残球暴露"]
+    sources: [WIKI-FANCY]
+    open_questions: ["两人前后顺序与距离", "共用时/位移", "与弓箭/大炮的边界"]
+
+  - id: hidden_launch
+    name: "隐弹"
+    aliases: ["隐身弹射", "hidden launch"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["小球躲在大球内", "大球队友能非常快合球给小球", "来源称需要极高精准度"]
+    phases:
+      - step: "躲藏"
+        detail: "小球躲在大球里面，避免被对手提前偷袭。"
+      - step: "分身飞出"
+        detail: "小球分身飞出，大球队友迅速合球给小球。"
+    timings: {}
+    success: ["小球分身飞出后迅速变大并吞噬对手"]
+    failures: ["小球被提前发现", "合球速度不够", "精度偏差被一锅端", "重叠状态不稳"]
+    sources: [WIKI-FANCY]
+    open_questions: ["躲藏/重叠容差", "大球到小球的传球时序", "失败的反制形态"]
+
+  - id: cannon
+    name: "大炮"
+    aliases: ["体内炮", "体外炮", "cannon"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["两个差不多大的球重叠", "队友准备分身飞出", "玩家能快速分身/合球给队友"]
+    phases:
+      - step: "重叠"
+        detail: "两个差不多大的球重叠。"
+      - step: "队友分身飞出"
+        detail: "队友从重叠处向外分身。"
+      - step: "快速合球"
+        detail: "另一玩家迅速分身/合球给队友，使队友瞬间胀大吃掉对手。"
+    timings: {}
+    success: ["队友分身瞬间变大并吞噬对手"]
+    failures: ["重叠/时机不准", "合球给错球", "被敌人打断", "精度不足"]
+    sources: [WIKI-FANCY, WECHAT-FANCY]
+    open_questions: ["体内炮/体外炮具体区别", "重叠半径/方向", "快速分身次数与时序"]
+
+  - id: immortal_guide
+    name: "仙人指路"
+    aliases: ["十六分指路", "immortal guide"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队协作", "喂球者有足够质量和分身额度", "有视野和手速"]
+    phases:
+      - step: "直线十六分"
+        detail: "直线 16 分后交叉吐球。"
+      - step: "队友分身捡球"
+        detail: "队友分身捡起，因吐球多可较快合球给队友。"
+    timings: {}
+    success: ["骗球成功或完成快速合球", "未因无视野被反吃"]
+    failures: ["分身到上限/被敌人利用", "无视野时十六分进肚", "交叉吐轨迹偏外", "队友未接住"]
+    sources: [WIKI-FANCY]
+    open_questions: ["16分在当前模式/上限下是否成立", "交叉吐幅度", "队友接球队形", "实战骗球成功判据"]
+
+  - id: shooting
+    name: "射击"
+    aliases: ["内吐射击", "shooting"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["小体重玩家在前方", "大球队友能向前十六分", "来源称小体重玩家须有内吐"]
+    phases:
+      - step: "小球向前分身"
+        detail: "体重很小的玩家向前打出若干分身。"
+      - step: "大球向前十六分"
+        detail: "大球队友向前进行十六分。"
+      - step: "中吐给小球"
+        detail: "大球队友中吐把球合给小球队友，来源称有助于快速移动。"
+    timings: {}
+    success: ["小球队友快速获得质量/位移符合预期"]
+    failures: ["小球无内吐", "大球分身数量不足或方向错", "中吐落点偏离", "超过分身上限"]
+    sources: [WIKI-FANCY]
+    open_questions: ["19.6.0仍是否要求内吐", "小球体重范围", "大球十六分在当前模式是否可行", "双方距离与角度"]
+
+  - id: fixed_point_spit
+    name: "定点吐"
+    aliases: ["原地定点吐", "压球定点吐"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["玩家有多个分身", "其中一个分身与对手压住/重叠", "可用中吐"]
+    phases:
+      - step: "压住"
+        detail: "让其中一个分身和对手压住。"
+      - step: "中吐养大"
+        detail: "利用中吐等技巧把被压住/贴住的球吐大。"
+      - step: "吞噬"
+        detail: "变大后吃掉对手。"
+    timings: {}
+    success: ["目标球变大并吞噬被压住的对手"]
+    failures: ["压住几何不稳", "中吐喂错球", "敌人反吃/卡点", "被第三方打断"]
+    sources: [WIKI-FANCY]
+    open_questions: ["“压住”的精确重叠/接触条件", "是吐大自身被压球还是队友球", "优先级与最后球规则影响"]
+
+  - id: snake_hand
+    name: "蛇手"
+    aliases: ["旋转蛇手", "snake hand"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["高阶团队协作", "操作不唯一", "来源称需要较高难度与配合"]
+    phases:
+      - step: "侧前方分身"
+        detail: "通常向侧前方打一个分身。"
+      - step: "旋转合球或冲球给队友"
+        detail: "随后旋转合球或把球冲给队友；可与弹射、母体、花母、锁球搭配。"
+    timings: {}
+    success: ["成功清分身/喂球给队友或达成战术目的"]
+    failures: ["动作不唯一导致形态失配", "被卡点/反吃", "与外包/钩球混淆", "残球散落"]
+    sources: [WIKI-FANCY, XHS-WAIBAG-SNIPPET]
+    open_questions: ["是否应拆成多个子型", "侧前方角度/距离", "旋转合球与冲球两种收尾的成功条件"]
+
+  - id: ball_lock
+    name: "锁球"
+    aliases: ["锁吐", "low-season lock"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: ["团队类模式（社区称仅可使用）", "由低赛季玩家执行（社区称必须）", "目标高赛季玩家接球"]
+    phases:
+      - step: "旋转十六分"
+        detail: "低赛季玩家向高赛季玩家旋转16分。"
+      - step: "拉动摇杆中吐"
+        detail: "旋转后拉动摇杆中吐给队友，使接球队友瞬间变大。"
+    timings: {}
+    success: ["高赛季队友接到球瞬间变大", "骗球/团战目的达成"]
+    failures: ["执行者并非低赛季/无内吐", "目标模式不允许", "16分受上限影响", "账号优先级解释错误", "被敌人抢食"]
+    sources: [WIKI-FANCY, OFFICIAL-2025-12]
+    open_questions: ["19.6.0模式/账号规则是否仍成立", "“旋转16分”与16上限/模式例外关系", "动态优先是否影响锁球", "具体起点、旋转角和吐球时序"]

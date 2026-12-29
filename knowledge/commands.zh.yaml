@@ -1,62 +1,211 @@
-version: 1
+version: 2
 updated: "2026-12-30"
 notes:
-  - "热路径只做本地确定性解析；低置信度先确认，不随机执行。"
-  - "“停/取消/别动”拥有最高优先级，可打断动作和播报。"
+  - "热路径只做本地确定性解析；低置信度、歧义或目标缺失先确认/停手，不随机执行。"
+  - "“停/取消/别动”拥有最高优先级，可立即打断动作和 TTS 播报队列。"
+  - "指挥/辅助是行为角色，不是官方职业；角色切换不改变账号身份或 UID。"
+  - "所有自动动作技能在完成对应研究/标定前仅可识别与确认，不得执行。"
+ambiguity_policy:
+  default: "如果目标、方向、谁发起或谁接受不明确，先复述确认；若无法确认则 SAFE_STOP。"
+  feed_commands: "“给我合球/顶给我/全喂我”必须确认接收者；同队最后一个球在至少团战模式中不可被队友吃，不能承诺 100% 转移。"
+  positioning_commands: "“跟着/贴着我”需确认间距与是否允许重叠；不能把跟随解释为自动合球。"
 intents:
   - id: stop
     priority: 100
-    aliases: ["停", "停下", "别动", "取消", "不要", "收手"]
-    description: "立即释放所有输入并清空播报队列。"
+    aliases: ["停", "停下", "别动", "取消", "不要", "收手", "全停"]
+    target: none
+    confirmation_required: false
+    execution_status: project_rule
+    description: "立即释放所有输入、清零移动向量、清空播报队列和未执行动作，并进入停手状态。"
+    ambiguity: "在项目语义中“不要”和“停”一律按最高优先级停手处理，不做上下文猜测。"
+
   - id: feed_all_to_player
     priority: 90
     aliases: ["顶给我", "全喂我", "都吐给我", "把球都给我", "全给我"]
     target: human_player
-    description: "用户指定语义：向真人分裂并把所有球合给真人；执行前需确认目标和范围。"
+    confirmation_required: true
+    execution_status: research_only
+    description: "用户指定语义：AI 尽量向真人分裂/吐球并把可转移质量交给真人；执行前确认目标、模式、当前可转移范围。"
+    ambiguity: "“全喂我”不等于可把最后一个球给队友；团战 Wiki 记载最后一个球不会被队友吃掉。是否保留最后一球由目标模式实测决定。"
+
   - id: merge_to_player
     priority: 85
-    aliases: ["给我合球", "合给我", "过来合", "帮我合"]
+    aliases: ["给我合球", "合给我", "过来合", "帮我合", "喂我"]
     target: human_player
-    description: "按已验证的合球/喂球状态机帮助真人合球，不盲目自爆。"
+    confirmation_required: true
+    execution_status: research_only
+    description: "向真人提供合球/喂球帮助，按已验证的形态和喂球状态机执行，不盲目自爆；需确认谁发起、谁接球。"
+    ambiguity: "“给我合球”可能被理解成“你来喂我”“你配合我喂你”或“帮我自己的分身合起来”；默认需要确认接收者。"
+
   - id: follow
     priority: 50
     aliases: ["跟着我", "跟我", "跟随", "贴着我"]
     target: human_player
+    confirmation_required: false
+    execution_status: planned
+    description: "跟随真人目标并保持默认安全间距，可随时停手。"
+    ambiguity: "“贴着我”可能暗示贴近到重叠/合球；未确认前按普通跟随，不自动合球。"
+
   - id: retreat
     priority: 80
     aliases: ["撤", "跑", "先走", "别浪", "退"]
+    target: self
+    confirmation_required: false
+    execution_status: planned
+    description: "脱离危险区域/停止进攻并回到安全位置；必须保持对 stop 的即时让权。"
+    ambiguity: "“先走”可能指全队撤离还是仅 AI 撤离；默认提示确认谁撤。"
+
   - id: report_situation
     priority: 40
     aliases: ["报点", "现在什么情况", "周围有人吗", "报情况"]
+    target: none
+    confirmation_required: false
+    execution_status: planned
+    description: "基于最新有效 WorldSnapshot 简短播报自身、队友、可见敌人和危险区；不编造屏幕外信息。"
+    ambiguity: "“报点”未给坐标系/相对方位时使用画面相对方向并注明置信度与帧龄；过期数据必须报未知。"
+
   - id: split_attack
     priority: 70
     aliases: ["分身", "分它", "吃它", "上"]
-    description: "高风险动作，必须结合明确目标和视野/安全条件，不能只凭关键词就无条件分身。"
+    target: scene_target_required
+    confirmation_required: true
+    execution_status: research_only
+    description: "高风险进攻动作；必须存在明确目标、视野、安全距离、体重门槛和已验证分身条件，不能只凭关键词无条件分身。"
+    ambiguity: "“上”可能是进攻、跟上或误识别；没有明确目标/指令时不执行。"
+
   - id: center_spit
     priority: 60
     aliases: ["中吐", "中心吐"]
+    target: center_direction
+    confirmation_required: false
+    execution_status: research_only
+    description: "先停球回中，再按中心吐球状态机执行；需验证多分身布局。"
+    ambiguity: "用户可能把“中吐”与摇杆拉近的“交叉吐”混称；如果目标不在中心，先确认。"
+
   - id: cross_spit
     priority: 60
     aliases: ["交叉吐", "交叉吐球"]
+    target: teammate_direction
+    confirmation_required: false
+    execution_status: research_only
+    description: "通过较小摇杆幅度让多个分身的孢子轨迹集中到一个单侧目标点；需先标定幅度档。"
+    ambiguity: "“交叉吐”不等于账号级内吐；需要确认方向与幅度。"
+
+  - id: start_ball
+    priority: 55
+    aliases: ["起球", "起球准备"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "社区指挥术语，指为后续弹射/合球准备可操作的主球形态；具体动作取决于战术，不是单一步骤。"
+    ambiguity: "不同教学对起球定义不一致，可能包括给一半、跳、合球或分身；未确认战术前不执行。"
+
+  - id: hold_ball
+    priority: 55
+    aliases: ["留球", "留一半", "保留球"]
+    target: self_or_team
+    confirmation_required: true
+    execution_status: research_only
+    description: "保留一定质量或形态供下一阶段使用；具体保留比例/球数需确认。"
+    ambiguity: "“留球”可能指保留最后一球、保留一半或留在后方；不能自动等同。"
+
+  - id: feed_half
+    priority: 60
+    aliases: ["给一半", "分一半", "二分吐"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "社区指挥/辅助教学中的质量分配口令；需确认目标、方式（分身/吐球）与比例。"
+    ambiguity: "不同技巧中“一半”可能指质量、分身数或阵容；必须确认。"
+
+  - id: clean_cells
+    priority: 55
+    aliases: ["清分身", "清刺", "铺球"]
+    target: scene_target_required
+    confirmation_required: true
+    execution_status: research_only
+    description: "清理多余分身/刺球或铺垫球形的指挥术语；需有目标和已验证状态机。"
+    ambiguity: "“清分身”可能指队友帮你吃残留球，或自己回收；目标不清不得执行。"
+
   - id: four_quarter_center_merge
     priority: 60
-    aliases: ["四分中合", "四方四分中合", "四分中和"]
+    aliases: ["四分中合", "四方四分中合", "四分中和", "直线四分中合", "八分中合"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "按对应基础合球卡片执行；口令聚合多种形态，执行前需区分直线/四方/八分/三角。"
+    ambiguity: "别名容易混用；必须先确认具体技术 ID，不能按泛称套错状态机。"
+
+  - id: straight_four_center_merge
+    priority: 60
+    aliases: ["直线四分", "直线四分中合"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "向队友方向连续分身两次后中合的已验证状态机。"
+
+  - id: four_way_center_merge
+    priority: 60
+    aliases: ["四方四分", "四方四分中合"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "围绕队友两次垂直分身后中合的已验证状态机。"
+
+  - id: eight_part_center_merge
+    priority: 60
+    aliases: ["八分中合", "八分中和"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "向队友侧方连续分身两次、再垂直方向分身并中合的已验证状态机。"
+
+  - id: triangle_side_merge
+    priority: 60
+    aliases: ["三角侧合", "三角合", "侧合"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "两步侧方分身、摇杆轻拉不越阴影区、连续分身交叉合球的已验证状态机。"
+
   - id: four_quarter_hook
     priority: 55
     aliases: ["四分钩球", "钩球", "勾球"]
-    description: "研究完成并实机标定后才允许作为自动技能启用。"
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "研究未完成且无完整步骤来源；只记录确认/拒绝执行状态，未标定前不启动任何动作。"
+
   - id: outer_wrap
     priority: 55
-    aliases: ["外包", "外包一下"]
-    description: "研究完成并实机标定后才允许作为自动技能启用。"
+    aliases: ["外包", "外包一下", "外包旋转蛇手"]
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "研究未完成且无完整步骤来源；只识别、确认与提示证据缺口。"
+
   - id: bow_arrow
     priority: 55
     aliases: ["弓箭", "打弓箭", "放弓箭"]
-    description: "研究完成并实机标定后才允许作为自动技能启用。"
+    target: teammate
+    confirmation_required: true
+    execution_status: research_only
+    description: "仅知高层定义和无完整步骤的线索；未完成 E5 前不得启用自动技能。"
+
   - id: switch_role_support
     priority: 75
-    aliases: ["你辅助", "你来辅助", "我指挥"]
+    aliases: ["你辅助", "你来辅助", "我指挥", "你跟随"]
+    target: ai_self
+    confirmation_required: false
+    execution_status: planned
+    description: "将 AI 的行为角色切换为 support；记录时间、来源口令与目标策略。"
+    ambiguity: "“你跟随”可能是具体跟随行为而非整局角色切换；默认按 support 角色并确认范围。"
+
   - id: switch_role_commander
     priority: 75
-    aliases: ["你指挥", "你来指挥", "我辅助"]
-
+    aliases: ["你指挥", "你来指挥", "我辅助", "你带队"]
+    target: ai_self
+    confirmation_required: false
+    execution_status: planned
+    description: "将 AI 的行为角色切换为 commander；记录切换，不改变账号 UID。"
+    ambiguity: "“你带队”可能只指带路而非全权指挥；需复述职责。"

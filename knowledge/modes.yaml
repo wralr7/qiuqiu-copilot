@@ -1,0 +1,75 @@
+version: 1
+updated: "2026-12-30"
+version_note: "模式规则来自官方公告与社区 Wiki；19.6.0 客户端未核对，所有 verified_for_version 为空。"
+modes:
+  - id: giant_planet
+    name: "巨行星模式"
+    aliases: ["巨行星", "巨行星模式"]
+    evidence_level: community
+    verified_for_version: []
+    player_structure: "自由战或自由组队；初始匹配约15人；可中途加入，房间人数最多约30（有时不到30也无法加入）"
+    starts_with: "600000吨（体重分1979）"
+    duration: "9分钟"
+    end_condition: "时间结束；可中途直接退出结算且无奖励"
+    map_and_hazards: "地图较小、彩豆/刺球密集；绿色刺球均为藏毒刺球，5～7个孢子可变毒刺球；毒刺球自然生成且最小数量随时间增加"
+    respawn: "按死亡次数：600000吨、10000吨、156吨、7290千克、640千克、10千克（≥5次）"
+    speed_notes: "吐孢子比通常模式快，合球速度较快"
+    sources: [WIKI-PLANET, OFFICIAL-2025-06, OFFICIAL-2025-12]
+    open_questions: ["19.6.0入口/人数/复活表是否一致", "是否支持队友互吞及最后球保护", "内/外吐在该模式的表现", "移动端/模拟器匹配分离的实际提示"]
+
+  - id: team_giant_planet
+    name: "团战巨行星"
+    aliases: ["团战巨行星"]
+    evidence_level: community
+    verified_for_version: []
+    player_structure: "4人一队，匹配40人/10队"
+    starts_with: "20000吨"
+    duration: "9分钟"
+    end_condition: "9分钟结束"
+    map_and_hazards: "沿用巨行星模式的刺球/地图类机制（来源称），具体以客户端为准"
+    respawn: "随机以100/200/300/500/700/800/1200/1500体重分复活；与排名/死亡次数有关但规律不明"
+    speed_notes: "吐球比通常模式快；合球比巨行星模式慢得多"
+    availability_note: "Wiki记录2026-12-01关闭、2026-12-11起每2小时概率轮换开启"
+    sources: [WIKI-PLANET-TEAM, WIKI-PLANET]
+    open_questions: ["19.6.0是否处于轮换开放", "4人队实际复活分布", "队友最后球/互吞规则", "是否可作为受控实验场地"]
+
+  - id: star_escape
+    name: "巨星大逃杀"
+    aliases: ["巨星大逃杀", "巨逃", "逃杀大奖赛（巨星大逃杀）"]
+    candidate_user_aliases: ["巨行星逃杀"]
+    evidence_level: community
+    verified_for_version: []
+    player_structure: "双人一队；初始房间100人（大量AI）；赛事口径50队×2人"
+    starts_with: "初始分数1000体重分"
+    duration: "大逃杀对局；赛事匹配时段2026-07公告为20:00-22:00（非普通入口规则）"
+    end_condition: "最后存活队伍获胜；安全区逐次缩小并最终消失（沿用双人大逃杀机制，待当前模式核对）"
+    map_and_hazards: "安全区/危险区；防护盾、普通/爆裂刺球等双人大逃杀类规则（待核对）"
+    respawn: "初始与复活均1000体重分；3分钟后不可复活（双人大逃杀规则，巨星大逃杀待核对）"
+    speed_notes: "未找到与基准模式差异的明确规则"
+    sources: [WIKI-ULTIMATE, COMMUNITY-BOW-2025, OFFICIAL-2025-06, OFFICIAL-2026-07]
+    open_questions: ["19.6.0菜单原文是否为“巨星大逃杀”", "用户口语“巨行星逃杀”是否指此模式或有独立第四模式", "缩圈/复活/护盾是否完全沿用双逃", "队友尾球/内吐外吐规则", "普通入口开放时间与赛事入口区别"]
+
+  - id: giant_escape_unresolved
+    name: "巨行星逃杀（待核对名称）"
+    aliases: ["巨行星逃杀"]
+    evidence_level: hypothesis
+    verified_for_version: []
+    player_structure: "unknown；可能是巨星大逃杀的口语/公告混用，也可能是独立模式"
+    starts_with: "unknown"
+    duration: "unknown"
+    end_condition: "unknown"
+    map_and_hazards: "unknown"
+    respawn: "unknown"
+    speed_notes: "unknown"
+    sources: [USER-2026-12-30, OFFICIAL-2025-06]
+    open_questions: ["必须先完成E0客户端菜单核对后才能合并或单列规则", "禁止在当前知识中直接复制巨星大逃杀规则"]
+
+excluded_or_related:
+  - id: endless_giant_planet
+    name: "无尽巨行星"
+    reason: "独立玩法；非本轮三个候选，除非用户确认"
+    sources: [WIKI-PLANET]
+  - id: crazy_giant_planet
+    name: "疯狂巨行星"
+    reason: "独立玩法，官方公告为128分身/一键32分/体重上限50万分；不能与巨行星模式混用"
+    sources: [OFFICIAL-2025-11-MADPLANET]

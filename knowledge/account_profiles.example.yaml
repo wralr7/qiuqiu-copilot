@@ -1,17 +1,26 @@
-version: 1
+version: 2
+updated: "2026-12-30"
 notes:
-  - "复制为本地 ops/local/accounts.yaml 使用，真实 UID/昵称不要提交。"
+  - "复制为本地 ops/local/accounts.yaml 使用，真实 UID/昵称/注册信息不要提交。"
+  - "entity_uid 只做身份归组，不得从 UID 数值推断赛季、注册时间、吞噬优先级或内/外吐。"
+  - "season_display、registration_cohort、devour_priority、spit_behavior 必须分别保存；无法确认写 null 并标记 unknown。"
+  - "高/低优先级与角色偏好只是待验证假设；先按 E1/E2/E6 实验，不硬编码为规则。"
 profiles:
   - name: "ai_account_example"
     entity_uid: "UID_AI"
-    season_no: null
-    inner_spit: null
+    season_display: null
+    registration_cohort: null
+    devour_priority: "unknown"
+    spit_behavior: "unknown"
     preferred_role: "support"
     verified_for_version: []
+    verification_notes: []
   - name: "human_account_example"
     entity_uid: "UID_HUMAN"
-    season_no: null
-    inner_spit: null
+    season_display: null
+    registration_cohort: null
+    devour_priority: "unknown"
+    spit_behavior: "unknown"
     preferred_role: "commander"
     verified_for_version: []
-
+    verification_notes: []

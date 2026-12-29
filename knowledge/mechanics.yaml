@@ -1,5 +1,7 @@
-version: 1
+version: 2
 updated: "2026-12-30"
+evidence_scale: [official, community, historical, tested, hypothesis]
+version_note: "19.6.0 未做受控实测；所有规则 verified_for_version 保持空列表。"
 rules:
   - id: entity_uid_identity
     statement: "同一实体的稳定 UID 用于识别玩家，并把同一玩家的多个分身归为一组。"
@@ -7,25 +9,140 @@ rules:
     verified_for_version: []
     status: accepted_for_design
     sources: [SESSION-LOCK, USER-2026-12-30]
-    notes: "UID 是身份字段，不等同于赛季号、排行榜名次或内吐/外吐能力。"
-  - id: max_cells_16
-    statement: "一般玩法一个玩家最多 16 个分身，部分特殊模式例外。"
-    evidence_level: community
+    notes: "UID 是身份字段，不等同于赛季号、注册时间、排行榜名次或内吐/外吐能力；19.6.0 需复核内部状态提供器。"
+
+  - id: high_priority_registration_time
+    statement: "2018 年起采用顺序吞噬优先级：同时满足吞噬条件时，注册时间更早的账号优先吃孢子、刺球、分身球。"
+    evidence_level: official
     verified_for_version: []
-    status: needs_game_check
-    sources: [WIKI-COMBO]
-    notes: "以当前 19.6.0 和具体模式为准。"
-  - id: inner_spit_low_season
-    statement: "社区资料称低赛季账号通常有内吐，更容易把球喂到位于分身中间的队友；高赛季通常为外吐。"
+    status: needs_current_client_check
+    sources: [OFFICIAL-2025-12]
+    notes: "官方 2025-12-20 公告解释“赛季高/赛季号/满赛季”俗称；公告未使用“内吐/外吐”术语，也未定义可见赛季数公式。"
+
+  - id: seasonal_metric_unverified
+    statement: "社区所说“有效赛季/隐藏赛季”可能是注册批次与实际参与月份的经验估算，不能当作已证实的独立判定公式。"
     evidence_level: hypothesis
     verified_for_version: []
     status: needs_controlled_experiment
-    sources: [WIKI-FANCY]
-    notes: "不能从 UID 数值推断；赛季如何计算及当前版本是否仍生效待验证。"
-  - id: mode_names
-    statement: "巨行星模式、团战巨行星与巨星/巨行星大逃杀是不同模式，不能合并规则。"
+    sources: [DOUYIN-INNER-2026, DOUYIN-INNER-SNIPPET, WIKI-FANCY]
+    notes: "不同来源分别强调注册时间、有效游玩月份和“只看注册时间”；需 E1/E2 用多账号元数据与并列事件区分。"
+
+  - id: uid_not_season_or_spit
+    statement: "不得从 UID 数值、位数、尾号或大小推断赛季、注册时间、吞噬优先级或内/外吐。"
+    evidence_level: hypothesis
+    verified_for_version: []
+    status: design_invariant
+    sources: [SESSION-LOCK, OFFICIAL-2025-12]
+    notes: "现有来源均未提供 UID 数值编码这些属性的证据；缺少证据时字段保持 unknown。"
+
+  - id: inner_outer_spit_definition
+    statement: "社区把多重分身中心目标更容易接到中心喂球的现象称为内吐，把相反情形称为外吐；低赛季账号通常被描述为内吐。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-FANCY, DOUYIN-INNER-2026, DOUYIN-INNER-SNIPPET, XHS-INNER-2025]
+    notes: "对队友/敌人是否都生效、与注册时间还是有效赛季相关、各模式限制均未定；保留冲突。"
+
+  - id: inner_spit_not_input_center_spit
+    statement: "账号级“内吐/外吐”与操作级“停球中吐/交叉吐”不是同一概念；摇杆幅度会独立改变孢子轨迹内聚角度。"
+    evidence_level: community
+    verified_for_version: []
+    status: accepted_for_experiment_design
+    sources: [WIKI-ADV, WIKI-BUTTON, WIKI-FANCY]
+    notes: "E2 必须固定摇杆幅度、停球与几何，否则会把输入差异误判为账号差异。"
+
+  - id: dynamic_priority_announced
+    statement: "官方公告计划在“夺宝大逃杀”测试队内动态优先：总分更低的队友吞噬优先级更高，仅在队伍内交换。"
+    evidence_level: official
+    verified_for_version: []
+    status: needs_current_implementation_check
+    sources: [OFFICIAL-2025-12]
+    notes: "公告为计划/模式特例，不得外推到团战、巨行星或巨星大逃杀；是否在 19.6.0 实装未知。"
+
+  - id: max_cells_default_16
+    statement: "一般玩法通常每名玩家最多 16 个分身；达到上限时不能再分身，接近上限时一般优先分较小球。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_game_check
+    sources: [WIKI-COMBO, WIKI-BASIC]
+    notes: "必须按当前 19.6.0 与具体模式复核；不得作为全局常量写入执行器。"
+
+  - id: max_cells_mode_exceptions
+    statement: "部分模式放宽或改变分身上限：生存道具赛、花式巅峰赛、侠影成双被列为例外；侠影成双影分身状态可达 32；疯狂巨行星公告为最多 128 分身、一键 32 分。"
+    evidence_level: official
+    verified_for_version: []
+    status: needs_mode_profile
+    sources: [WIKI-COMBO, WIKI-XIAYING, OFFICIAL-2025-11-MADPLANET]
+    notes: "前两项 Wiki 列表未给出具体上限；疯狂巨行星为官方宣传口径；目标模式需写入独立 GameProfile。"
+
+  - id: spit_threshold_cost_rate
+    statement: "社区 Wiki 记载体重分≥32 可吐孢子，每次消耗 14 体重分，体重分≥18 可吃孢子，长按约 8 颗/秒且受网络影响。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-BASIC, WIKI-BUTTON, WIKI-ADV]
+    notes: "数值来自 2022～2024 年社区页面；点按/长按、孢子寿命与落点未验证。"
+
+  - id: split_threshold
+    statement: "社区 Wiki 记载体重分≥36 可分身；足够大的球向当前指向分裂，每个分裂球质量约为原来一半并向前弹射。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-BASIC, WIKI-BUTTON]
+    notes: "同一帧哪些球分裂、连续点击间隔、弹射阶段时长与质量关系未验证。"
+
+  - id: merge_cooldown_mass_dependent
+    statement: "正常模式合球冷却与聚拢速度与总质量有关，质量越大通常越慢；主动分身或扎刺爆出分身会重置冷却。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-FLASH-MERGE, GAMERES-2019]
+    notes: "GAMERES-2019 为旧版第三方源码解析，只作测量假设；不引用其常量到生产。"
+
+  - id: merge_cooldown_exact_unknown
+    statement: "正常模式/团战模式合球冷却的精确秒数和质量曲线为 unknown。"
+    evidence_level: hypothesis
+    verified_for_version: []
+    status: needs_measurement
+    sources: [TAPTAP-2025, WIKI-FLASH-MERGE, GAMERES-2019]
+    notes: "社区帖子称团战约 12～15 秒合一颗；其他说法与旧源码线索不一致，不得写死单一数值。"
+
+  - id: teammate_last_cell_not_eaten
+    statement: "团战模式中队友可吃彼此分身，但最后一个球不会被队友吃掉。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_mode_check
+    sources: [WIKI-TEAM, USER-2026-12-30]
+    notes: "来源明确针对团战模式；其他模式是否相同未知。用户“顶给我/全喂我”的全部转移语义需按此边界实测。"
+
+  - id: movement_and_stop
+    statement: "按住空闲处唤出摇杆；松开摇杆后球保持方向继续移动；轻点屏幕使摇杆回中并停球。"
     evidence_level: community
     verified_for_version: []
     status: needs_current_client_check
-    sources: [WIKI-PLANET, WIKI-PLANET-TEAM, OFFICIAL-2025-06, COMMUNITY-BOW-2025]
+    sources: [WIKI-BASIC, WIKI-BUTTON]
+    notes: "需按 19.6.0 操作方案/摇杆区域复核；实际停球阈值与延迟待测。"
 
+  - id: joystick_displacement_controls_angle
+    statement: "摇杆拉动幅度控制移动速度和孢子内聚程度：幅度越小速度越慢、孢子越靠内；拉满更靠外；回中用于中吐。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-BUTTON, WIKI-ADV]
+    notes: "与账号内/外吐不同层；E2/E3 固定幅度档位测量。"
+
+  - id: input_ui_settings_affect_timing
+    statement: "操作设置会影响输入：摇杆区域/常驻/灵敏度/响应速度、分身按下或抬起触发、分身阻尼、虚拟游标；合球动画仅视觉不改变物理。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_client_profile
+    sources: [WIKI-SETTINGS]
+    notes: "2026-12-24 页面；具体延迟和灵敏度数值待实测。"
+
+  - id: mode_names_distinct
+    statement: "巨行星模式、团战巨行星、巨星大逃杀（用户口语“巨行星逃杀”待核对）是不同模式，不能合并规则；是否还有独立“巨行星逃杀”需客户端确认。"
+    evidence_level: official
+    verified_for_version: []
+    status: needs_current_client_check
+    sources: [WIKI-PLANET, WIKI-PLANET-TEAM, WIKI-ULTIMATE, OFFICIAL-2025-06, OFFICIAL-2026-07, COMMUNITY-BOW-2025]
+    notes: "官方公告同时出现“巨星大逃杀”和一处“巨行星逃杀”修复文本；19.6.0 菜单原文未读。"
