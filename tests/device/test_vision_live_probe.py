@@ -14,6 +14,8 @@ from qiuqiu.device.scrcpy import (
 )
 from qiuqiu.device.vision_live_probe import (
     AlignedMonotonicClock,
+    LatestFrameAdapter,
+    LatestFrameClassifierGate,
     VisionProbeReadError,
     read_raw_video_packet,
     run_vision_probe,
@@ -61,6 +63,9 @@ class ScriptedSocket:
 
     def settimeout(self, timeout: float) -> None:
         self.timeouts.append(timeout)
+
+    def has_data(self) -> bool:
+        return bool(self._pending or self._steps)
 
     def recv(self, size: int) -> bytes:
         self.calls += 1
@@ -185,6 +190,77 @@ class FakeAdapter:
         self.closed = True
 
 
+class FakeInnerClassifier:
+    def __init__(self) -> None:
+        self.calls: list[tuple[Any, float]] = []
+
+    def observe(self, frame_bgr: Any, timestamp_ms: float) -> ScreenObservation:
+        self.calls.append((frame_bgr, timestamp_ms))
+        return ScreenObservation(
+            timestamp_ms=timestamp_ms,
+            ui_state=GameUiState.LOBBY,
+            page=ScreenPage.LOBBY,
+            confidence=0.91,
+            evidence={"reason": "synthetic_rule"},
+        )
+
+
+class FakeGatedAdapter:
+    def __init__(self, gate: LatestFrameClassifierGate) -> None:
+        self.gate = gate
+        self.raw_packets: list[bytes] = []
+        self.closed = False
+        self.config_size = 0
+
+    def process_raw_packet(self, raw: bytes) -> ScrcpyVisionOutcome:
+        self.raw_packets.append(raw)
+        meta = parse_video_packet_meta(raw[:12])
+        pts_ms = meta.pts_us / 1000.0
+        if meta.is_config:
+            self.config_size += len(raw) - 12
+            return ScrcpyVisionOutcome(
+                kind=ScrcpyOutcomeKind.CONFIG,
+                pts_us=meta.pts_us,
+                pts_ms=pts_ms,
+                is_config=True,
+                is_key_frame=False,
+                accepted=False,
+                reason="config_cached",
+                config_size=self.config_size,
+            )
+        observation = self.gate.observe(b"\x00\x00\x00", pts_ms)
+        accepted = (
+            observation.page is not ScreenPage.UNKNOWN
+            and observation.ui_state is not GameUiState.UNKNOWN
+        )
+        live_result = LiveVisionFrameResult(
+            pts_ms=pts_ms,
+            now_ms=pts_ms + 5.0,
+            frame_age_ms=5.0,
+            width=1920,
+            height=1080,
+            observation=observation,
+            accepted=accepted,
+            reason=LiveFrameReason.OK if accepted else LiveFrameReason.UNKNOWN_STATE,
+            is_key_frame=meta.is_key_frame,
+        )
+        return ScrcpyVisionOutcome(
+            kind=ScrcpyOutcomeKind.FRAME,
+            pts_us=meta.pts_us,
+            pts_ms=pts_ms,
+            is_config=False,
+            is_key_frame=meta.is_key_frame,
+            accepted=accepted,
+            reason="ok" if accepted else "unknown_state",
+            live_result=live_result,
+            observation=observation,
+            config_size=self.config_size,
+        )
+
+    def close(self) -> None:
+        self.closed = True
+
+
 def test_aligned_clock_requires_alignment_and_uses_local_monotonic() -> None:
     clock = FakeClock(now_s=50.0)
     aligned = AlignedMonotonicClock(clock)
@@ -201,6 +277,26 @@ def test_aligned_clock_requires_alignment_and_uses_local_monotonic() -> None:
         AlignedMonotonicClock(clock).align("bad")  # type: ignore[arg-type]
     with pytest.raises(ValueError):
         AlignedMonotonicClock(clock).align(-1.0)
+    anchored = AlignedMonotonicClock(clock)
+    anchored.align(1000.0, arrival_s=clock.now_s - 0.01)
+    assert anchored() == pytest.approx(1010.0)
+
+
+def test_monotonic_clock_arrival_offset_is_forward_only() -> None:
+    clock = FakeClock(now_s=100.0)
+    aligned = AlignedMonotonicClock(clock)
+    aligned.observe_arrival(1000.0, arrival_s=100.0, packet_index=1)
+    assert aligned() == pytest.approx(1000.0)
+    clock.advance(0.02)
+    aligned.observe_arrival(1020.0, arrival_s=100.015, packet_index=2)
+    assert aligned() == pytest.approx(1025.0)
+    clock.advance(0.01)
+    aligned.observe_arrival(1030.0, arrival_s=100.03, packet_index=3)
+    assert aligned() == pytest.approx(1035.0)
+    snapshot = aligned.snapshot()
+    assert snapshot["offset_recalibrations"] == 1
+    assert snapshot["max_forward_clock_step_ms"] == pytest.approx(5.0)
+    assert snapshot["current_offset_ms"] == pytest.approx(98995.0)
 
 
 def test_read_raw_video_packet_handles_short_reads_and_exact_payload() -> None:
@@ -222,6 +318,25 @@ def test_read_raw_video_packet_handles_short_reads_and_exact_payload() -> None:
     assert meta.is_config is False
     assert arrival == clock.now_s
     assert sock.calls == len(_chunks(packet, 3))
+
+
+def test_read_raw_video_packet_arrival_is_header_completion_not_payload_end() -> None:
+    clock = FakeClock(now_s=100.0)
+    packet = _packet(123456, b"payload-abcdef", key=True)
+    sock = ScriptedSocket(
+        _chunks(packet, 3),
+        clock=clock,
+        advance_per_recv_s=0.001,
+    )
+    _raw, _meta, _header, arrival = read_raw_video_packet(
+        sock,
+        overall_deadline_s=clock.now_s + 5.0,
+        idle_timeout_s=1.0,
+        clock=clock,
+        poll_s=0.25,
+    )
+    assert arrival == pytest.approx(100.004)
+    assert clock.now_s == pytest.approx(100.009)
 
 
 def test_read_exact_eof_and_truncated_paths() -> None:
@@ -334,6 +449,7 @@ def test_probe_loop_config_keyframe_frame_records_stats_and_closes_adapter() -> 
         "accepted_frames": 2,
         "rejected_frames": 0,
         "adapter_rejected_packets": 0,
+        "scheduler_skipped_frames": 0,
         "error_records": 0,
     }
     assert report["config_sequence"][0]["reason"] == "config_cached"
@@ -443,6 +559,116 @@ def test_probe_loop_idle_timeout_closes_adapter_and_blocks() -> None:
     assert report["observation"]["stop_reason"] == "idle_timeout"
     assert report["errors"][0]["code"] == "idle_timeout"
     assert adapter.closed is True
+
+
+def test_latest_frame_gate_skips_real_classifier_and_returns_unknown() -> None:
+    inner = FakeInnerClassifier()
+    gate = LatestFrameClassifierGate(inner)
+    with pytest.raises(ValueError, match="skip_reason"):
+        gate.set_next_frame_classify(False)
+    gate.set_next_frame_classify(False, "drained-older")
+    skipped = gate.observe(b"\x00\x00\x00", 123.0)
+    assert inner.calls == []
+    assert gate.real_calls == 0
+    assert gate.skipped_calls == 1
+    assert skipped.timestamp_ms == 123.0
+    assert skipped.page is ScreenPage.UNKNOWN
+    assert skipped.ui_state is GameUiState.UNKNOWN
+    assert skipped.confidence == 0.0
+    assert skipped.evidence["reason"] == "latest-frame-skipped"
+    assert skipped.evidence["scheduler_reason"] == "drained-older"
+    gate.set_next_frame_classify(True)
+    accepted = gate.observe(b"\x00\x00\x00", 456.0)
+    assert len(inner.calls) == 1
+    assert gate.real_calls == 1
+    assert gate.skipped_calls == 1
+    assert accepted.page is ScreenPage.LOBBY
+    assert accepted.confidence == 0.91
+    assert gate.stats()["real_calls"] == 1
+    assert gate.stats()["skipped_calls"] == 1
+
+
+def test_latest_frame_adapter_decodes_all_but_skips_older_classification() -> None:
+    clock = FakeClock()
+    raw_stream = b"".join(
+        [
+            _packet(500_000, b"cfg!", config=True),
+            _packet(500_000, b"\x00\x00\x00\x01\x65key", key=True),
+            _packet(510_000, b"\x00\x00\x00\x01\x41a"),
+            _packet(520_000, b"\x00\x00\x00\x01\x41b"),
+            _packet(530_000, b"\x00\x00\x00\x01\x41c"),
+        ]
+    )
+    sock = ScriptedSocket(_chunks(raw_stream, 5), clock=clock)
+    aligned = AlignedMonotonicClock(clock=clock)
+    inner = FakeInnerClassifier()
+    gate = LatestFrameClassifierGate(inner)
+    inner_adapter = FakeGatedAdapter(gate)
+    adapter = LatestFrameAdapter(
+        inner_adapter,
+        classifier_gate=gate,
+        ready_check=sock.has_data,
+    )
+    report = run_vision_probe(
+        sock,
+        adapter=adapter,
+        aligned_clock=aligned,
+        duration_s=0.05,
+        hard_timeout_s=0.2,
+        min_packets=2,
+        min_frames=1,
+        max_packets=5,
+        idle_timeout_s=1.0,
+        poll_s=0.25,
+        clock=clock,
+    )
+    assert inner_adapter.closed is True
+    assert adapter.latest_only_enabled is True
+    assert report["status"] == "ok"
+    assert len(inner_adapter.raw_packets) == 5
+    metas = [parse_video_packet_meta(raw[:12]) for raw in inner_adapter.raw_packets]
+    assert [meta.is_config for meta in metas] == [True, False, False, False, False]
+    assert [meta.is_key_frame for meta in metas] == [False, True, False, False, False]
+    assert report["counts"]["frame_packets"] == 4
+    assert report["counts"]["decoded_frames"] == 4
+    assert report["counts"]["accepted_frames"] == 1
+    assert report["counts"]["rejected_frames"] == 3
+    assert report["counts"]["scheduler_skipped_frames"] == 3
+    assert report["scheduler"]["enabled"] is True
+    assert report["scheduler"]["skip_reason_counts"] == {"drained-older": 3}
+    assert report["scheduler"]["skipped_outcome_reason_counts"] == {"unknown_state": 3}
+    assert len(inner.calls) == 1
+    assert gate.real_calls == 1
+    assert gate.skipped_calls == 3
+    assert report["packets"][1]["scheduler_skipped"] is True
+    assert report["packets"][1]["scheduler_skip_reason"] == "drained-older"
+    assert report["packets"][-1]["scheduler_skipped"] is False
+    assert report["packets"][-1]["accepted"] is True
+    assert report["final_classifier"]["index"] == 5
+    assert report["final_classifier"]["observation"]["classifier_reason"] is None
+
+
+def test_latest_frame_adapter_marks_config_non_frame_without_skipping_it() -> None:
+    raw = _packet(1000, b"cfg", config=True)
+    meta = parse_video_packet_meta(raw[:12])
+    inner = FakeInnerClassifier()
+    gate = LatestFrameClassifierGate(inner)
+    inner_adapter = FakeGatedAdapter(gate)
+    adapter = LatestFrameAdapter(
+        inner_adapter,
+        classifier_gate=gate,
+        ready_check=lambda: True,
+    )
+    outcome = adapter.process_raw_packet(raw)
+    assert meta.is_config is True
+    assert outcome.kind is ScrcpyOutcomeKind.CONFIG
+    assert adapter.last_scheduler_decision == {
+        "skipped": False,
+        "reason": "non-frame",
+    }
+    assert inner_adapter.raw_packets == [raw]
+    assert inner.calls == []
+    assert gate.skipped_calls == 0
 
 
 def test_summarize_numbers_and_runtime_metadata_cleanup_flags() -> None:

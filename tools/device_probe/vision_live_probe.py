@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import select
 import sys
 import time
 from pathlib import Path
@@ -26,6 +27,8 @@ from qiuqiu.device.contracts import DeviceError
 from qiuqiu.device.scrcpy import ScrcpySession, read_scrcpy_version
 from qiuqiu.device.vision_live_probe import (
     AlignedMonotonicClock,
+    LatestFrameAdapter,
+    LatestFrameClassifierGate,
     run_vision_probe,
     set_probe_runtime_metadata,
     summarize_numbers,
@@ -80,6 +83,16 @@ class _TimingClassifier:
         return observation
 
 
+def _make_ready_check(sock: Any) -> Any:
+    def _ready() -> bool:
+        try:
+            return bool(select.select([sock], [], [], 0.0)[0])
+        except (OSError, ValueError, TypeError):
+            return False
+
+    return _ready
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -96,6 +109,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-packets", type=int, default=2000)
     parser.add_argument("--idle-timeout-s", type=float, default=2.0)
     parser.add_argument("--poll-s", type=float, default=0.25)
+    parser.add_argument(
+        "--latest-only",
+        action="store_true",
+        help=(
+            "decode all frames for H.264 reference state, but only call the real "
+            "classifier for the newest frame when no newer socket data is queued"
+        ),
+    )
     parser.add_argument("--output", default="artifacts/m3l/vision_live_probe.json")
     return parser
 
@@ -128,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     cleanup_error: str | None = None
     control_socket_present = False
     timed_classifier: _TimingClassifier | None = None
+    classifier_gate: LatestFrameClassifierGate | None = None
     config = LiveVisionConfig(
         expected_width=1920,
         expected_height=1080,
@@ -166,15 +188,23 @@ def main(argv: list[str] | None = None) -> int:
             timed_classifier = _TimingClassifier(
                 ConservativeScreenStateClassifier(min_confidence=config.min_confidence)
             )
+            classifier_gate = LatestFrameClassifierGate(timed_classifier)
             adapter = ScrcpyVisionAdapter(
                 now_ms=aligned_clock,
                 config=config,
-                classifier=timed_classifier,
+                classifier=classifier_gate,
                 include_frame_bgr=False,
             )
+            probe_adapter: Any = adapter
+            if args.latest_only:
+                probe_adapter = LatestFrameAdapter(
+                    adapter,
+                    classifier_gate=classifier_gate,
+                    ready_check=_make_ready_check(session.video_socket),
+                )
             report = run_vision_probe(
                 session.video_socket,
-                adapter=adapter,
+                adapter=probe_adapter,
                 aligned_clock=aligned_clock,
                 duration_s=args.duration_s,
                 hard_timeout_s=args.hard_timeout_s,
@@ -187,6 +217,10 @@ def main(argv: list[str] | None = None) -> int:
                 config=config,
                 video_header=video_header,
             )
+            report["milestone"] = "M3O"
+            report["latest_only_requested"] = bool(args.latest_only)
+            report["classifier_calls"] = len(timed_classifier.durations_ms)
+            report["classifier_gate"] = classifier_gate.stats()
             report["classifier_timing_ms"] = summarize_numbers(
                 timed_classifier.durations_ms
             )
@@ -244,6 +278,9 @@ def main(argv: list[str] | None = None) -> int:
         "reason_counts": report.get("reason_counts"),
         "page_distribution": report.get("page_distribution"),
         "latency_ms": report.get("latency_ms"),
+        "scheduler": report.get("scheduler"),
+        "classifier_calls": report.get("classifier_calls"),
+        "classifier_gate": report.get("classifier_gate"),
         "classifier_timing_ms": report.get("classifier_timing_ms"),
         "clock_alignment": report.get("clock_alignment"),
         "observation": report.get("observation"),
