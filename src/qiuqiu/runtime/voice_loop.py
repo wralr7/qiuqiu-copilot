@@ -20,11 +20,15 @@ Safety contract:
 * Per-phrase cooldown, global minimum interval, queued-duplicate detection and
   a bounded queue prevent announcement spam.
 
-The runtime is synchronous and owns no game input; callers serialize calls.
+The runtime is synchronous and owns no game input. Routing, announcement and
+stop entry points are serialized by an internal ``RLock`` so a service stop
+can safely race an announcement; ASR in ``handle_audio``/``handle_audio_file``
+runs outside that lock.
 """
 
 from __future__ import annotations
 
+import threading
 from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -208,6 +212,9 @@ class VoiceRuntime:
             raise TypeError("source must be a CommandSource")
         self._source = source
 
+        # Serializes transcript routing, announcement queue mutations and the
+        # stop path across threads (e.g. a service stop racing an announcement).
+        self._lock = threading.RLock()
         self._queue: deque[_QueuedAnnouncement] = deque()
         self._last_played_ms: dict[str, int] = {}
         self._last_played_any_ms: int | None = None
@@ -223,20 +230,28 @@ class VoiceRuntime:
         return self._parser
 
     @property
+    def player(self) -> Player | None:
+        return self._player
+
+    @property
     def pending_announcements(self) -> tuple[str, ...]:
-        return tuple(item.phrase for item in self._queue)
+        with self._lock:
+            return tuple(item.phrase for item in self._queue)
 
     @property
     def pending_count(self) -> int:
-        return len(self._queue)
+        with self._lock:
+            return len(self._queue)
 
     @property
     def stop_count(self) -> int:
-        return self._stop_count
+        with self._lock:
+            return self._stop_count
 
     @property
     def last_stop_ms(self) -> int | None:
-        return self._last_stop_ms
+        with self._lock:
+            return self._last_stop_ms
 
     # -- validation --------------------------------------------------------
 
@@ -248,7 +263,8 @@ class VoiceRuntime:
 
     def handle_transcript(self, text: str, now_ms: int) -> VoiceRuntimeResult:
         """Parse and route one transcript. Never synthesizes or calls an LLM."""
-        return self._handle_text(text, now_ms, asr_result=None)
+        with self._lock:
+            return self._handle_text(text, now_ms, asr_result=None)
 
     def handle_audio(
         self,
@@ -260,8 +276,11 @@ class VoiceRuntime:
         if self._asr is None:
             raise VoiceRuntimeError("no ASR engine configured")
         self._validate_now_ms(now_ms)
+        # ASR runs outside the runtime lock so a concurrent stop is not blocked
+        # by slow recognition; routing itself is serialized.
         asr_result = self._asr.recognize_samples(samples, sample_rate)
-        return self._handle_text(asr_result.text, now_ms, asr_result=asr_result)
+        with self._lock:
+            return self._handle_text(asr_result.text, now_ms, asr_result=asr_result)
 
     def handle_audio_file(self, path: str | Path, now_ms: int) -> VoiceRuntimeResult:
         """Recognize an audio file with the injected ASR then route the text."""
@@ -269,7 +288,8 @@ class VoiceRuntime:
             raise VoiceRuntimeError("no ASR engine configured")
         self._validate_now_ms(now_ms)
         asr_result = self._asr.recognize_file(path)
-        return self._handle_text(asr_result.text, now_ms, asr_result=asr_result)
+        with self._lock:
+            return self._handle_text(asr_result.text, now_ms, asr_result=asr_result)
 
     def _handle_text(
         self,
@@ -444,33 +464,36 @@ class VoiceRuntime:
         self, phrase: str, now_ms: int, *, flush: bool = True
     ) -> AnnouncementResult:
         """Announce a pre-generated phrase if allowed by cache/cooldown gates."""
-        return self._announce(phrase, now_ms, flush=flush)
+        with self._lock:
+            return self._announce(phrase, now_ms, flush=flush)
 
     def enqueue_announcement(self, phrase: str, now_ms: int) -> AnnouncementResult:
         """Queue a cached phrase without playing it until ``flush_announcements``."""
-        return self._announce(phrase, now_ms, flush=False)
+        with self._lock:
+            return self._announce(phrase, now_ms, flush=False)
 
     def announce_praise(
         self, now_ms: int, phrase: str | None = None
     ) -> AnnouncementResult:
         """Play a cached praise phrase, rotating through the configured list."""
         now = self._validate_now_ms(now_ms)
-        if phrase is not None:
-            return self._announce(phrase, now, flush=True)
-        if not self._announcements.praise:
-            return AnnouncementResult(
-                phrase="",
-                status=AnnouncementStatus.NO_PHRASE,
-                cache_hit=False,
-                queued=False,
-                played=False,
-                reason="no_praise_phrases",
-            )
-        chosen = self._announcements.praise[
-            self._praise_index % len(self._announcements.praise)
-        ]
-        self._praise_index += 1
-        return self._announce(chosen, now, flush=True)
+        with self._lock:
+            if phrase is not None:
+                return self._announce(phrase, now, flush=True)
+            if not self._announcements.praise:
+                return AnnouncementResult(
+                    phrase="",
+                    status=AnnouncementStatus.NO_PHRASE,
+                    cache_hit=False,
+                    queued=False,
+                    played=False,
+                    reason="no_praise_phrases",
+                )
+            chosen = self._announcements.praise[
+                self._praise_index % len(self._announcements.praise)
+            ]
+            self._praise_index += 1
+            return self._announce(chosen, now, flush=True)
 
     def _announce(
         self, phrase: str, now_ms: int, *, flush: bool
@@ -596,15 +619,16 @@ class VoiceRuntime:
         self, now_ms: int, *, max_items: int | None = None
     ) -> tuple[AnnouncementResult, ...]:
         """Play queued announcements in FIFO order within cooldown/rate limits."""
-        now = self._validate_now_ms(now_ms)
-        if max_items is not None:
-            _require_int("max_items", max_items, minimum=0)
-        limit = len(self._queue) if max_items is None else max_items
-        results: list[AnnouncementResult] = []
-        while self._queue and len(results) < limit:
-            item = self._queue.popleft()
-            results.append(self._play_queued(item, now))
-        return tuple(results)
+        with self._lock:
+            now = self._validate_now_ms(now_ms)
+            if max_items is not None:
+                _require_int("max_items", max_items, minimum=0)
+            limit = len(self._queue) if max_items is None else max_items
+            results: list[AnnouncementResult] = []
+            while self._queue and len(results) < limit:
+                item = self._queue.popleft()
+                results.append(self._play_queued(item, now))
+            return tuple(results)
 
     def _play_queued(
         self, item: _QueuedAnnouncement, now_ms: int
