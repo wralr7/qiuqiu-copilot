@@ -364,7 +364,10 @@ def test_pipeline_routes_streaming_segments_to_fake_asr_and_runtime(
     asr = FakeASR(["停", "全喂我", "今天天气不错"])
     runtime, sink, player, bank = _make_runtime(tmp_path)
     pipeline = VoicePipeline(
-        vad=StreamingEnergyVAD(_energy_cfg()), asr=asr, runtime=runtime
+        vad=StreamingEnergyVAD(_energy_cfg()),
+        asr=asr,
+        runtime=runtime,
+        segment_padding_ms=0,
     )
     results = _feed_chunks(pipeline, signal, chunk_samples=160)
     results.extend(pipeline.flush())
@@ -565,6 +568,7 @@ def test_pipeline_pump_source_flush_and_resample(tmp_path: Path) -> None:
         asr=asr,
         runtime=runtime,
         audio_source=source,
+        segment_padding_ms=0,
     )
     results = pipeline.pump_source(flush_at_eof=True)
     assert len(results) == 2
@@ -590,7 +594,10 @@ def test_pipeline_pump_source_flush_and_resample(tmp_path: Path) -> None:
     asr48 = FakeASR(["停"])
     runtime48, sink48, _, _ = _make_runtime(tmp_path / "resample")
     pipeline48 = VoicePipeline(
-        vad=StreamingEnergyVAD(_energy_cfg()), asr=asr48, runtime=runtime48
+        vad=StreamingEnergyVAD(_energy_cfg()),
+        asr=asr48,
+        runtime=runtime48,
+        segment_padding_ms=0,
     )
     results48 = _feed_chunks(
         pipeline48, signal48, chunk_samples=480, sample_rate=sr48
@@ -746,6 +753,303 @@ def test_sounddevice_close_surfaces_errors_and_start_failure() -> None:
     assert bad.is_started is False
 
 
+def test_pipeline_padding_expands_asr_window_and_preserves_vad_bounds(
+    tmp_path: Path,
+) -> None:
+    segment = RawSegment(3000, 3400, 3400, np.ones(400, dtype=np.float32))
+    asr = FakeASR(["全喂我"])
+    runtime, sink, _, _ = _make_runtime(tmp_path)
+    pipeline = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr, runtime=runtime
+    )
+    assert pipeline.segment_padding_ms == 160
+    x = np.arange(8000, dtype=np.float32)
+    results = pipeline.feed(x, SR, 100)
+    assert len(results) == 1
+    result = results[0]
+    assert result.segment_padding_ms == 160
+    assert result.start_sample == 3000
+    assert result.end_sample == 3400
+    assert result.ready_at_sample == 3400
+    # 160 ms at 16 kHz = 2560 samples of context on each side.
+    assert result.asr_start_sample == 440
+    assert result.asr_end_sample == 5960
+    assert len(asr.received[0]) == 5520
+    assert np.array_equal(asr.received[0], x[440:5960])
+    assert sink.dispatched == []
+
+
+def test_pipeline_padding_clamps_bounds_and_disabled_or_invalid_values(
+    tmp_path: Path,
+) -> None:
+    segment = RawSegment(100, 700, 700, np.ones(600, dtype=np.float32))
+    asr = FakeASR(["全喂我"])
+    runtime, _, _, _ = _make_runtime(tmp_path / "clamp")
+    pipeline = VoicePipeline(
+        vad=ScriptedVAD([[segment]]),
+        asr=asr,
+        runtime=runtime,
+        segment_padding_ms=160,
+    )
+    results = pipeline.feed(np.arange(800, dtype=np.float32), SR, 100)
+    assert results[0].asr_start_sample == 0
+    assert results[0].asr_end_sample == 800
+    assert len(asr.received[0]) == 800
+    assert results[0].start_sample == 100 and results[0].end_sample == 700
+
+    asr_off = FakeASR(["全喂我"])
+    runtime_off, _, _, _ = _make_runtime(tmp_path / "off")
+    pipeline_off = VoicePipeline(
+        vad=ScriptedVAD([[segment]]),
+        asr=asr_off,
+        runtime=runtime_off,
+        segment_padding_ms=0,
+    )
+    off_result = pipeline_off.feed(np.arange(800, dtype=np.float32), SR, 100)[0]
+    assert off_result.segment_padding_ms == 0
+    assert off_result.asr_start_sample == 100
+    assert off_result.asr_end_sample == 700
+    assert np.array_equal(asr_off.received[0], segment.samples)
+
+    for kwargs in (
+        {"segment_padding_ms": -1},
+        {"segment_padding_ms": True},
+        {"segment_padding_ms": 1001},
+        {"audio_history_ms": 0},
+    ):
+        with pytest.raises(ValueError):
+            VoicePipeline(
+                vad=StreamingEnergyVAD(_energy_cfg()),
+                asr=FakeASR(),
+                runtime=runtime,
+                **kwargs,
+            )
+
+
+def _run_single_fake_text(tmp_path: Path, text: str):
+    runtime, sink, player, bank = _make_runtime(tmp_path)
+    signal = np.concatenate([_zeros(0.1), _tone(440.0, 0.3), _zeros(0.4)])
+    pipeline = VoicePipeline(
+        vad=StreamingEnergyVAD(_energy_cfg()),
+        asr=FakeASR([text]),
+        runtime=runtime,
+    )
+    results = _feed_chunks(pipeline, signal, chunk_samples=320)
+    results.extend(pipeline.flush())
+    assert len(results) == 1
+    return results[0], sink, player, bank
+
+
+def test_pipeline_stop_fragment_protects_truncated_stop_without_false_actions(
+    tmp_path: Path,
+) -> None:
+    result, sink, player, _ = _run_single_fake_text(tmp_path / "stop", "交。")
+    assert result.voice_result is not None
+    assert result.voice_result.action is VoiceAction.STOP
+    assert result.voice_result.decision.is_stop
+    assert result.voice_result.decision.match_kind == "stop_fragment"
+    assert result.voice_result.announcement is None
+    assert sink.stop_calls == 1
+    assert player.stop_calls == 1
+    assert sink.dispatched == []
+    assert player.played == []
+
+    unknown, sink2, player2, _ = _run_single_fake_text(tmp_path / "unknown", "好。")
+    assert unknown.voice_result is not None
+    assert unknown.voice_result.action is VoiceAction.IGNORED
+    assert sink2.stop_calls == 0
+    assert player2.stop_calls == 0
+    assert sink2.dispatched == []
+
+    retreat, sink3, player3, bank3 = _run_single_fake_text(
+        tmp_path / "retreat", "跑。"
+    )
+    assert retreat.voice_result is not None
+    assert retreat.voice_result.action is VoiceAction.INFO
+    assert retreat.voice_result.decision.intent_id == "retreat"
+    assert retreat.voice_result.decision.executable is False
+    assert sink3.stop_calls == 0
+    assert player3.stop_calls == 0
+    assert sink3.dispatched == []
+    assert player3.played == [bank3.get("当前只识别不执行")]
+
+
+def test_pipeline_repeat_folding_gates_role_switch_and_recovers_commands(
+    tmp_path: Path,
+) -> None:
+    feed_result, sink1, _, bank1 = _run_single_fake_text(
+        tmp_path / "feed", "全为我全为我。"
+    )
+    assert feed_result.voice_result is not None
+    assert feed_result.voice_result.action is VoiceAction.CLARIFICATION
+    assert feed_result.voice_result.decision.intent_id == "feed_all_to_player"
+    assert feed_result.voice_result.decision.match_kind == "repeat_pinyin"
+    assert feed_result.voice_result.decision.requires_confirmation is True
+    assert feed_result.voice_result.decision.executable is False
+    assert sink1.dispatched == []
+    assert sink1.stop_calls == 0
+    assert feed_result.voice_result.announcement is not None
+    assert feed_result.voice_result.announcement.played is True
+    assert feed_result.voice_result.announcement.playback is not None
+    assert (
+        Path(feed_result.voice_result.announcement.playback.path)
+        == bank1.get("请确认口令")
+    )
+
+    role_result, sink2, player2, _ = _run_single_fake_text(
+        tmp_path / "role", "你辅助你辅助。"
+    )
+    assert role_result.voice_result is not None
+    assert role_result.voice_result.action is VoiceAction.CLARIFICATION
+    assert role_result.voice_result.decision.intent_id == "switch_role_support"
+    assert role_result.voice_result.decision.match_kind == "repeat_exact"
+    assert role_result.voice_result.decision.requires_confirmation is True
+    assert role_result.voice_result.decision.executable is False
+    assert sink2.dispatched == []
+    assert sink2.stop_calls == 0
+    assert player2.stop_calls == 0
+
+    stop_result, sink3, player3, _ = _run_single_fake_text(
+        tmp_path / "stop", "停停。"
+    )
+    assert stop_result.voice_result is not None
+    assert stop_result.voice_result.action is VoiceAction.STOP
+    assert stop_result.voice_result.decision.is_stop
+    assert sink3.stop_calls == 1
+    assert player3.stop_calls == 1
+    assert sink3.dispatched == []
+
+    miss_result, sink4, _, _ = _run_single_fake_text(
+        tmp_path / "miss", "别了别了。"
+    )
+    assert miss_result.voice_result is not None
+    assert miss_result.voice_result.action is VoiceAction.IGNORED
+    assert sink4.stop_calls == 0
+    assert sink4.dispatched == []
+
+
+class SecondRaisesASR(FakeASR):
+    def recognize_samples(self, samples, sample_rate: int = SR) -> ASRResult:
+        if self.calls >= 1:
+            raise RuntimeError("recheck boom")
+        return super().recognize_samples(samples, sample_rate)
+
+
+def test_pipeline_short_text_secondary_stop_recheck_recovers_padding_regression(
+    tmp_path: Path,
+) -> None:
+    segment = RawSegment(3000, 3400, 3400, np.ones(400, dtype=np.float32))
+    asr = FakeASR(["严总。", "别动。"])
+    runtime, sink, player, _ = _make_runtime(tmp_path)
+    pipeline = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr, runtime=runtime
+    )
+    results = pipeline.feed(np.arange(8000, dtype=np.float32), SR, 100)
+    assert len(results) == 1
+    result = results[0]
+    assert result.voice_result is not None
+    assert result.voice_result.action is VoiceAction.STOP
+    assert result.voice_result.decision.is_stop
+    assert result.asr_text == "别动。"
+    assert result.primary_asr_text == "严总。"
+    assert result.stop_recheck_used is True
+    assert result.stop_recheck_text == "别动。"
+    assert result.stop_recheck_ms >= 0.0
+    assert asr.calls == 2
+    assert len(asr.received[0]) == 5520  # padded primary window
+    assert len(asr.received[1]) == 400  # raw VAD segment for stop recheck
+    assert sink.stop_calls == 1
+    assert player.stop_calls == 1
+    assert sink.dispatched == []
+    assert player.played == []
+    assert result.voice_result.announcement is None
+
+
+def test_pipeline_stop_recheck_never_adopts_non_stop_secondary_text(
+    tmp_path: Path,
+) -> None:
+    segment = RawSegment(3000, 3400, 3400, np.ones(400, dtype=np.float32))
+    asr = FakeASR(["跑。", "好。"])
+    runtime, sink, player, _ = _make_runtime(tmp_path / "retreat")
+    pipeline = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr, runtime=runtime
+    )
+    result = pipeline.feed(np.arange(8000, dtype=np.float32), SR, 100)[0]
+    assert result.voice_result is not None
+    assert result.voice_result.action is VoiceAction.INFO
+    assert result.voice_result.decision.intent_id == "retreat"
+    assert not result.voice_result.decision.is_stop
+    assert result.asr_text == "跑。"
+    assert result.primary_asr_text == "跑。"
+    assert result.stop_recheck_used is True
+    assert result.stop_recheck_text == "好。"
+    assert asr.calls == 2
+    assert sink.stop_calls == 0
+    assert player.stop_calls == 0
+    assert sink.dispatched == []
+
+    asr_unknown = FakeASR(["好。", "好。"])
+    runtime2, sink2, _, _ = _make_runtime(tmp_path / "unknown")
+    pipeline2 = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr_unknown, runtime=runtime2
+    )
+    unknown = pipeline2.feed(np.arange(8000, dtype=np.float32), SR, 100)[0]
+    assert unknown.voice_result is not None
+    assert unknown.voice_result.action is VoiceAction.IGNORED
+    assert not unknown.voice_result.decision.is_stop
+    assert sink2.stop_calls == 0
+
+
+def test_pipeline_stop_recheck_skipped_for_primary_stop_disabled_and_errors(
+    tmp_path: Path,
+) -> None:
+    segment = RawSegment(3000, 3400, 3400, np.ones(400, dtype=np.float32))
+    # Primary already stop -> only one ASR call.
+    asr_stop = FakeASR(["取消。"])
+    runtime, sink, _, _ = _make_runtime(tmp_path / "stop")
+    pipeline = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr_stop, runtime=runtime
+    )
+    result = pipeline.feed(np.arange(8000, dtype=np.float32), SR, 100)[0]
+    assert result.voice_result is not None
+    assert result.voice_result.action is VoiceAction.STOP
+    assert result.stop_recheck_used is False
+    assert asr_stop.calls == 1
+    assert sink.stop_calls == 1
+
+    # Recheck disabled -> no second ASR call and no stop.
+    asr_off = FakeASR(["严总。"])
+    runtime_off, sink_off, _, _ = _make_runtime(tmp_path / "off")
+    pipeline_off = VoicePipeline(
+        vad=ScriptedVAD([[segment]]),
+        asr=asr_off,
+        runtime=runtime_off,
+        enable_stop_recheck=False,
+    )
+    off = pipeline_off.feed(np.arange(8000, dtype=np.float32), SR, 100)[0]
+    assert off.voice_result is not None
+    assert off.voice_result.action is VoiceAction.IGNORED
+    assert off.stop_recheck_used is False
+    assert asr_off.calls == 1
+    assert sink_off.stop_calls == 0
+
+    # Recheck ASR failure keeps the primary decision and does not halt.
+    asr_err = SecondRaisesASR(["严总。"])
+    runtime_err, sink_err, _, _ = _make_runtime(tmp_path / "err")
+    pipeline_err = VoicePipeline(
+        vad=ScriptedVAD([[segment]]), asr=asr_err, runtime=runtime_err
+    )
+    err = pipeline_err.feed(np.arange(8000, dtype=np.float32), SR, 100)[0]
+    assert err.error is None
+    assert err.voice_result is not None
+    assert err.voice_result.action is VoiceAction.IGNORED
+    assert err.stop_recheck_used is True
+    assert err.stop_recheck_text is None
+    assert err.stop_recheck_ms >= 0.0
+    assert pipeline_err.is_failed is False
+    assert sink_err.stop_calls == 0
+
+
 @pytest.mark.skipif(
     not (DEFAULT_VAD_MODEL_PATH.is_file() and SAPI_CLIP.is_file()),
     reason="Silero VAD model or synthetic clip not present locally",
@@ -771,6 +1075,7 @@ def test_real_silero_streaming_matches_offline_segments_if_available(
         vad=StreamingSileroVAD(cfg),
         asr=asr,
         runtime=runtime,
+        segment_padding_ms=0,
     )
     results = _feed_chunks(pipeline, signal, chunk_samples=320)
     results.extend(pipeline.flush())

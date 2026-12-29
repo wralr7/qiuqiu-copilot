@@ -32,6 +32,7 @@ import numpy as np
 from qiuqiu.runtime.voice_loop import VoiceRuntimeResult
 from qiuqiu.speech.asr_engine import ASRResult
 from qiuqiu.speech.audio_io import TARGET_SAMPLE_RATE, resample
+from qiuqiu.speech.intents import IntentParser, normalize_command_text
 from qiuqiu.speech.vad import (
     EnergyVADConfig,
     VADConfig,
@@ -110,6 +111,9 @@ class PipelineResult:
     start_sample: int
     end_sample: int
     ready_at_sample: int
+    asr_start_sample: int
+    asr_end_sample: int
+    segment_padding_ms: int
     start_ms: float
     end_ms: float
     vad_ready_sample_ms: float
@@ -122,6 +126,10 @@ class PipelineResult:
     asr_text: str | None
     voice_result: VoiceRuntimeResult | None
     error: str | None = None
+    primary_asr_text: str | None = None
+    stop_recheck_used: bool = False
+    stop_recheck_text: str | None = None
+    stop_recheck_ms: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -143,6 +151,69 @@ def _validate_positive_int(value: object, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise ValueError(f"{name} must be an integer >= 1")
     return value
+
+
+def _validate_nonnegative_int(value: object, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} must be an integer >= 0")
+    return value
+
+
+class _AudioHistory:
+    """Bounded rolling buffer of the current turn's 16 kHz samples."""
+
+    def __init__(self, capacity_samples: int) -> None:
+        self._capacity = max(1, int(capacity_samples))
+        self._chunks: deque[np.ndarray] = deque()
+        self._start = 0
+        self._end = 0
+
+    @property
+    def total_samples(self) -> int:
+        return self._end - self._start
+
+    def append(self, samples: np.ndarray) -> None:
+        x = np.asarray(samples, dtype=np.float32).reshape(-1)
+        if x.size == 0:
+            return
+        self._chunks.append(x.copy())
+        self._end += len(x)
+        while self._end - self._start > self._capacity and self._chunks:
+            first = self._chunks[0]
+            excess = (self._end - self._start) - self._capacity
+            if len(first) <= excess:
+                self._chunks.popleft()
+                self._start += len(first)
+            else:
+                self._chunks[0] = first[excess:].copy()
+                self._start += excess
+
+    def slice(self, start_sample: int, end_sample: int) -> np.ndarray:
+        a = max(self._start, int(start_sample))
+        b = min(self._end, int(end_sample))
+        if b <= a:
+            return np.zeros(0, dtype=np.float32)
+        parts: list[np.ndarray] = []
+        cursor = self._start
+        for chunk in self._chunks:
+            chunk_start = cursor
+            chunk_end = cursor + len(chunk)
+            cursor = chunk_end
+            if chunk_end <= a:
+                continue
+            if chunk_start >= b:
+                break
+            lo = max(a, chunk_start) - chunk_start
+            hi = min(b, chunk_end) - chunk_start
+            parts.append(chunk[lo:hi])
+        if not parts:
+            return np.zeros(0, dtype=np.float32)
+        return np.ascontiguousarray(np.concatenate(parts), dtype=np.float32)
+
+    def reset(self) -> None:
+        self._chunks.clear()
+        self._start = 0
+        self._end = 0
 
 
 def _default_silero_detector_factory(config: VADConfig) -> Any:
@@ -599,9 +670,37 @@ class VoicePipeline:
         asr: Recognizer,
         runtime: RuntimeLike,
         audio_source: AudioSource | None = None,
+        segment_padding_ms: int = 160,
+        audio_history_ms: int = 30000,
+        stop_parser: IntentParser | None = None,
+        enable_stop_recheck: bool = True,
+        stop_recheck_max_chars: int = 2,
     ) -> None:
         if vad is None or asr is None or runtime is None:
             raise VoicePipelineError("vad, asr and runtime are required")
+        padding_ms = _validate_nonnegative_int(
+            segment_padding_ms, "segment_padding_ms"
+        )
+        if padding_ms > 1000:
+            raise ValueError("segment_padding_ms must be <= 1000")
+        history_ms = _validate_positive_int(audio_history_ms, "audio_history_ms")
+        max_recheck_chars = _validate_positive_int(
+            stop_recheck_max_chars, "stop_recheck_max_chars"
+        )
+        if max_recheck_chars > 4:
+            raise ValueError("stop_recheck_max_chars must be <= 4")
+        self._segment_padding_ms = padding_ms
+        self._segment_padding_samples = round(padding_ms * SR / 1000.0)
+        self._history = _AudioHistory(round(history_ms * SR / 1000.0))
+        self._enable_stop_recheck = bool(enable_stop_recheck)
+        self._stop_recheck_max_chars = max_recheck_chars
+        runtime_parser = getattr(runtime, "parser", None)
+        if stop_parser is not None:
+            self._stop_parser = stop_parser
+        elif isinstance(runtime_parser, IntentParser):
+            self._stop_parser = runtime_parser
+        else:
+            self._stop_parser = IntentParser()
         self._vad = vad
         self._asr = asr
         self._runtime = runtime
@@ -646,6 +745,10 @@ class VoicePipeline:
     def audio_source(self) -> AudioSource | None:
         return self._audio_source
 
+    @property
+    def segment_padding_ms(self) -> int:
+        return self._segment_padding_ms
+
     def _ensure_running(self) -> None:
         if self._stopped:
             raise VoicePipelineError("pipeline is stopped")
@@ -676,6 +779,7 @@ class VoicePipeline:
         start_sample = self._turn_samples
         end_sample = start_sample + len(x)
         self._timeline.add_block(start_sample, end_sample, float(now))
+        self._history.append(x)
         self._turn_samples = end_sample
         self._last_now_ms = now
         try:
@@ -707,6 +811,7 @@ class VoicePipeline:
         results = self._process_pending(now_ctx)
         if not self._stopped:
             self._timeline.reset()
+            self._history.reset()
             self._turn_samples = 0
             self._pending.clear()
         return results
@@ -727,42 +832,99 @@ class VoicePipeline:
         segment_end_at_ms = self._timeline.timestamp_for_sample(segment.end_sample)
         ready_at_ms = self._timeline.timestamp_for_sample(segment.ready_at_sample)
         vad_lag_ms = max(0.0, ready_at_ms - segment_end_at_ms)
+        pad = self._segment_padding_samples
+        if pad > 0:
+            asr_start = max(0, segment.start_sample - pad)
+            asr_end = min(self._turn_samples, segment.end_sample + pad)
+            asr_samples = self._history.slice(asr_start, asr_end)
+            if asr_samples.size == 0:
+                asr_start = segment.start_sample
+                asr_end = segment.end_sample
+                asr_samples = segment.samples
+        else:
+            asr_start = segment.start_sample
+            asr_end = segment.end_sample
+            asr_samples = segment.samples
 
         asr_ms = 0.0
         decision_ms = 0.0
         asr_text: str | None = None
+        primary_asr_text: str | None = None
+        stop_recheck_used = False
+        stop_recheck_text: str | None = None
+        stop_recheck_ms = 0.0
+        stop_recheck_hit = False
         voice_result: VoiceRuntimeResult | None = None
         error: str | None = None
 
         try:
             t0 = time.perf_counter()
-            asr_result = self._asr.recognize_samples(segment.samples, SR)
+            asr_result = self._asr.recognize_samples(asr_samples, SR)
             asr_ms = (time.perf_counter() - t0) * 1000.0
-            asr_text = asr_result.text
+            primary_asr_text = asr_result.text
+            asr_text = primary_asr_text
         except Exception as exc:  # noqa: BLE001 - fail-closed on ASR errors
             error = f"asr: {type(exc).__name__}: {exc}"
             voice_result = self._emergency_stop(now_ctx)
             self._failed = True
             self._last_error = error
             return self._make_result(
-                index, segment, start_ms, end_ms, vad_ready_sample_ms,
-                ready_at_ms, segment_end_at_ms, vad_lag_ms,
+                index, segment, asr_start, asr_end, start_ms, end_ms,
+                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
                 asr_ms, decision_ms, asr_text, voice_result, error,
             )
 
+        primary_norm = normalize_command_text(primary_asr_text or "")
+        primary_is_stop = bool(primary_asr_text) and self._stop_parser.parse(
+            primary_asr_text
+        ).is_stop
+        if (
+            self._enable_stop_recheck
+            and not primary_is_stop
+            and 1 <= len(primary_norm) <= self._stop_recheck_max_chars
+            and not self._stopped
+        ):
+            # Stop-only safety recheck: primary ASR uses padded audio; a short
+            # non-stop/unknown transcript is rechecked on the raw VAD segment.
+            # Only a stop decision from the recheck is ever adopted.
+            stop_recheck_used = True
+            t_recheck = time.perf_counter()
+            try:
+                recheck_result = self._asr.recognize_samples(segment.samples, SR)
+                stop_recheck_ms = (time.perf_counter() - t_recheck) * 1000.0
+                candidate = recheck_result.text
+                stop_recheck_text = candidate
+                if candidate and self._stop_parser.parse(candidate).is_stop:
+                    stop_recheck_hit = True
+                    asr_text = candidate
+                asr_ms += stop_recheck_ms
+            except Exception:  # noqa: BLE001 - keep primary result on recheck error
+                stop_recheck_ms = (time.perf_counter() - t_recheck) * 1000.0
+                asr_ms += stop_recheck_ms
+
         if self._stopped:
             return self._make_result(
-                index, segment, start_ms, end_ms, vad_ready_sample_ms,
-                ready_at_ms, segment_end_at_ms, vad_lag_ms,
+                index, segment, asr_start, asr_end, start_ms, end_ms,
+                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
                 asr_ms, decision_ms, asr_text, None, "stopped_before_decision",
+                primary_asr_text=primary_asr_text,
+                stop_recheck_used=stop_recheck_used,
+                stop_recheck_text=stop_recheck_text,
+                stop_recheck_ms=stop_recheck_ms,
             )
 
         decision_now_ms = max(0, round(ready_at_ms + asr_ms))
         try:
             t1 = time.perf_counter()
             voice_result = self._runtime.handle_transcript(
-                asr_result.text, decision_now_ms
+                asr_text or "", decision_now_ms
             )
+            if stop_recheck_hit and not voice_result.decision.is_stop:
+                # Keep stop semantics even if the runtime parser differs from
+                # the pipeline stop parser.
+                voice_result = self._runtime.handle_transcript(
+                    "停", decision_now_ms
+                )
             decision_ms = (time.perf_counter() - t1) * 1000.0
         except Exception as exc:  # noqa: BLE001 - fail-closed on runtime errors
             error = f"runtime: {type(exc).__name__}: {exc}"
@@ -770,21 +932,31 @@ class VoicePipeline:
             self._failed = True
             self._last_error = error
             return self._make_result(
-                index, segment, start_ms, end_ms, vad_ready_sample_ms,
-                ready_at_ms, segment_end_at_ms, vad_lag_ms,
+                index, segment, asr_start, asr_end, start_ms, end_ms,
+                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
                 asr_ms, decision_ms, asr_text, voice_result, error,
+                primary_asr_text=primary_asr_text,
+                stop_recheck_used=stop_recheck_used,
+                stop_recheck_text=stop_recheck_text,
+                stop_recheck_ms=stop_recheck_ms,
             )
 
         return self._make_result(
-            index, segment, start_ms, end_ms, vad_ready_sample_ms,
-            ready_at_ms, segment_end_at_ms, vad_lag_ms,
+            index, segment, asr_start, asr_end, start_ms, end_ms,
+            vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
             asr_ms, decision_ms, asr_text, voice_result, None,
+            primary_asr_text=primary_asr_text,
+            stop_recheck_used=stop_recheck_used,
+            stop_recheck_text=stop_recheck_text,
+            stop_recheck_ms=stop_recheck_ms,
         )
 
-    @staticmethod
     def _make_result(
+        self,
         index: int,
         segment: RawSegment,
+        asr_start_sample: int,
+        asr_end_sample: int,
         start_ms: float,
         end_ms: float,
         vad_ready_sample_ms: float,
@@ -796,6 +968,11 @@ class VoicePipeline:
         asr_text: str | None,
         voice_result: VoiceRuntimeResult | None,
         error: str | None,
+        *,
+        primary_asr_text: str | None = None,
+        stop_recheck_used: bool = False,
+        stop_recheck_text: str | None = None,
+        stop_recheck_ms: float = 0.0,
     ) -> PipelineResult:
         e2e = vad_lag_ms + asr_ms + decision_ms
         return PipelineResult(
@@ -803,6 +980,9 @@ class VoicePipeline:
             start_sample=segment.start_sample,
             end_sample=segment.end_sample,
             ready_at_sample=segment.ready_at_sample,
+            asr_start_sample=asr_start_sample,
+            asr_end_sample=asr_end_sample,
+            segment_padding_ms=self._segment_padding_ms,
             start_ms=start_ms,
             end_ms=end_ms,
             vad_ready_sample_ms=vad_ready_sample_ms,
@@ -815,6 +995,10 @@ class VoicePipeline:
             asr_text=asr_text,
             voice_result=voice_result,
             error=error,
+            primary_asr_text=primary_asr_text,
+            stop_recheck_used=stop_recheck_used,
+            stop_recheck_text=stop_recheck_text,
+            stop_recheck_ms=stop_recheck_ms,
         )
 
     # -- audio source ------------------------------------------------------
@@ -873,6 +1057,7 @@ class VoicePipeline:
                 f"{self._last_error}; {message}" if self._last_error else message
             )
         self._timeline.reset()
+        self._history.reset()
         self._turn_samples = 0
         return result
 
@@ -893,6 +1078,7 @@ class VoicePipeline:
         with suppress(Exception):
             self._vad.reset()
         self._timeline.reset()
+        self._history.reset()
         self._turn_samples = 0
 
         errors: list[str] = []
