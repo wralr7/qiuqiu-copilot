@@ -33,12 +33,13 @@
 - **M3K scrcpy vision adapter (`697ff7f`):** offline raw 12-byte scrcpy video packet parser→config SPS/PPS cache/concatenation→keyframe AU→M3J external-PTS pipeline; strict config update/keyframe-required/missing-config/PTS/decode fail-closed rules; 25 tests, full core 810 passed/2 skipped, ruff passed; real socket not yet tested.
 - **M3M snapshot adapter (`2221d52`):** accepted page-level ScreenObservation→entity-free `WorldSnapshot` (VISION/unverified, guest/menu only, mode unknown unless validated GameProfileRef); all rejected/unknown/stale/low-confidence/profile-mismatch paths become UNKNOWN+stale; 85 tests, full core 917 passed/2 skipped, ruff passed.
 - **M3L real scrcpy vision probe (`5e12752`):** read-only clean E0 10s real stream: 1920×1080 h264, 274 packets = 1 config + 1 keyframe + 273 frames, all 273 decoded, strict increasing PTS, 0 protocol/adapter/decode errors; config PTS=0 vs encoder-epoch frame PTS requires local monotonic clock anchored at first non-config frame; accepted 29/273 lobby (confidence ~0.90-0.91), 244/273 frame_stale; classifier observe p50 306.5ms/p95 333ms caused backlog; no touch/control socket/match, gate not relaxed.
+- **M3N classifier latency (`42bc8e6`):** exact uint8/int16 chunked feature extraction; on 237 real ignored 1920×1080 frames p50 319.542ms→49.747ms, p95 351.372ms→55.525ms (~6.4× faster), 237/237 exact observation/feature/page/confidence matches, 0 mismatches; all gates/API unchanged; full core 933 passed/2 skipped, ruff passed; still page-level smoke and ~50ms/frame >33ms frame interval, so latest-frame scheduling must be tested on real stream.
 - **M3H cooperative four-part tutorials (`deb6bf6`):** clean E0 training camp only; both `直线四分中合` and `四方四分中合` completed **3/3 + 训练完成** with verified multi-pointer recipes. Line: two independent right-offset starts with pointer2 split at (1827,973), hold/release timing, stop tap (320,880), then 8 split clicks (80ms down/up, 170ms gap). Four-way: right offset, settle, pointer1 hold ~1.2s, clockwise arc to (500,920), second split, stop tap, 8 split clicks; wrong directions/timing trigger explicit direction/angle errors. Locked higher cooperative tutorials were not entered yet.
 - **M3I unlock check (`63a063d`):** after M3H both four-part tutorials show E rating; higher cooperative tutorials remain locked by real-match rank conditions: 八分中合 needs 直线四分中合 C or Diamond I; 三角侧合 needs 四方四分中合 C or Diamond I; 旋转合球 needs 八分中合 C or Master I. No higher tutorial entered; no match/real-game input or unlock workaround.
 
 ## Active cards
 
-- `docs/tasks/M3N-screen-state-latency.md` — core worker, offline: optimize screen-state classifier latency without changing gates or decisions; benchmark on real 1920×1080 frames.
+- `docs/tasks/M3O-scrcpy-latest-frame.md` — device worker, clean emulator read-only video: post-M3N real scrcpy re-test + latest-frame/backlog control without relaxing gates.
 
 ## Lead-verified checks
 
