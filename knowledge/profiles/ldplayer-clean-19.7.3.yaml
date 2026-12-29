@@ -1,0 +1,143 @@
+schema_version: 1
+profile_id: ldplayer-clean-19.7.3-training-calibration
+kind: training_input_calibration_candidate
+generated_on: "2026-12-30"
+evidence_level: tested
+scope: "QiuQiuCleanE0 技战室·吐孢子分身教学；非匹配、非真实对局"
+
+base_apk:
+  package: "com.ztgame.bob"
+  version_name: "19.6.0"
+  version_code: 1960
+  sha256: "3afa341805ea648b3d18891c6e127195d18a3b6fabe58870a4178c6321aa14d3"
+  signer_dn: "O=ztgame"
+  signer_certificate_sha256: "2f900882aa11c3deb2fb9e21b17bdbf96f710a70ee86e3fa4d9706932c2c4e20"
+  installed_on: "QiuQiuCleanE0"
+  evidence_level: tested
+
+runtime_version: "19.7.3(83001217)"
+version_model_note: "base APK 19.6.0 首次启动强制热更；M3 标定运行态为 19.7.3(83001217)"
+
+environment:
+  emulator: "LDPlayer 9.1.40"
+  instance: "QiuQiuCleanE0"
+  adb_serial: "emulator-5556"
+  android_release: "9"
+  android_sdk: 28
+  orientation: "landscape"
+  screen_width: 1920
+  screen_height: 1080
+  density_dpi: 480
+  root_mode_config: false
+  third_party_injection_observed: false
+  verified_for_version: ["19.7.3(83001217)"]
+
+video_to_input_mapping:
+  video_width: 1920
+  video_height: 1080
+  codec: "h264"
+  quarter_turns_clockwise_to_screen: 0
+  frame_center_to_screen: [960, 540]
+  screen_center_to_frame: [960, 540]
+  mapping_note: "视频帧与截图/控制坐标 1:1；控制会话为 raw display coords"
+  evidence_level: tested
+  verified_for_version: ["19.7.3(83001217)"]
+
+training_scene:
+  entry_path:
+    - "大厅右上模式切换"
+    - "训练营"
+    - "技战室"
+    - "基础技巧"
+    - "吐孢子分身"
+    - "开始训练"
+  scene_kind: "吐孢子分身教学"
+  notes:
+    - "自建房间显示‘达到黄金II段位开启’，当前游客青铜不可用"
+    - "技战室基础技巧‘中吐集球 / 吐孢子分身 / 交叉吐集球’标记已通过；本次仅进入‘吐孢子分身’"
+    - "首次进入先播放约1:10教学视频；可重试/再进入直接到交互场景"
+    - "交互场景倒计时约3分钟（观察02:57起）"
+  tutorial_steps_observed:
+    - "滑动屏幕任意区域均可移动球体"
+    - "向对方连续点击吐孢子按钮，吐出孢子诱惑对方"
+    - "当对方靠近孢子时，瞄准孢子和对方并按下分裂按钮"
+  out_of_order_feedback: "请按教学指示操作！"
+  tutorial_completed: false
+  target_text_observed: "完成吐孢子分身3次:0/3"
+  evidence_level: tested
+  verified_for_version: ["19.7.3(83001217)"]
+
+controls:
+  - id: spit_button
+    role: "吐孢子按钮"
+    icon_observed: "大圆形闪电图标（教学第2步高亮）"
+    normalized_xy: [0.886, 0.899]
+    pixel_xy: [1700, 970]
+    base_resolution: [1920, 1080]
+    action_tested: "tap 80ms（另在组合序列中用70ms）"
+    observed_result: "出现圆形孢子，显示体重文本变化，教学从第2步推进到第3步"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+  - id: split_button
+    role: "分身/分裂按钮"
+    icon_observed: "小圆形‘−’图标（教学第3步高亮；默认操作设置：抬起分身）"
+    normalized_xy: [0.952, 0.902]
+    pixel_xy: [1827, 973]
+    base_resolution: [1920, 1080]
+    action_tested: "tap 80ms down→up；释放时触发"
+    observed_result: "1个球变为2个重叠分身；显示体重约83015→81881千克"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+  - id: joystick_free_area
+    role: "全屏摇杆滑动起点/终点候选"
+    start_normalized: [0.68, 0.72]
+    start_pixel: [1305, 777]
+    end_normalized: [0.80, 0.60]
+    end_pixel: [1535, 647]
+    base_resolution: [1920, 1080]
+    action_tested: "down 80ms → move → hold 500ms → up"
+    observed_result: "背景参考区域 26.5% 像素改变；教学从第1步推进到第2步"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+  - id: stop_tap_candidate
+    role: "空白区轻点停球候选"
+    normalized_xy: [0.45, 0.72]
+    pixel_xy: [864, 777]
+    base_resolution: [1920, 1080]
+    action_tested: "tap 60ms"
+    observed_result: "球已静止时轻点，背景像素变化<0.25%；未独立证明动态停球"
+    stop_effect_verified: false
+    evidence_level: tested
+    verified_for_version: []
+
+timings:
+  move_lead_ms: 80
+  move_hold_ms: 500
+  move_verified: true
+  move_verified_for_version: ["19.7.3(83001217)"]
+  spit_tap_ms: 80
+  spit_verified: true
+  spit_verified_for_version: ["19.7.3(83001217)"]
+  split_tap_ms: 80
+  split_trigger: "release"
+  split_verified: true
+  split_verified_for_version: ["19.7.3(83001217)"]
+  stop_tap_ms: 60
+  stop_verified: false
+  stop_verified_for_version: []
+
+observed_failure_modes:
+  - "训练计时约3分钟；超时显示‘训练失败’和目标0/3"
+  - "非当前教学步骤的操作会显示‘请按教学指示操作！’并可能重置/忽略后续输入"
+  - "三次连续吐孢子点击会在第1次推进到第3步后把后2次当作非指示操作，导致分身未计数"
+  - "第3步等待过久孢子消失，教学会退回第2步；本次未拿到计数3/3"
+  - "松手后的教学场景未见持续位移（背景裁剪均差为0）；轻点停球效果在此教学中未能与静止状态区分"
+
+open_questions:
+  - "未完成吐孢子分身教学3/3，成功计数判定条件仍未确定"
+  - "松手保持移动与轻点停球的差异需在可自由练习环境中复测"
+  - "摇杆死区、幅度-速度曲线、触点到画面延迟未标定"
+  - "吐孢子单次消耗/短按连发速率未做多轮统计"
+  - "分身冷却、分身上限、合球冷却未测试"
+
+source: "docs/workstreams/m3-device-training.md"
