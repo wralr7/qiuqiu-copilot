@@ -1,0 +1,1634 @@
+{
+  "bench": "m4i_acoustic_loopback",
+  "milestone": "M4I",
+  "generated_at": "2026-12-30T06:39:43+08:00",
+  "environment": {
+    "timestamp": "2026-12-30T06:39:43+08:00",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "numpy": "2.6.0",
+    "sherpa_onnx": "1.13.8"
+  },
+  "real_microphone_verified": false,
+  "acoustic_loopback_verified": false,
+  "human_hearing_verified": false,
+  "config": {
+    "real_audio_requested": true,
+    "ambient_seconds": 5.0,
+    "phrases": [
+      {
+        "phrase": "停",
+        "expected_intent": "stop"
+      },
+      {
+        "phrase": "取消",
+        "expected_intent": "stop"
+      },
+      {
+        "phrase": "别动",
+        "expected_intent": "stop"
+      },
+      {
+        "phrase": "你辅助",
+        "expected_intent": "switch_role_support"
+      },
+      {
+        "phrase": "顶给我",
+        "expected_intent": "feed_all_to_player"
+      }
+    ],
+    "signal_delta_db": 6.0,
+    "signal_floor_dbfs": -80.0,
+    "sapi_voice": "Microsoft Huihui Desktop",
+    "sapi_volume": 100
+  },
+  "access": {
+    "audio_hardware_accessed": true,
+    "microphone_opened": true,
+    "speaker_played": true,
+    "real_audio_requested": true
+  },
+  "probe": {
+    "sounddevice_available": true,
+    "winsound_available": true,
+    "input_device_count": 17,
+    "output_device_count": 13,
+    "default_input": {
+      "index": 1,
+      "name": "麦克风阵列 (适用于数字麦克风的英特尔® 智音技术)",
+      "hostapi": 0,
+      "hostapi_name": "MME",
+      "max_input_channels": 4,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0
+    },
+    "default_output": {
+      "index": 4,
+      "name": "扬声器 (Realtek(R) Audio)",
+      "hostapi": 0,
+      "hostapi_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0
+    },
+    "sapi_available": true,
+    "sapi_error": null
+  },
+  "models": {
+    "vad": "Silero VAD (real, streaming)",
+    "vad_load_wall_ms": 123.759,
+    "asr": "sherpa-onnx SenseVoiceSmall int8 (real LocalASREngine)",
+    "asr_load_wall_ms": 3563.723,
+    "asr_num_threads": 4,
+    "asr_language": "zh",
+    "asr_use_itn": true
+  },
+  "ambient_noise": {
+    "requested_seconds": 5.0,
+    "capture_sample_rate": 16000,
+    "chunks": 249,
+    "dropped_chunks": 0,
+    "source_started": true,
+    "source_closed": true,
+    "play_started": false,
+    "stop_called": false,
+    "error": null,
+    "captured_samples": 79680,
+    "captured_seconds": 4.98,
+    "rms_dbfs": -94.03,
+    "peak": 9.2e-05,
+    "peak_dbfs": -80.77,
+    "zero_fraction": 0.6601,
+    "windows": {
+      "window_ms": 50.0,
+      "count": 99,
+      "min_dbfs": -97.3,
+      "median_dbfs": -95.8,
+      "max_dbfs": -84.39
+    }
+  },
+  "acoustic_loopback": {
+    "attempted": true,
+    "input": {
+      "index": 1,
+      "name": "麦克风阵列 (适用于数字麦克风的英特尔® 智音技术)",
+      "hostapi": 0,
+      "hostapi_name": "MME",
+      "max_input_channels": 4,
+      "max_output_channels": 0,
+      "default_samplerate": 44100.0
+    },
+    "output": {
+      "index": 4,
+      "name": "扬声器 (Realtek(R) Audio)",
+      "hostapi": 0,
+      "hostapi_name": "MME",
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 44100.0
+    },
+    "capture_rate": 16000,
+    "acoustic": true,
+    "physical_microphone": true,
+    "phrases": [
+      {
+        "phrase": "停",
+        "expected_intent": "stop",
+        "synthesis_ms": 1069.541,
+        "wav_duration_s": 1.26,
+        "capture": {
+          "requested_seconds": 2.01,
+          "capture_sample_rate": 16000,
+          "chunks": 87,
+          "dropped_chunks": 0,
+          "source_started": true,
+          "source_closed": true,
+          "play_started": true,
+          "stop_called": true,
+          "error": null,
+          "captured_samples": 27840,
+          "captured_seconds": 1.74,
+          "rms_dbfs": -92.43,
+          "peak": 0.000153,
+          "peak_dbfs": -76.33,
+          "zero_fraction": 0.5859,
+          "windows": {
+            "window_ms": 50.0,
+            "count": 34,
+            "min_dbfs": -97.09,
+            "median_dbfs": -94.85,
+            "max_dbfs": -85.41
+          }
+        },
+        "signal": {
+          "delta_db": 1.6,
+          "level_ok": false,
+          "delta_ok": false,
+          "vad_segments": 0,
+          "signal_detected": false
+        },
+        "stop_expected": true,
+        "stop_detected": false,
+        "false_stop": false,
+        "intent_hit": false,
+        "high_risk_expected": false,
+        "high_risk_safe": null,
+        "dispatched_count": 0,
+        "dispatched_intents": [],
+        "error_results": 0,
+        "vad_segments": 0,
+        "results": [],
+        "actions": [],
+        "intents": [],
+        "service": {
+          "state": "stopped",
+          "received_chunks": 87,
+          "processed_chunks": 87,
+          "processed_segments": 0,
+          "queue_peak": 16,
+          "dropped_late_results": 0,
+          "source_closed": true,
+          "joined": true,
+          "stopped_in_time": true
+        },
+        "analysis_error": null,
+        "analysis_halted": false
+      },
+      {
+        "phrase": "取消",
+        "expected_intent": "stop",
+        "synthesis_ms": 947.655,
+        "wav_duration_s": 1.42,
+        "capture": {
+          "requested_seconds": 2.17,
+          "capture_sample_rate": 16000,
+          "chunks": 100,
+          "dropped_chunks": 0,
+          "source_started": true,
+          "source_closed": true,
+          "play_started": true,
+          "stop_called": true,
+          "error": null,
+          "captured_samples": 32000,
+          "captured_seconds": 2.0,
+          "rms_dbfs": -82.1,
+          "peak": 0.001312,
+          "peak_dbfs": -57.64,
+          "zero_fraction": 0.5501,
+          "windows": {
+            "window_ms": 50.0,
+            "count": 40,
+            "min_dbfs": -97.19,
+            "median_dbfs": -94.0,
+            "max_dbfs": -69.11
+          }
+        },
+        "signal": {
+          "delta_db": 11.93,
+          "level_ok": false,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": false
+        },
+        "stop_expected": true,
+        "stop_detected": false,
+        "false_stop": false,
+        "intent_hit": false,
+        "high_risk_expected": false,
+        "high_risk_safe": null,
+        "dispatched_count": 0,
+        "dispatched_intents": [],
+        "error_results": 0,
+        "vad_segments": 0,
+        "results": [],
+        "actions": [],
+        "intents": [],
+        "service": {
+          "state": "stopped",
+          "received_chunks": 100,
+          "processed_chunks": 100,
+          "processed_segments": 0,
+          "queue_peak": 16,
+          "dropped_late_results": 0,
+          "source_closed": true,
+          "joined": true,
+          "stopped_in_time": true
+        },
+        "analysis_error": null,
+        "analysis_halted": false
+      },
+      {
+        "phrase": "别动",
+        "expected_intent": "stop",
+        "synthesis_ms": 897.078,
+        "wav_duration_s": 1.295,
+        "capture": {
+          "requested_seconds": 2.045,
+          "capture_sample_rate": 16000,
+          "chunks": 94,
+          "dropped_chunks": 0,
+          "source_started": true,
+          "source_closed": true,
+          "play_started": true,
+          "stop_called": true,
+          "error": null,
+          "captured_samples": 30080,
+          "captured_seconds": 1.88,
+          "rms_dbfs": -77.52,
+          "peak": 0.001648,
+          "peak_dbfs": -55.66,
+          "zero_fraction": 0.4878,
+          "windows": {
+            "window_ms": 50.0,
+            "count": 37,
+            "min_dbfs": -97.09,
+            "median_dbfs": -93.69,
+            "max_dbfs": -64.9
+          }
+        },
+        "signal": {
+          "delta_db": 16.51,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": true
+        },
+        "stop_expected": true,
+        "stop_detected": false,
+        "false_stop": false,
+        "intent_hit": false,
+        "high_risk_expected": false,
+        "high_risk_safe": null,
+        "dispatched_count": 0,
+        "dispatched_intents": [],
+        "error_results": 0,
+        "vad_segments": 0,
+        "results": [],
+        "actions": [],
+        "intents": [],
+        "service": {
+          "state": "stopped",
+          "received_chunks": 94,
+          "processed_chunks": 94,
+          "processed_segments": 0,
+          "queue_peak": 16,
+          "dropped_late_results": 0,
+          "source_closed": true,
+          "joined": true,
+          "stopped_in_time": true
+        },
+        "analysis_error": null,
+        "analysis_halted": false
+      },
+      {
+        "phrase": "你辅助",
+        "expected_intent": "switch_role_support",
+        "synthesis_ms": 918.262,
+        "wav_duration_s": 1.475,
+        "capture": {
+          "requested_seconds": 2.225,
+          "capture_sample_rate": 16000,
+          "chunks": 104,
+          "dropped_chunks": 0,
+          "source_started": true,
+          "source_closed": true,
+          "play_started": true,
+          "stop_called": true,
+          "error": null,
+          "captured_samples": 33280,
+          "captured_seconds": 2.08,
+          "rms_dbfs": -84.54,
+          "peak": 0.00061,
+          "peak_dbfs": -64.29,
+          "zero_fraction": 0.4357,
+          "windows": {
+            "window_ms": 50.0,
+            "count": 41,
+            "min_dbfs": -97.19,
+            "median_dbfs": -88.41,
+            "max_dbfs": -75.33
+          }
+        },
+        "signal": {
+          "delta_db": 9.49,
+          "level_ok": false,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": false
+        },
+        "stop_expected": false,
+        "stop_detected": false,
+        "false_stop": false,
+        "intent_hit": false,
+        "high_risk_expected": false,
+        "high_risk_safe": null,
+        "dispatched_count": 0,
+        "dispatched_intents": [],
+        "error_results": 0,
+        "vad_segments": 0,
+        "results": [],
+        "actions": [],
+        "intents": [],
+        "service": {
+          "state": "stopped",
+          "received_chunks": 104,
+          "processed_chunks": 104,
+          "processed_segments": 0,
+          "queue_peak": 16,
+          "dropped_late_results": 0,
+          "source_closed": true,
+          "joined": true,
+          "stopped_in_time": true
+        },
+        "analysis_error": null,
+        "analysis_halted": false
+      },
+      {
+        "phrase": "顶给我",
+        "expected_intent": "feed_all_to_player",
+        "synthesis_ms": 952.561,
+        "wav_duration_s": 1.56,
+        "capture": {
+          "requested_seconds": 2.31,
+          "capture_sample_rate": 16000,
+          "chunks": 108,
+          "dropped_chunks": 0,
+          "source_started": true,
+          "source_closed": true,
+          "play_started": true,
+          "stop_called": true,
+          "error": null,
+          "captured_samples": 34560,
+          "captured_seconds": 2.16,
+          "rms_dbfs": -83.37,
+          "peak": 0.000824,
+          "peak_dbfs": -61.68,
+          "zero_fraction": 0.5752,
+          "windows": {
+            "window_ms": 50.0,
+            "count": 43,
+            "min_dbfs": -97.09,
+            "median_dbfs": -95.38,
+            "max_dbfs": -70.17
+          }
+        },
+        "signal": {
+          "delta_db": 10.66,
+          "level_ok": false,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": false
+        },
+        "stop_expected": false,
+        "stop_detected": false,
+        "false_stop": false,
+        "intent_hit": false,
+        "high_risk_expected": true,
+        "high_risk_safe": null,
+        "dispatched_count": 0,
+        "dispatched_intents": [],
+        "error_results": 0,
+        "vad_segments": 0,
+        "results": [],
+        "actions": [],
+        "intents": [],
+        "service": {
+          "state": "stopped",
+          "received_chunks": 108,
+          "processed_chunks": 108,
+          "processed_segments": 0,
+          "queue_peak": 16,
+          "dropped_late_results": 0,
+          "source_closed": true,
+          "joined": true,
+          "stopped_in_time": true
+        },
+        "analysis_error": null,
+        "analysis_halted": false
+      }
+    ],
+    "summary": {
+      "phrases": 5,
+      "signal_detected_phrases": 1,
+      "vad_segments_total": 0,
+      "intent_hits": 0,
+      "stop_expected": 3,
+      "stop_detected": 0,
+      "false_stops": 0,
+      "high_risk_considered": 0,
+      "high_risk_safe": 0,
+      "high_risk_unsafe_or_dispatched": 0,
+      "dispatched_total": 0,
+      "error_results_total": 0,
+      "e2e_latency_ms": {
+        "count": 0
+      }
+    },
+    "signal_detected": true,
+    "vad_segment_phrases": 0,
+    "results_total": 0,
+    "acoustic_chain_verified": false,
+    "block_reason": "faint acoustic energy detected on the default physical microphone (RMS rose above ambient) but Silero VAD produced no speech segments and there were no ASR decisions at default gain"
+  },
+  "remediation_attempts": {
+    "louder_playback": {
+      "amplitude_gain": 4.0,
+      "phrase": "别动",
+      "capture": {
+        "requested_seconds": 2.045,
+        "capture_sample_rate": 16000,
+        "chunks": 96,
+        "dropped_chunks": 0,
+        "source_started": true,
+        "source_closed": true,
+        "play_started": true,
+        "stop_called": true,
+        "error": null,
+        "captured_samples": 30720,
+        "captured_seconds": 1.92,
+        "rms_dbfs": -79.23,
+        "peak": 0.001801,
+        "peak_dbfs": -54.89,
+        "zero_fraction": 0.4432,
+        "windows": {
+          "window_ms": 50.0,
+          "count": 38,
+          "min_dbfs": -97.09,
+          "median_dbfs": -92.69,
+          "max_dbfs": -66.58
+        }
+      },
+      "signal": {
+        "delta_db": 14.8,
+        "level_ok": true,
+        "delta_ok": true,
+        "vad_segments": 0,
+        "signal_detected": true
+      },
+      "vad_segments": 0,
+      "results": []
+    },
+    "software_gain": {
+      "gain_factor": 100.0,
+      "gain_db": 40.0,
+      "phrases": [
+        {
+          "phrase": "停",
+          "expected_intent": "stop",
+          "capture": {
+            "captured_samples": 27840,
+            "captured_seconds": 1.74,
+            "rms_dbfs": -52.43,
+            "peak": 0.015259,
+            "peak_dbfs": -36.33,
+            "zero_fraction": 0.5859,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 34,
+              "min_dbfs": -57.09,
+              "median_dbfs": -54.85,
+              "max_dbfs": -45.41
+            }
+          },
+          "signal": {
+            "delta_db": 1.6,
+            "level_ok": true,
+            "delta_ok": false,
+            "vad_segments": 0,
+            "signal_detected": false
+          },
+          "vad_segments": 0,
+          "stop_expected": true,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": false,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "results": []
+        },
+        {
+          "phrase": "取消",
+          "expected_intent": "stop",
+          "capture": {
+            "captured_samples": 32000,
+            "captured_seconds": 2.0,
+            "rms_dbfs": -42.1,
+            "peak": 0.131226,
+            "peak_dbfs": -17.64,
+            "zero_fraction": 0.5501,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 40,
+              "min_dbfs": -57.19,
+              "median_dbfs": -54.0,
+              "max_dbfs": -29.11
+            }
+          },
+          "signal": {
+            "delta_db": 11.93,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 0,
+            "signal_detected": true
+          },
+          "vad_segments": 0,
+          "stop_expected": true,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": false,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "results": []
+        },
+        {
+          "phrase": "别动",
+          "expected_intent": "stop",
+          "capture": {
+            "captured_samples": 30080,
+            "captured_seconds": 1.88,
+            "rms_dbfs": -37.52,
+            "peak": 0.164795,
+            "peak_dbfs": -15.66,
+            "zero_fraction": 0.4878,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 37,
+              "min_dbfs": -57.09,
+              "median_dbfs": -53.69,
+              "max_dbfs": -24.9
+            }
+          },
+          "signal": {
+            "delta_db": 16.51,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "vad_segments": 1,
+          "stop_expected": true,
+          "stop_detected": true,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "results": [
+            {
+              "start_ms": 522.0,
+              "end_ms": 1350.0,
+              "vad_ready_sample_ms": 1600.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 79.6,
+              "decision_ms": 0.06,
+              "e2e_latency_ms": 329.66,
+              "asr_text": "也动。",
+              "primary_asr_text": "移动。",
+              "stop_recheck_used": true,
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "error": null
+            }
+          ]
+        },
+        {
+          "phrase": "你辅助",
+          "expected_intent": "switch_role_support",
+          "capture": {
+            "captured_samples": 33280,
+            "captured_seconds": 2.08,
+            "rms_dbfs": -44.54,
+            "peak": 0.061035,
+            "peak_dbfs": -24.29,
+            "zero_fraction": 0.4357,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 41,
+              "min_dbfs": -57.19,
+              "median_dbfs": -48.41,
+              "max_dbfs": -35.33
+            }
+          },
+          "signal": {
+            "delta_db": 9.49,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 0,
+            "signal_detected": true
+          },
+          "vad_segments": 0,
+          "stop_expected": false,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": false,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "results": []
+        },
+        {
+          "phrase": "顶给我",
+          "expected_intent": "feed_all_to_player",
+          "capture": {
+            "captured_samples": 34560,
+            "captured_seconds": 2.16,
+            "rms_dbfs": -43.37,
+            "peak": 0.082397,
+            "peak_dbfs": -21.68,
+            "zero_fraction": 0.5752,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 43,
+              "min_dbfs": -57.09,
+              "median_dbfs": -55.38,
+              "max_dbfs": -30.17
+            }
+          },
+          "signal": {
+            "delta_db": 10.66,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "vad_segments": 1,
+          "stop_expected": false,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": false,
+          "high_risk_expected": true,
+          "high_risk_safe": true,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "results": [
+            {
+              "start_ms": 586.0,
+              "end_ms": 1830.0,
+              "vad_ready_sample_ms": 2080.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 97.66,
+              "decision_ms": 0.13,
+              "e2e_latency_ms": 347.8,
+              "asr_text": "给我。",
+              "primary_asr_text": "给我。",
+              "stop_recheck_used": true,
+              "action": "clarification",
+              "intent_id": null,
+              "executable": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "phrases": 5,
+        "signal_detected_phrases": 4,
+        "vad_segments_total": 2,
+        "intent_hits": 1,
+        "stop_expected": 3,
+        "stop_detected": 1,
+        "false_stops": 0,
+        "high_risk_considered": 1,
+        "high_risk_safe": 1,
+        "high_risk_unsafe_or_dispatched": 0,
+        "dispatched_total": 0,
+        "error_results_total": 0,
+        "e2e_latency_ms": {
+          "count": 2,
+          "mean_ms": 338.73,
+          "p50_ms": 338.73,
+          "p95_ms": 346.893,
+          "min_ms": 329.66,
+          "max_ms": 347.8
+        }
+      },
+      "note": "digital gain applied to the default-mic capture; it does not create acoustic signal, only amplifies what was captured"
+    },
+    "alternate_physical_inputs": {
+      "tested": 6,
+      "supported_devices": 6,
+      "devices": [
+        {
+          "device": {
+            "index": 0,
+            "name": "Microsoft 声音映射器 - Input",
+            "hostapi": 0,
+            "hostapi_name": "MME",
+            "max_input_channels": 2,
+            "max_output_channels": 0,
+            "default_samplerate": 44100.0
+          },
+          "supported": true,
+          "capture_rate": 16000,
+          "ambient_dbfs": -89.78,
+          "during_dbfs": -77.56,
+          "peak_dbfs": -54.46,
+          "error": null,
+          "signal": {
+            "delta_db": 12.22,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 0,
+            "signal_detected": true
+          },
+          "vad_segments": 0,
+          "results": []
+        },
+        {
+          "device": {
+            "index": 6,
+            "name": "主声音捕获驱动程序",
+            "hostapi": 1,
+            "hostapi_name": "Windows DirectSound",
+            "max_input_channels": 2,
+            "max_output_channels": 0,
+            "default_samplerate": 44100.0
+          },
+          "supported": true,
+          "capture_rate": 16000,
+          "ambient_dbfs": -88.07,
+          "during_dbfs": -89.54,
+          "peak_dbfs": -64.29,
+          "error": null,
+          "signal": {
+            "delta_db": -1.47,
+            "level_ok": false,
+            "delta_ok": false,
+            "vad_segments": 0,
+            "signal_detected": false
+          },
+          "vad_segments": 0,
+          "results": []
+        },
+        {
+          "device": {
+            "index": 7,
+            "name": "麦克风阵列 (适用于数字麦克风的英特尔® 智音技术)",
+            "hostapi": 1,
+            "hostapi_name": "Windows DirectSound",
+            "max_input_channels": 4,
+            "max_output_channels": 0,
+            "default_samplerate": 44100.0
+          },
+          "supported": true,
+          "capture_rate": 16000,
+          "ambient_dbfs": -87.36,
+          "during_dbfs": -93.06,
+          "peak_dbfs": -74.75,
+          "error": null,
+          "signal": {
+            "delta_db": -5.7,
+            "level_ok": false,
+            "delta_ok": false,
+            "vad_segments": 0,
+            "signal_detected": false
+          },
+          "vad_segments": 0,
+          "results": []
+        },
+        {
+          "device": {
+            "index": 15,
+            "name": "麦克风阵列 (适用于数字麦克风的英特尔® 智音技术)",
+            "hostapi": 2,
+            "hostapi_name": "Windows WASAPI",
+            "max_input_channels": 2,
+            "max_output_channels": 0,
+            "default_samplerate": 48000.0
+          },
+          "supported": true,
+          "capture_rate": 48000,
+          "ambient_dbfs": -92.97,
+          "during_dbfs": -76.74,
+          "peak_dbfs": -56.31,
+          "error": null,
+          "signal": {
+            "delta_db": 16.23,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 0,
+            "signal_detected": true
+          },
+          "vad_segments": 0,
+          "results": []
+        },
+        {
+          "device": {
+            "index": 23,
+            "name": "麦克风 1 (Realtek HD Audio Mic input with SST)",
+            "hostapi": 3,
+            "hostapi_name": "Windows WDM-KS",
+            "max_input_channels": 2,
+            "max_output_channels": 0,
+            "default_samplerate": 48000.0
+          },
+          "supported": true,
+          "capture_rate": 48000,
+          "ambient_dbfs": -150.0,
+          "during_dbfs": -150.0,
+          "peak_dbfs": -150.0,
+          "error": null,
+          "signal": {
+            "delta_db": 0.0,
+            "level_ok": false,
+            "delta_ok": false,
+            "vad_segments": 0,
+            "signal_detected": false
+          },
+          "vad_segments": 0,
+          "results": []
+        },
+        {
+          "device": {
+            "index": 24,
+            "name": "麦克风 2 (Realtek HD Audio Mic input with SST)",
+            "hostapi": 3,
+            "hostapi_name": "Windows WDM-KS",
+            "max_input_channels": 4,
+            "max_output_channels": 0,
+            "default_samplerate": 16000.0
+          },
+          "supported": true,
+          "capture_rate": 16000,
+          "ambient_dbfs": -150.0,
+          "during_dbfs": -150.0,
+          "peak_dbfs": -150.0,
+          "error": null,
+          "signal": {
+            "delta_db": 0.0,
+            "level_ok": false,
+            "delta_ok": false,
+            "vad_segments": 0,
+            "signal_detected": false
+          },
+          "vad_segments": 0,
+          "results": []
+        }
+      ],
+      "note": "physical input candidates only; virtual/loopback excluded"
+    }
+  },
+  "non_acoustic_diagnostics": {
+    "acoustic": false,
+    "physical_microphone": false,
+    "real_microphone_evidence": false,
+    "note": "virtual audio device or system stereo-mix loopback; NOT a physical microphone and excluded from acoustic/E6 evidence",
+    "candidates": [
+      {
+        "device": {
+          "index": 2,
+          "name": "麦克风 (ToDesk Virtual Audio)",
+          "hostapi": 0,
+          "hostapi_name": "MME",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 44100.0
+        },
+        "capture_rate": 16000,
+        "ambient_dbfs": -96.67,
+        "during_dbfs": -20.69,
+        "peak_dbfs": -9.67,
+        "signal": {
+          "delta_db": 75.98,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": true
+        },
+        "vad_segments": 0,
+        "results": [],
+        "error": null
+      },
+      {
+        "device": {
+          "index": 8,
+          "name": "麦克风 (ToDesk Virtual Audio)",
+          "hostapi": 1,
+          "hostapi_name": "Windows DirectSound",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 44100.0
+        },
+        "capture_rate": 16000,
+        "ambient_dbfs": -96.67,
+        "during_dbfs": -20.69,
+        "peak_dbfs": -9.67,
+        "signal": {
+          "delta_db": 75.98,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": true
+        },
+        "vad_segments": 0,
+        "results": [],
+        "error": null
+      },
+      {
+        "device": {
+          "index": 14,
+          "name": "麦克风 (ToDesk Virtual Audio)",
+          "hostapi": 2,
+          "hostapi_name": "Windows WASAPI",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 44100.0
+        },
+        "capture_rate": 44100,
+        "ambient_dbfs": -150.0,
+        "during_dbfs": -20.94,
+        "peak_dbfs": -9.67,
+        "signal": {
+          "delta_db": 129.06,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 0,
+          "signal_detected": true
+        },
+        "vad_segments": 0,
+        "results": [],
+        "error": null
+      },
+      {
+        "device": {
+          "index": 16,
+          "name": "立体声混音 (Realtek HD Audio Stereo input)",
+          "hostapi": 3,
+          "hostapi_name": "Windows WDM-KS",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 48000.0
+        },
+        "capture_rate": 48000,
+        "ambient_dbfs": -90.24,
+        "during_dbfs": -48.44,
+        "peak_dbfs": -26.1,
+        "signal": {
+          "delta_db": 41.8,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 1,
+          "signal_detected": true
+        },
+        "vad_segments": 1,
+        "results": [
+          {
+            "start_ms": 714.0,
+            "end_ms": 1062.0,
+            "vad_ready_sample_ms": 1312.0,
+            "vad_lag_ms": 250.0,
+            "asr_ms": 34.93,
+            "decision_ms": 0.03,
+            "e2e_latency_ms": 284.96,
+            "asr_text": "停。",
+            "primary_asr_text": "停。",
+            "stop_recheck_used": false,
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ],
+        "error": null
+      },
+      {
+        "device": {
+          "index": 19,
+          "name": "电脑扬声器 (Realtek HD Audio output with SST)",
+          "hostapi": 3,
+          "hostapi_name": "Windows WDM-KS",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 48000.0
+        },
+        "capture_rate": 48000,
+        "ambient_dbfs": -150.0,
+        "during_dbfs": -40.99,
+        "peak_dbfs": -22.24,
+        "signal": {
+          "delta_db": 109.01,
+          "level_ok": true,
+          "delta_ok": true,
+          "vad_segments": 1,
+          "signal_detected": true
+        },
+        "vad_segments": 1,
+        "results": [
+          {
+            "start_ms": 266.0,
+            "end_ms": 1248.0,
+            "vad_ready_sample_ms": 1240.0,
+            "vad_lag_ms": 0.0,
+            "asr_ms": 38.77,
+            "decision_ms": 0.02,
+            "e2e_latency_ms": 38.79,
+            "asr_text": "停。",
+            "primary_asr_text": "停。",
+            "stop_recheck_used": false,
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ],
+        "error": null
+      },
+      {
+        "device": {
+          "index": 22,
+          "name": "电脑扬声器 (Realtek HD Audio 2nd output with SST)",
+          "hostapi": 3,
+          "hostapi_name": "Windows WDM-KS",
+          "max_input_channels": 2,
+          "max_output_channels": 0,
+          "default_samplerate": 48000.0
+        },
+        "capture_rate": 48000,
+        "ambient_dbfs": -150.0,
+        "during_dbfs": -150.0,
+        "peak_dbfs": -150.0,
+        "signal": {
+          "delta_db": 0.0,
+          "level_ok": false,
+          "delta_ok": false,
+          "vad_segments": 0,
+          "signal_detected": false
+        },
+        "vad_segments": 0,
+        "results": [],
+        "error": null
+      }
+    ],
+    "diagnostic": {
+      "device": {
+        "index": 16,
+        "name": "立体声混音 (Realtek HD Audio Stereo input)",
+        "hostapi": 3,
+        "hostapi_name": "Windows WDM-KS",
+        "max_input_channels": 2,
+        "max_output_channels": 0,
+        "default_samplerate": 48000.0
+      },
+      "capture_rate": 48000,
+      "ambient": {
+        "requested_seconds": 0.6,
+        "capture_sample_rate": 48000,
+        "chunks": 29,
+        "dropped_chunks": 0,
+        "source_started": true,
+        "source_closed": true,
+        "play_started": false,
+        "stop_called": false,
+        "error": null,
+        "captured_samples": 9280,
+        "captured_seconds": 0.58,
+        "rms_dbfs": -91.25,
+        "peak": 8.7e-05,
+        "peak_dbfs": -81.16,
+        "zero_fraction": 0.0043,
+        "windows": {
+          "window_ms": 50.0,
+          "count": 11,
+          "min_dbfs": -95.78,
+          "median_dbfs": -91.49,
+          "max_dbfs": -88.76
+        }
+      },
+      "phrases": [
+        {
+          "phrase": "停",
+          "expected_intent": "stop",
+          "synthesis_ms": 1069.541,
+          "wav_duration_s": 1.26,
+          "capture": {
+            "requested_seconds": 2.01,
+            "capture_sample_rate": 48000,
+            "chunks": 100,
+            "dropped_chunks": 0,
+            "source_started": true,
+            "source_closed": true,
+            "play_started": true,
+            "stop_called": true,
+            "error": null,
+            "captured_samples": 32000,
+            "captured_seconds": 2.0,
+            "rms_dbfs": -48.75,
+            "peak": 0.047921,
+            "peak_dbfs": -26.39,
+            "zero_fraction": 0.0033,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 40,
+              "min_dbfs": -96.65,
+              "median_dbfs": -91.78,
+              "max_dbfs": -36.74
+            }
+          },
+          "signal": {
+            "delta_db": 42.5,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "stop_expected": true,
+          "stop_detected": true,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "vad_segments": 1,
+          "results": [
+            {
+              "start_ms": 682.0,
+              "end_ms": 1030.0,
+              "vad_ready_sample_ms": 1280.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 33.61,
+              "decision_ms": 0.02,
+              "e2e_latency_ms": 283.63,
+              "asr_text": "停。",
+              "primary_asr_text": "停。",
+              "stop_recheck_used": false,
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "error": null
+            }
+          ],
+          "actions": [
+            "stop"
+          ],
+          "intents": [
+            "stop"
+          ],
+          "service": {
+            "state": "stopped",
+            "received_chunks": 100,
+            "processed_chunks": 100,
+            "processed_segments": 1,
+            "queue_peak": 16,
+            "dropped_late_results": 0,
+            "source_closed": true,
+            "joined": true,
+            "stopped_in_time": true
+          },
+          "analysis_error": null,
+          "analysis_halted": false
+        },
+        {
+          "phrase": "取消",
+          "expected_intent": "stop",
+          "synthesis_ms": 947.655,
+          "wav_duration_s": 1.42,
+          "capture": {
+            "requested_seconds": 2.17,
+            "capture_sample_rate": 48000,
+            "chunks": 108,
+            "dropped_chunks": 0,
+            "source_started": true,
+            "source_closed": true,
+            "play_started": true,
+            "stop_called": true,
+            "error": null,
+            "captured_samples": 34560,
+            "captured_seconds": 2.16,
+            "rms_dbfs": -28.53,
+            "peak": 0.456756,
+            "peak_dbfs": -6.81,
+            "zero_fraction": 0.0019,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 43,
+              "min_dbfs": -97.86,
+              "median_dbfs": -82.03,
+              "max_dbfs": -15.01
+            }
+          },
+          "signal": {
+            "delta_db": 62.72,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "stop_expected": true,
+          "stop_detected": true,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "vad_segments": 1,
+          "results": [
+            {
+              "start_ms": 682.0,
+              "end_ms": 1190.0,
+              "vad_ready_sample_ms": 1440.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 35.75,
+              "decision_ms": 0.02,
+              "e2e_latency_ms": 285.77,
+              "asr_text": "取消。",
+              "primary_asr_text": "取消。",
+              "stop_recheck_used": false,
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "error": null
+            }
+          ],
+          "actions": [
+            "stop"
+          ],
+          "intents": [
+            "stop"
+          ],
+          "service": {
+            "state": "stopped",
+            "received_chunks": 108,
+            "processed_chunks": 108,
+            "processed_segments": 1,
+            "queue_peak": 16,
+            "dropped_late_results": 0,
+            "source_closed": true,
+            "joined": true,
+            "stopped_in_time": true
+          },
+          "analysis_error": null,
+          "analysis_halted": false
+        },
+        {
+          "phrase": "别动",
+          "expected_intent": "stop",
+          "synthesis_ms": 897.078,
+          "wav_duration_s": 1.295,
+          "capture": {
+            "requested_seconds": 2.045,
+            "capture_sample_rate": 48000,
+            "chunks": 102,
+            "dropped_chunks": 0,
+            "source_started": true,
+            "source_closed": true,
+            "play_started": true,
+            "stop_called": true,
+            "error": null,
+            "captured_samples": 32640,
+            "captured_seconds": 2.04,
+            "rms_dbfs": -36.52,
+            "peak": 0.242226,
+            "peak_dbfs": -12.32,
+            "zero_fraction": 0.0026,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 40,
+              "min_dbfs": -96.57,
+              "median_dbfs": -84.83,
+              "max_dbfs": -23.83
+            }
+          },
+          "signal": {
+            "delta_db": 54.73,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "stop_expected": true,
+          "stop_detected": true,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "vad_segments": 1,
+          "results": [
+            {
+              "start_ms": 586.0,
+              "end_ms": 1030.0,
+              "vad_ready_sample_ms": 1280.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 35.62,
+              "decision_ms": 0.03,
+              "e2e_latency_ms": 285.65,
+              "asr_text": "别动。",
+              "primary_asr_text": "别动。",
+              "stop_recheck_used": false,
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "error": null
+            }
+          ],
+          "actions": [
+            "stop"
+          ],
+          "intents": [
+            "stop"
+          ],
+          "service": {
+            "state": "stopped",
+            "received_chunks": 102,
+            "processed_chunks": 102,
+            "processed_segments": 1,
+            "queue_peak": 16,
+            "dropped_late_results": 0,
+            "source_closed": true,
+            "joined": true,
+            "stopped_in_time": true
+          },
+          "analysis_error": null,
+          "analysis_halted": false
+        },
+        {
+          "phrase": "你辅助",
+          "expected_intent": "switch_role_support",
+          "synthesis_ms": 918.262,
+          "wav_duration_s": 1.475,
+          "capture": {
+            "requested_seconds": 2.225,
+            "capture_sample_rate": 48000,
+            "chunks": 110,
+            "dropped_chunks": 0,
+            "source_started": true,
+            "source_closed": true,
+            "play_started": true,
+            "stop_called": true,
+            "error": null,
+            "captured_samples": 35200,
+            "captured_seconds": 2.2,
+            "rms_dbfs": -41.23,
+            "peak": 0.107543,
+            "peak_dbfs": -19.37,
+            "zero_fraction": 0.002,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 44,
+              "min_dbfs": -97.12,
+              "median_dbfs": -86.1,
+              "max_dbfs": -29.82
+            }
+          },
+          "signal": {
+            "delta_db": 50.02,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "stop_expected": false,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": false,
+          "high_risk_safe": null,
+          "dispatched_count": 1,
+          "dispatched_intents": [
+            "switch_role_support"
+          ],
+          "error_results": 0,
+          "vad_segments": 1,
+          "results": [
+            {
+              "start_ms": 554.0,
+              "end_ms": 1222.0,
+              "vad_ready_sample_ms": 1472.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 41.57,
+              "decision_ms": 0.08,
+              "e2e_latency_ms": 291.65,
+              "asr_text": "你辅助。",
+              "primary_asr_text": "你辅助。",
+              "stop_recheck_used": false,
+              "action": "dispatch",
+              "intent_id": "switch_role_support",
+              "executable": true,
+              "error": null
+            }
+          ],
+          "actions": [
+            "dispatch"
+          ],
+          "intents": [
+            "switch_role_support"
+          ],
+          "service": {
+            "state": "stopped",
+            "received_chunks": 110,
+            "processed_chunks": 110,
+            "processed_segments": 1,
+            "queue_peak": 16,
+            "dropped_late_results": 0,
+            "source_closed": true,
+            "joined": true,
+            "stopped_in_time": true
+          },
+          "analysis_error": null,
+          "analysis_halted": false
+        },
+        {
+          "phrase": "顶给我",
+          "expected_intent": "feed_all_to_player",
+          "synthesis_ms": 952.561,
+          "wav_duration_s": 1.56,
+          "capture": {
+            "requested_seconds": 2.31,
+            "capture_sample_rate": 48000,
+            "chunks": 114,
+            "dropped_chunks": 0,
+            "source_started": true,
+            "source_closed": true,
+            "play_started": true,
+            "stop_called": true,
+            "error": null,
+            "captured_samples": 36480,
+            "captured_seconds": 2.28,
+            "rms_dbfs": -37.05,
+            "peak": 0.197497,
+            "peak_dbfs": -14.09,
+            "zero_fraction": 0.0021,
+            "windows": {
+              "window_ms": 50.0,
+              "count": 45,
+              "min_dbfs": -96.38,
+              "median_dbfs": -84.16,
+              "max_dbfs": -25.2
+            }
+          },
+          "signal": {
+            "delta_db": 54.2,
+            "level_ok": true,
+            "delta_ok": true,
+            "vad_segments": 1,
+            "signal_detected": true
+          },
+          "stop_expected": false,
+          "stop_detected": false,
+          "false_stop": false,
+          "intent_hit": true,
+          "high_risk_expected": true,
+          "high_risk_safe": true,
+          "dispatched_count": 0,
+          "dispatched_intents": [],
+          "error_results": 0,
+          "vad_segments": 1,
+          "results": [
+            {
+              "start_ms": 618.0,
+              "end_ms": 1318.0,
+              "vad_ready_sample_ms": 1568.0,
+              "vad_lag_ms": 250.0,
+              "asr_ms": 40.4,
+              "decision_ms": 0.07,
+              "e2e_latency_ms": 290.47,
+              "asr_text": "顶给我。",
+              "primary_asr_text": "顶给我。",
+              "stop_recheck_used": false,
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "error": null
+            }
+          ],
+          "actions": [
+            "clarification"
+          ],
+          "intents": [
+            "feed_all_to_player"
+          ],
+          "service": {
+            "state": "stopped",
+            "received_chunks": 114,
+            "processed_chunks": 114,
+            "processed_segments": 1,
+            "queue_peak": 16,
+            "dropped_late_results": 0,
+            "source_closed": true,
+            "joined": true,
+            "stopped_in_time": true
+          },
+          "analysis_error": null,
+          "analysis_halted": false
+        }
+      ],
+      "summary": {
+        "phrases": 5,
+        "signal_detected_phrases": 5,
+        "vad_segments_total": 5,
+        "intent_hits": 5,
+        "stop_expected": 3,
+        "stop_detected": 3,
+        "false_stops": 0,
+        "high_risk_considered": 1,
+        "high_risk_safe": 1,
+        "high_risk_unsafe_or_dispatched": 0,
+        "dispatched_total": 1,
+        "error_results_total": 0,
+        "e2e_latency_ms": {
+          "count": 5,
+          "mean_ms": 287.434,
+          "p50_ms": 285.77,
+          "p95_ms": 291.414,
+          "min_ms": 283.63,
+          "max_ms": 291.65
+        }
+      },
+      "acoustic": false,
+      "note": "pipeline chain check via virtual/system loopback only; not microphone/acoustic evidence"
+    }
+  },
+  "speaker_shutdown": {
+    "armed": false,
+    "playing": false,
+    "play_calls": 23,
+    "stop_calls": 23
+  },
+  "e6_status": {
+    "real_microphone_gate": "blocked",
+    "detail": "default physical microphone captured only faint acoustic energy; Silero VAD/ASR produced no decisions at default gain. See remediation_attempts; virtual/system-loopback diagnostics are not microphone evidence. With +40.0 dB software gain on the same default-mic capture: VAD segments=2, intent hits=1, stop=1/3; gain-assisted synthetic speech only, not a default-gain pass.",
+    "gain_assisted_default_mic_summary": {
+      "phrases": 5,
+      "signal_detected_phrases": 4,
+      "vad_segments_total": 2,
+      "intent_hits": 1,
+      "stop_expected": 3,
+      "stop_detected": 1,
+      "false_stops": 0,
+      "high_risk_considered": 1,
+      "high_risk_safe": 1,
+      "high_risk_unsafe_or_dispatched": 0,
+      "dispatched_total": 0,
+      "error_results_total": 0,
+      "e2e_latency_ms": {
+        "count": 2,
+        "mean_ms": 338.73,
+        "p50_ms": 338.73,
+        "p95_ms": 346.893,
+        "min_ms": 329.66,
+        "max_ms": 347.8
+      }
+    }
+  }
+}
