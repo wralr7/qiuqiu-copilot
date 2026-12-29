@@ -13,3 +13,5 @@ pytest>=8.0
 ruff>=0.6.0
 # Test/cache-bank synthesis only (never a runtime hot-path dependency).
 edge-tts>=7.0
+# Optional short local microphone probe for run_vad_bench.py --mic-probe.
+sounddevice>=0.5
