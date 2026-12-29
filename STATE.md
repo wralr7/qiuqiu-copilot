@@ -22,12 +22,15 @@
 - **M3G center/cross-spit (`38028c7`):** `中吐集球` **3/3 + 训练完成** with verified recipe: each round tap (320,880) 60ms without drag → wait ~0.40s → 10 spits at (1700,970) 80ms down/up, 80ms gap, without touching joystick; rounds 2/3 needed a second 10-spit group. `交叉吐集球` entered real tutorial and triggered split (1827,973), in-shadow joystick offset, and two-finger spit streams, but all 11 attempts remained 0/3; only action triggers verified, completion not verified.
 - **M4A offline training macro (`d02a5a3`):** `SporeSplitTutorialMacro` reproduces the verified three-round recipe with strict profile/runtime/coordinate/verified checks, injected backend/clock/wait/verify hooks, no real sleep, stop preemption + `stop_all`, timeout/exception cleanup, and `TUTORIAL_DONE` only after third-round verify returns true. Offline tutorial-only; not a live-game macro.
 - **M4B streaming voice (`8f3e5c5`):** streaming audio→VAD→ASR→VoiceRuntime pipeline; 152 synthetic streams (38 SAPI×4 conditions) segmented 152/152 consistently with offline; intent 123/152 (80.9%); feed/merge high-risk 40/40 fail-closed; dispatch 17 real envelopes all role switches; stop 27/28 (10dB white noise `取消→交。` missed), false stop 0; e2e reference-end→decision p50 690.7/p95 892.6ms. Real microphone and real TTS/speaker still unverified; E6 gate not passed.
+- **M4C training adapter (`f132828`):** `ScrcpyTrainingBackend` adapts M4A macro to injected touch controller protocol with 1920×1080/0-rotation identity mapping only, guard before every touch, active-pointer tracking, fail-closed cleanup/LIFO `stop_all`, fake-controller 55 tests; full 3-round 33-touch integration via fakes; no real device code path.
+- **M4D voice hardening (`bc18e45`):** 160ms VAD padding, ≤2-char stop recheck on original segment (only accept stop), exact whole-utterance repetition folding (non-stop repeats force confirmation), single-char stop-final-syllable protection. Synthetic 152 streams: intent 144/152 (94.7%), stop 28/28, false stops 0, high-risk 40/40 fail-closed (0 dispatched), VAD segmentation 152/152 unchanged; ASR p50 199.7ms, e2e reference p50 735.2/p95 939.9ms; real microphone still unverified.
 
 ## Active cards
 
 - `docs/tasks/M3H-four-part-tutorials.md` — device worker, clean emulator only: 直线四分中合 / 四方四分中合 tutorials.
 - `docs/tasks/M4C-training-device-adapter.md` — core worker, offline: `ScrcpyTrainingBackend` adapter with guard/cleanup and fake-controller tests.
 - `docs/tasks/M4D-stop-hardening.md` — voice worker, PC only: fix noisy stop miss (`取消→交`), improve short-command streaming without relaxing high-risk gates.
+- `docs/tasks/M4E-voice-stream-service.md` — voice worker, PC only: background capture thread, bounded queue, external preemptive stop with late-ASR discard.
 
 ## Lead-verified checks
 
