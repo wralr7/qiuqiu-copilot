@@ -292,6 +292,65 @@ training_tutorials_m3h:
     evidence_level: tested
     verified_for_version: ["19.7.3(83001217)"]
 
+training_tutorials_m3i:
+  scope: "训练营 → 技战室 → 合作技巧解锁状态复核；同一 QiuQiuCleanE0 / 运行态 19.7.3(83001217)；未匹配/未进真实对局/未碰手机模块"
+  check_date: "2026-12-30"
+  runtime_version: "19.7.3(83001217)"
+  status: "blocked_all_targets_locked"
+  unlock_state_evidence_level: tested
+  lock_state_observed_for_version: ["19.7.3(83001217)"]
+  verified_for_version: []
+  prerequisite_cards:
+    - name: "直线四分中合"
+      observed_state: "合作技巧卡片显示 E 评级徽章（无‘未通过’标签）；详情右侧显示 评级：E；底部提示‘去实战中亲手使用技巧提升技巧评级吧’；仍可点‘开始训练’"
+      rating_observed: "E"
+      evidence: "artifacts/m3i/01_technique_room.png、05_line_completed_detail.png"
+    - name: "四方四分中合"
+      observed_state: "合作技巧卡片显示 E 评级徽章（无‘未通过’标签）；详情右侧显示 评级：E；底部提示‘去实战中亲手使用技巧提升技巧评级吧’；仍可点‘开始训练’"
+      rating_observed: "E"
+      evidence: "artifacts/m3i/01_technique_room.png、06_four_completed_detail.png"
+  locked_targets_priority_order:
+    - name: "八分中合"
+      priority: 1
+      locked: true
+      status_text_observed: "未解锁"
+      card_lock_icon_observed: true
+      detail_text: "向队友侧方连续分身两次，再向队友所在垂直方向分身，然后将球快速中合给队友，合球速度更快。"
+      unlock_condition_text_observed: "解锁条件:直线四分中合达到C或最高段位达到钻石I"
+      entered_tutorial: false
+      calibration_attempted: false
+      verified_for_version: []
+      evidence: "artifacts/m3i/02_eight_detail.png"
+    - name: "三角侧合"
+      priority: 2
+      locked: true
+      status_text_observed: "未解锁"
+      card_lock_icon_observed: true
+      detail_text: "轻拉摇杆进行分身，使所有分身集中于一个点，用于给单侧的队友快速合球，是高级技巧的常用基础操作。"
+      unlock_condition_text_observed: "解锁条件:四方四分中合达到C或最高段位达到钻石I"
+      entered_tutorial: false
+      calibration_attempted: false
+      verified_for_version: []
+      evidence: "artifacts/m3i/03_triangle_detail.png"
+    - name: "旋转合球"
+      priority: 3
+      locked: true
+      status_text_observed: "未解锁"
+      card_lock_icon_observed: true
+      detail_text: "环绕队友进行连续三次分身，当分身围绕队友时进行中合，在移动实现快速合球，可用于吞噬对手或定向的快速逃跑。"
+      unlock_condition_text_observed: "解锁条件:八分中合达到C或最高段位达到大师I"
+      entered_tutorial: false
+      calibration_attempted: false
+      verified_for_version: []
+      evidence: "artifacts/m3i/04_rotation_detail.png"
+  blocking_reason:
+    - "三项目标技巧均要求前置技巧达到 C 评级（或最高段位达到钻石I/大师I）才解锁；当前直线四分中合与四方四分中合在完成 3/3 训练后仅获 E 评级（E 低于 C）"
+    - "已完成卡片底部原文‘去实战中亲手使用技巧提升技巧评级吧’表明提升评级需进入实战；任务卡明确禁止匹配/真实对局，因此未尝试以实战/账号手段解锁，也未点开任何锁定技巧进入教学"
+    - "因此本轮无可实际进入标定的已解锁后续技巧；八分中合/三角侧合/旋转合球的步骤与输入配方均保持未证（verified_for_version: []）"
+  cross_spit_retest: "未进行：本轮所有后续合作技巧仍锁定，按任务卡优先项记录锁定证据后停止；交叉吐集球 M3G 结论保持不变（仅动作触发，计数0/3，verified_for_version: []）"
+  cleanup: "已 ldconsole quit --name QiuQiuCleanE0；runninglist 为空；adb devices -l 仅剩手机；无 scrcpy 残留进程"
+  source: "docs/workstreams/m3-device-training.md"
+
 observed_failure_modes:
   - "训练计时约3分钟；超时显示‘训练失败’和目标0/3"
   - "非当前教学步骤的操作会显示‘请按教学指示操作！’并可能重置/忽略后续输入"
