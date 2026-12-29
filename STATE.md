@@ -40,7 +40,8 @@
 
 ## Active cards
 
-- None. Device/core/voice workers idle after merging M3O/M3N/M3M/M4I; all worktrees synced to `main`.
+- `docs/tasks/M5A-replay-annotation-toolkit.md` — core worker, offline: E5/E7 replay annotation/event alignment/two-annotator agreement toolkit (no device, no technique verification).
+- Device and voice workers idle after merging M3O/M4I; all worktrees synced to `main`.
 - **Blocked on user-owned prerequisites:**
   - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
   - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
