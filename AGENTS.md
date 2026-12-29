@@ -60,10 +60,19 @@ Do not re-read the full conversation or all research documents unless a conflict
 - Do not message the monitor for every small edit. Do not message yourself. Do not expect an immediate reply; the monitor reads files and tests before steering.
 - Use one milestone at a time. Prefer targeted searches, test output, and short summaries. Do not spawn subagents by default. Do not burn tokens re-summarizing unchanged documents.
 
+## Parallel worker protocol
+
+The lead session may assign several workstreams at once. Parallel workers must follow these rules:
+
+- Work only in the git worktree and branch named in your task card; never edit `D:\QiuQiuCopilot` main working tree from another worktree.
+- Own only the paths listed in your card. Do not edit shared files (`AGENTS.md`, `README.md`, `STATE.md`, `pyproject.toml`, shared package `__init__.py`) unless the card explicitly grants it. Write a concise `docs/workstreams/<workstream>.md` instead.
+- Write your local status/report to `ops/local/worker-report.md` (gitignored) and keep it current. Commit only your scoped changes on your branch; do not merge, rebase, push, or modify `main`.
+- Send the lead one concise message when done or blocked. Do not message other workers. The lead reviews, integrates and resolves shared-file changes.
+- A workstream touching the physical phone must declare exclusive ownership; workers not assigned device access must not run ADB commands against the phone or change game state.
+
 ## Environment notes
 
 - Workspace: `D:\QiuQiuCopilot`.
 - Python 3.12 is the intended runtime for later implementation (the system Python 3.14 may lack ML/audio wheels); M1 research only needs standard tooling and optionally PyYAML.
 - Current installed game on the USB device: `com.ztgame.bob` 19.6.0, arm64, 1220×2712. Root/module availability must be rechecked before using internal-state code.
 - Open-source repo target: `wralr7/qiuqiu-copilot` (MIT).
-

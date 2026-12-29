@@ -29,6 +29,13 @@ description: 球球大作战 AI 陪玩助手的项目专用研发流程。用于
 4. 本地 `git add` / `git commit`（用户已授权）；除非监工明确要求，不推送 GitHub。
 5. 读取 `ops/local/monitor.json`，用 `session_send_message` 向 `lead_session_id` 发不超过 8 行的完成/阻塞报告；不发循环确认，不每改一个文件就报告。
 
+## 并行工作树
+
+- 若任务卡指定了 worktree/分支，只在该目录和分支工作，绝不改动主工作区 `D:\QiuQiuCopilot`。
+- 只编辑任务卡分配给你的路径；共享文件由监工整合，除非任务卡明确授权。
+- 状态写到当前工作树的 `ops/local/worker-report.md`，不要改主分支的 `STATE.md`。完成后本地提交并向监工汇报。
+- 设备访问是独占资源：只有任务卡明确分配设备工作的会话可以使用 ADB/操作手机。
+
 ## 报告格式
 
 ```text
@@ -39,4 +46,3 @@ description: 球球大作战 AI 陪玩助手的项目专用研发流程。用于
 下一步:
 commit:
 ```
-

@@ -1,15 +1,21 @@
 # Project State
 
-- **Phase:** M1 research complete (mechanics and operation research); awaiting monitor review before the next task card.
+- **Phase:** M1 research signed off and tagged `v0.1.0-research`; M2 parallel workstreams assigned (device/E0, offline core, voice POC).
 - **Game version:** 19.6.0 on connected Android phone; all research claims still need current-client verification.
 - **Branch:** `main`
 - **Last update:** 2026-12-30
 - **M1 research commit:** `1165047d1dfe824ba8d92ed301c160beb1d9dd1c`
-- **Last local commit:** this `STATE.md` closeout commit follows the M1 research commit; use `git log -1`.
+- **Last local commit:** see `git log -1` after the M2 orchestration commit.
 
 ## Current milestone
 
-M1 — Game mechanics and technique research. Deliverables are written; M1 did **not** start live training, injection, device input, or modify historical session directories.
+M2 — Platform and offline skeleton, split into three parallel worktrees/sessions:
+
+- `docs/tasks/M2A-device-link.md` (device/E0 and scrcpy probe; exclusive phone access)
+- `docs/tasks/M2B-offline-core.md` (pure Python contracts, parser, safety state machine)
+- `docs/tasks/M2C-voice-poc.md` (PC-only local ASR/TTS benchmark; no phone)
+
+M1 is closed. No live training or game control is authorized by these cards.
 
 ## Done
 
@@ -22,6 +28,7 @@ M1 — Game mechanics and technique research. Deliverables are written; M1 did *
   - `docs/research/validation-plan.md`: E0 client inventory, E1 UID/season isolation, E2 inner/outer spit, E3 core mechanics, E4 basics, E5 staged recording, E6 command drills, E7 game-escape observation log.
   - `docs/research/source-register.md`: updated with all source IDs, access limits and unresolved-source list.
   - `knowledge/*.yaml`: 18 mechanism rules, 4 mode candidates, 26 technique cards, 23 command intents, updated account-profile example.
+- M2 orchestration: shared Python project scaffold, parallel protocol and workstream cards.
 
 ## Key findings and evidence boundaries
 
@@ -51,4 +58,4 @@ M1 — Game mechanics and technique research. Deliverables are written; M1 did *
 
 ## Next step
 
-Monitor reviews M1 and assigns the next card. Do not begin training or device input in this turn. After sign-off, proceed with E0 read-only 19.6.0 client inventory in a subsequent authorized task, then use the E1–E7 plan for controlled validation before M3/M6 gates.
+Workers execute M2A/M2B/M2C in their own worktrees; lead reviews each branch, runs checks, merges non-overlapping paths, updates main `STATE.md`, and pushes. M3 training is not authorized until E0 facts and device/core/voice gates pass.
