@@ -1,6 +1,6 @@
 # Project State
 
-- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 mostly merged; active follow-ups: M3G training-camp center/cross-spit calibration, M4A offline training macro, M4B streaming voice pipeline.
+- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 core training/knowledge merged; M4 in progress; active follow-ups: M3H four-part cooperative tutorials, M4C training device adapter, M4D voice stop/noise hardening.
 - **Version model:** base APK **19.6.0 (1960)**, signed `O=ztgame`; clean online runtime auto-hotfixes to **19.7.3(83001217)** — calibration profiles bind to the runtime version and record base APK separately.
 - **Target mode:** user "巨行星逃杀" = current client's official **巨星大逃杀** (2-player, start 1000 points; recommendation card inconsistently says 巨行星大逃杀). `巨行星`/`巨行星模式` is a separate mode; `团战巨行星` only appears in virtual-cursor settings and is not in the 15 playable modes.
 - **Branch:** `main`; public repo `https://github.com/wralr7/qiuqiu-copilot` (MIT).
@@ -19,16 +19,19 @@
 - **M3D glossary (`b915df9`):** `USER-ORAL-2026-12-30` archived; 54 canonical terms, 105/105 source name/alias/slang mappings (100%), 91 ambiguity notes; community terms stay community/untested; techniques now 28 cards, all `verified_for_version: []`; one-page `docs/research/learning-path.md`.
 - **M3E settings (`6580609`):** `USER-ORAL-SETTINGS-2026-12-30` archived; 35 settings, 48/48 names mapped, 7 competitive-start bullets; vs E0: 12 matches, 8 name differs, 14 not observed, 1 device-specific; no auto-setting changes.
 - **M3A/M3F training camp (`10cfdc3`, `b444274`):** clean QiuQiuCleanE0, runtime 19.7.3(83001217), landscape 1920×1080, scrcpy/screenshot/input 1:1. Verified physical move hold (26.5% background change), 80ms spit produces spore, 80ms split release 1→2 cells, and **三连 `吐孢子分身` 教学 3/3 + 训练完成** with verified recipe: horizontal move (0.50,0.72)→(0.72,0.72) ~400ms → wait 0.50–0.60s → 3× spit at (1700,970) 80ms down/80ms gap → wait 0.85s → split at (1827,973) 80ms down/up; each new round must horizontally re-aim. Dynamic stop remains unverified because tutorial locks ball; self-room requires Gold II. No match or real-game input; phone LSPosed modules untouched.
+- **M3G center/cross-spit (`38028c7`):** `中吐集球` **3/3 + 训练完成** with verified recipe: each round tap (320,880) 60ms without drag → wait ~0.40s → 10 spits at (1700,970) 80ms down/up, 80ms gap, without touching joystick; rounds 2/3 needed a second 10-spit group. `交叉吐集球` entered real tutorial and triggered split (1827,973), in-shadow joystick offset, and two-finger spit streams, but all 11 attempts remained 0/3; only action triggers verified, completion not verified.
+- **M4A offline training macro (`d02a5a3`):** `SporeSplitTutorialMacro` reproduces the verified three-round recipe with strict profile/runtime/coordinate/verified checks, injected backend/clock/wait/verify hooks, no real sleep, stop preemption + `stop_all`, timeout/exception cleanup, and `TUTORIAL_DONE` only after third-round verify returns true. Offline tutorial-only; not a live-game macro.
+- **M4B streaming voice (`8f3e5c5`):** streaming audio→VAD→ASR→VoiceRuntime pipeline; 152 synthetic streams (38 SAPI×4 conditions) segmented 152/152 consistently with offline; intent 123/152 (80.9%); feed/merge high-risk 40/40 fail-closed; dispatch 17 real envelopes all role switches; stop 27/28 (10dB white noise `取消→交。` missed), false stop 0; e2e reference-end→decision p50 690.7/p95 892.6ms. Real microphone and real TTS/speaker still unverified; E6 gate not passed.
 
 ## Active cards
 
-- `docs/tasks/M3G-center-cross-spit.md` — device worker, clean emulator only: train-camp 中吐集球 / 交叉吐集球.
-- `docs/tasks/M4A-training-macro.md` — core worker, offline: encode verified spore-split recipe as cancel-safe fake-backend macro.
-- `docs/tasks/M4B-streaming-voice.md` — voice worker, PC only: streaming audio→VAD→ASR→VoiceRuntime with stop preemption.
+- `docs/tasks/M3H-four-part-tutorials.md` — device worker, clean emulator only: 直线四分中合 / 四方四分中合 tutorials.
+- `docs/tasks/M4C-training-device-adapter.md` — core worker, offline: `ScrcpyTrainingBackend` adapter with guard/cleanup and fake-controller tests.
+- `docs/tasks/M4D-stop-hardening.md` — voice worker, PC only: fix noisy stop miss (`取消→交`), improve short-command streaming without relaxing high-risk gates.
 
 ## Lead-verified checks
 
-- On `706b5bb`/pre-M3F merge: full core pytest 358 passed, 1 skipped; both knowledge validators OK; ruff all checks passed.
+- On `1a5251e` (post-M3G/M4A/M4B merges): lead re-ran full pytest (green, 2 skipped), ruff all checks passed, both knowledge validators OK (54 terms/105-of-105; 35 settings/48-of-48); worker runs reported 394 passed/1 skipped (core M4A), 377 passed/2 skipped (voice M4B), device 46 passed.
 - Worktrees: device `feat/m2-device`, core `feat/m2-core`, voice `feat/m2-voice`; all merged work is fast-forwarded/synced before follow-ups.
 - No APK, raw screenshots/audio/models, personal UID/nickname/serial in tracked files; ignored artifacts only.
 
