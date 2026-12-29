@@ -73,6 +73,33 @@ _TAB_BOXES: dict[str, tuple[float, float, float, float]] = {
     "right": (0.35, 0.47, 0.025, 0.105),
 }
 
+# Exact uint8/int16 equivalents of the explainable thresholds above. They
+# were derived from the original float32 normalized comparisons and verified
+# to produce identical masks/features on real and synthetic frames:
+#   max > 0.72 -> max >= 184; max > 0.65 -> max >= 166;
+#   max < 0.40 -> max <= 101 (float32(102)/255 == 0.40 is not < 0.40);
+#   red/green > 0.30 -> >= 77; blue > 0.15 -> >= 39;
+#   spread < 0.18 -> spread <= 45; spread < 0.25 -> spread <= 63;
+#   a > b + 0.04 -> a-b >= 11; a > b + 0.03 -> a-b >= 8;
+#   a > b + 0.06 -> a-b >= 16; a > b + 0.15 -> a-b >= 39;
+#   a > b + 0.08 -> a-b >= 21.
+_CHUNK_ROWS = 48
+_BRIGHT_MAX_U8 = 184
+_PALE_SPREAD_MAX_U8 = 45
+_TAB_MAX_U8 = 166
+_TAB_SPREAD_MAX_U8 = 63
+_DARK_MAX_U8 = 101
+_WARM_MIN_R_U8 = 77
+_TEAL_MIN_G_U8 = 77
+_NAVY_MIN_B_U8 = 39
+_CREAM_RB_MIN = 11
+_CREAM_GB_MIN = 8
+_WARM_RG_MIN = 16
+_WARM_RB_MIN = 39
+_TEAL_GR_MIN = 21
+_TEAL_BR_MIN = 8
+_NAVY_BR_MIN = 21
+
 
 class ScreenPage(str, Enum):
     LOBBY = "lobby"
@@ -134,16 +161,25 @@ def _round(value: float) -> float:
     return round(float(value), 4)
 
 
-def _region_fraction(
-    mask: NDArray[np.bool_],
+def _box_bounds(
+    height: int,
+    width: int,
     box: tuple[float, float, float, float],
-) -> float:
-    height, width = mask.shape
+) -> tuple[int, int, int, int]:
     x0, x1, y0, y1 = box
     left = max(0, min(width, round(x0 * width)))
     right = max(0, min(width, round(x1 * width)))
     top = max(0, min(height, round(y0 * height)))
     bottom = max(0, min(height, round(y1 * height)))
+    return top, bottom, left, right
+
+
+def _region_fraction(
+    mask: NDArray[np.bool_],
+    box: tuple[float, float, float, float],
+) -> float:
+    height, width = mask.shape
+    top, bottom, left, right = _box_bounds(height, width, box)
     region = mask[top:bottom, left:right]
     if region.size == 0:
         return 0.0
@@ -188,44 +224,129 @@ class ConservativeScreenStateClassifier:
 
     @staticmethod
     def _extract_features(image: BgrImage) -> dict[str, Any]:
-        # Convert BGR uint8 to normalized RGB floats. Pixel colour semantics are
-        # expressed in RGB below; array channels are b, g, r in memory order.
-        pixels = image.astype(np.float32) / 255.0
-        blue = pixels[..., 0]
-        green = pixels[..., 1]
-        red = pixels[..., 2]
-
-        max_channel = np.maximum(np.maximum(red, green), blue)
-        min_channel = np.minimum(np.minimum(red, green), blue)
-        spread = max_channel - min_channel
-
-        bright = max_channel > 0.72
-        low_sat = spread < 0.18
-        pale = bright & low_sat
-        cream = pale & (red > blue + 0.04) & (green > blue + 0.03)
-        warm = (red > green + 0.06) & (red > blue + 0.15) & (red > 0.30)
-        teal = (green > red + 0.08) & (blue > red + 0.03) & (green > 0.30)
-        navy = (blue > red + 0.08) & (max_channel < 0.40) & (blue > 0.15)
-        tab_pale = (max_channel > 0.65) & (spread < 0.25)
-
-        tab_fractions = {
-            name: _round(_region_fraction(tab_pale, box))
-            for name, box in _TAB_BOXES.items()
+        # Exact integer implementation of the original float32 masks. Channel
+        # semantics are RGB; memory order is BGR. Processing in row chunks keeps
+        # temporaries small/cache-friendly without changing any feature or
+        # threshold; no downsampling or approximation is used.
+        height, width = image.shape[:2]
+        total_pixels = height * width
+        blue_image = image[..., 0]
+        green_image = image[..., 1]
+        red_image = image[..., 2]
+        center_top, center_bottom, center_left, center_right = _box_bounds(
+            height, width, _CENTER_BOX
+        )
+        tab_bounds = {
+            name: _box_bounds(height, width, box) for name, box in _TAB_BOXES.items()
         }
+
+        chunk_rows = min(_CHUNK_ROWS, height)
+        # Per-chunk uint32 accumulation is safe for all practical frames; use
+        # uint64 when a chunk could otherwise exceed 2**32 - 1.
+        sum_dtype = np.uint32 if width * chunk_rows * 255 < (1 << 32) else np.uint64
+        bright_count = pale_count = cream_count = 0
+        warm_count = teal_count = navy_count = 0
+        center_pale_count = center_cream_count = 0
+        sum_red = sum_green = sum_blue = 0
+
+        for top in range(0, height, chunk_rows):
+            bottom = min(height, top + chunk_rows)
+            red = red_image[top:bottom]
+            green = green_image[top:bottom]
+            blue = blue_image[top:bottom]
+            max_channel = np.maximum(np.maximum(red, green), blue)
+            min_channel = np.minimum(np.minimum(red, green), blue)
+            spread = max_channel - min_channel
+            bright = max_channel >= _BRIGHT_MAX_U8
+            pale = bright & (spread <= _PALE_SPREAD_MAX_U8)
+            red_blue = np.subtract(red, blue, dtype=np.int16)
+            red_green = np.subtract(red, green, dtype=np.int16)
+            # green - blue >= 8 <=> green > blue + 7. The uint8 add can wrap
+            # only for blue >= 249 where red-blue >= 11 is impossible; the
+            # pale & red_blue >= 11 guard makes wrapped values irrelevant.
+            cream = (
+                pale
+                & (red_blue >= _CREAM_RB_MIN)
+                & (green > (blue + (_CREAM_GB_MIN - 1)))
+            )
+            warm = (
+                (red_green >= _WARM_RG_MIN)
+                & (red_blue >= _WARM_RB_MIN)
+                & (red >= _WARM_MIN_R_U8)
+            )
+            teal = (
+                (red_green <= -_TEAL_GR_MIN)
+                & (red_blue <= -_TEAL_BR_MIN)
+                & (green >= _TEAL_MIN_G_U8)
+            )
+            navy = (
+                (red_blue <= -_NAVY_BR_MIN)
+                & (max_channel <= _DARK_MAX_U8)
+                & (blue >= _NAVY_MIN_B_U8)
+            )
+            bright_count += int(np.count_nonzero(bright))
+            pale_count += int(np.count_nonzero(pale))
+            cream_count += int(np.count_nonzero(cream))
+            warm_count += int(np.count_nonzero(warm))
+            teal_count += int(np.count_nonzero(teal))
+            navy_count += int(np.count_nonzero(navy))
+            sum_red += int(red.sum(dtype=sum_dtype))
+            sum_green += int(green.sum(dtype=sum_dtype))
+            sum_blue += int(blue.sum(dtype=sum_dtype))
+
+            row_start = max(center_top, top)
+            row_end = min(center_bottom, bottom)
+            if row_start < row_end:
+                local_start = row_start - top
+                local_end = row_end - top
+                center_pale_count += int(
+                    np.count_nonzero(
+                        pale[local_start:local_end, center_left:center_right]
+                    )
+                )
+                center_cream_count += int(
+                    np.count_nonzero(
+                        cream[local_start:local_end, center_left:center_right]
+                    )
+                )
+
+        def fraction(count: int, denominator: int) -> float:
+            return _round(count / denominator) if denominator > 0 else 0.0
+
+        center_area = max(0, center_bottom - center_top) * max(
+            0, center_right - center_left
+        )
+        tab_fractions: dict[str, float] = {}
+        for name, (top, bottom, left, right) in tab_bounds.items():
+            area = max(0, bottom - top) * max(0, right - left)
+            if area <= 0:
+                tab_fractions[name] = 0.0
+                continue
+            red = red_image[top:bottom, left:right]
+            green = green_image[top:bottom, left:right]
+            blue = blue_image[top:bottom, left:right]
+            max_channel = np.maximum(np.maximum(red, green), blue)
+            min_channel = np.minimum(np.minimum(red, green), blue)
+            spread = max_channel - min_channel
+            tab_pale = (max_channel >= _TAB_MAX_U8) & (
+                spread <= _TAB_SPREAD_MAX_U8
+            )
+            tab_fractions[name] = _round(float(np.count_nonzero(tab_pale)) / area)
+
         return {
             "mean_rgb": {
-                "r": _round(float(red.mean())),
-                "g": _round(float(green.mean())),
-                "b": _round(float(blue.mean())),
+                "r": _round(sum_red / (total_pixels * 255.0)),
+                "g": _round(sum_green / (total_pixels * 255.0)),
+                "b": _round(sum_blue / (total_pixels * 255.0)),
             },
-            "bright_fraction": _round(float(bright.mean())),
-            "pale_fraction": _round(float(pale.mean())),
-            "cream_fraction": _round(float(cream.mean())),
-            "center_pale_fraction": _round(_region_fraction(pale, _CENTER_BOX)),
-            "center_cream_fraction": _round(_region_fraction(cream, _CENTER_BOX)),
-            "warm_fraction": _round(float(warm.mean())),
-            "teal_fraction": _round(float(teal.mean())),
-            "navy_fraction": _round(float(navy.mean())),
+            "bright_fraction": fraction(bright_count, total_pixels),
+            "pale_fraction": fraction(pale_count, total_pixels),
+            "cream_fraction": fraction(cream_count, total_pixels),
+            "center_pale_fraction": fraction(center_pale_count, center_area),
+            "center_cream_fraction": fraction(center_cream_count, center_area),
+            "warm_fraction": fraction(warm_count, total_pixels),
+            "teal_fraction": fraction(teal_count, total_pixels),
+            "navy_fraction": fraction(navy_count, total_pixels),
             "tab_pill_fractions": tab_fractions,
         }
 

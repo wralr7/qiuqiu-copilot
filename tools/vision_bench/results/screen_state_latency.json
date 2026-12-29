@@ -1,0 +1,96 @@
+{
+  "benchmark": "M3N-screen-state-latency",
+  "generated_at_utc": "2026-12-29T23:25:51.622507+00:00",
+  "host": {
+    "platform": "Windows",
+    "python": "3.14.10",
+    "numpy": "2.6.0",
+    "av": "19.1.0"
+  },
+  "frame_source": {
+    "kind": "ignored_png_artifacts",
+    "groups": [
+      "m3f",
+      "m3h",
+      "m2d"
+    ],
+    "resolution": [
+      1920,
+      1080
+    ],
+    "frames_compared": 237,
+    "raw_images_committed": false
+  },
+  "configuration": {
+    "baseline_version": "m3c-color-layout-v1",
+    "min_confidence": 0.6,
+    "max_age_ms_gate_untouched": 500,
+    "optimized_repeats_per_frame": 3,
+    "optimized_chunk_rows": 48
+  },
+  "baseline": {
+    "implementation": "frozen pre-M3N float32 normalized full-frame masks",
+    "latency_ms": {
+      "count": 237,
+      "p50_ms": 319.542,
+      "p95_ms": 351.372,
+      "min_ms": 236.707,
+      "max_ms": 375.821,
+      "mean_ms": 314.483
+    }
+  },
+  "optimized": {
+    "implementation": "uint8/int16 exact integer comparisons, chunked row counts",
+    "latency_ms": {
+      "count": 237,
+      "p50_ms": 49.747,
+      "p95_ms": 55.525,
+      "min_ms": 33.0,
+      "max_ms": 62.606,
+      "mean_ms": 49.985
+    }
+  },
+  "speedup": {
+    "p50": 6.42,
+    "p95": 6.33
+  },
+  "consistency": {
+    "frames_compared": 237,
+    "exact_observation_matches": 237,
+    "feature_dict_matches": 237,
+    "page_matches": 237,
+    "confidence_matches": 237,
+    "evidence_reason_matches": 237,
+    "mismatch_count": 0,
+    "max_confidence_abs_delta": 0.0,
+    "baseline_page_counts": {
+      "lobby": 7,
+      "modes": 7,
+      "rules": 1,
+      "settings": 20,
+      "training_tab": 2,
+      "unknown": 200
+    },
+    "optimized_page_counts": {
+      "lobby": 7,
+      "modes": 7,
+      "rules": 1,
+      "settings": 20,
+      "training_tab": 2,
+      "unknown": 200
+    },
+    "mismatches": []
+  },
+  "step_profile_optimized_ms": {
+    "max_min_spread": 13.266,
+    "diffs_int16": 10.498,
+    "bright_pale": 1.077,
+    "cream": 6.029,
+    "warm": 3.295,
+    "teal": 3.261,
+    "navy": 3.204,
+    "count_nonzero": 1.384,
+    "channel_sums": 7.35
+  },
+  "notes": "Baseline is a frozen copy of the pre-M3N float32 feature extractor kept only for this benchmark. Optimized implementation is exact (no sampling, no threshold changes); features and observations must match exactly. Latency numbers are single-machine wall-clock and vary with CPU load."
+}
