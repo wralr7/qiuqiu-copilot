@@ -123,11 +123,10 @@ def test_multi_touch_down_move_up_and_release_all():
 def test_context_manager_releases_all_pointers_after_exception():
     sock = RecordingSocket()
     controller = ScrcpyTouchController(sock, 1220, 2712)
-    with pytest.raises(RuntimeError, match="boom"):
-        with controller:
-            controller.down(11, 300, 1900)
-            controller.down(22, 800, 950)
-            raise RuntimeError("boom")
+    with pytest.raises(RuntimeError, match="boom"), controller:
+        controller.down(11, 300, 1900)
+        controller.down(22, 800, 950)
+        raise RuntimeError("boom")
     events = [decode_touch(payload) for payload in sock.sent]
     assert [(e["pointer_id"], e["action"]) for e in events[-2:]] == [
         (22, 1),

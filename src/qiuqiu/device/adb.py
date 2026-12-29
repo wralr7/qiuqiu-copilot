@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 import struct
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, Sequence
+from typing import Protocol
 
 from .contracts import (
     AdbCommandError,
@@ -78,8 +79,7 @@ class SubprocessRunner:
             completed = subprocess.run(
                 list(args),
                 input=input_bytes,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                capture_output=True,
                 timeout=timeout,
                 check=False,
             )

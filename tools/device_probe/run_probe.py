@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from qiuqiu.device import (  # noqa: E402
+from qiuqiu.device import (
     DEFAULT_PROBE_PACKAGES,
     GAME_PACKAGE,
     SCRCPY_VERSION,
@@ -35,7 +35,7 @@ from qiuqiu.device import (  # noqa: E402
     capture_frames,
     read_scrcpy_version,
 )
-from qiuqiu.device.contracts import FrameStats, percentile  # noqa: E402
+from qiuqiu.device.contracts import FrameStats, percentile
 
 
 def _client(args: argparse.Namespace) -> AdbClient:
@@ -166,7 +166,7 @@ def cmd_frames(args: argparse.Namespace) -> int:
                             max_gap_s=args.max_gap_s,
                             output_path=capture_out,
                         )
-                    except BaseException as exc:  # surfaced in the main thread
+                    except BaseException as exc:  # noqa: BLE001 - surfaced in the main thread
                         holder["error"] = exc
 
                 capture_thread = threading.Thread(

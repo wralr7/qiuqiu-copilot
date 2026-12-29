@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import socket
 import struct
 import threading
 import time
 from collections.abc import Callable
-from typing import Protocol
+from typing import Protocol, Self
 
 from .contracts import (
     CleanupError,
@@ -29,7 +28,7 @@ def pressure_to_u16(pressure: float) -> int:
         raise ScrcpyProtocolError("pressure must be within [0, 1]")
     if pressure >= 1.0:
         return 0xFFFF
-    return int(round(pressure * 0xFFFF))
+    return round(pressure * 0xFFFF)
 
 
 def encode_touch_event(
@@ -215,7 +214,7 @@ class ScrcpyTouchController:
             finally:
                 self._closed = True
 
-    def __enter__(self) -> ScrcpyTouchController:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:

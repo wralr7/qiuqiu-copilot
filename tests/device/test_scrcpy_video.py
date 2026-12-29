@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import socket
 import struct
 from types import SimpleNamespace
 
@@ -37,7 +36,7 @@ class MemorySocket:
 class TimeoutAfterDataSocket(MemorySocket):
     def recv(self, size: int) -> bytes:
         if not self.data:
-            raise socket.timeout("no more frames")
+            raise TimeoutError("no more frames")
         return super().recv(size)
 
 

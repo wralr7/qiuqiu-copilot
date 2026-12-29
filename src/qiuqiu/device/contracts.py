@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import IntEnum
-from typing import Iterable
 
 GAME_PACKAGE = "com.ztgame.bob"
 DEFAULT_PROBE_PACKAGES = ("com.android.settings",)

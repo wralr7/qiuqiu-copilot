@@ -10,9 +10,10 @@ import subprocess
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Protocol, Self
 
 from .adb import AdbClient
 from .contracts import (
@@ -89,8 +90,7 @@ def read_scrcpy_version(scrcpy_dir: str | Path) -> str:
         exe = matches[0]
     completed = subprocess.run(
         [str(exe), "--version"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         timeout=10,
         check=False,
     )
@@ -151,7 +151,7 @@ def read_exact(sock: socket.socket, size: int) -> bytes:
     while remaining > 0:
         try:
             chunk = sock.recv(remaining)
-        except (socket.timeout, TimeoutError) as exc:
+        except TimeoutError as exc:
             raise ScrcpyTimeoutError("timed out waiting for scrcpy data") from exc
         if not chunk:
             raise ScrcpyProtocolError("scrcpy socket closed unexpectedly")
@@ -307,7 +307,7 @@ class ScrcpySession:
             def _accept() -> socket.socket:
                 try:
                     connection, _ = listener.accept()
-                except (socket.timeout, TimeoutError) as exc:
+                except TimeoutError as exc:
                     raise ScrcpyTimeoutError(
                         "scrcpy-server did not connect within timeout"
                     ) from exc
@@ -395,7 +395,7 @@ class ScrcpySession:
         if issues:
             raise CleanupError("; ".join(issues))
 
-    def __enter__(self) -> ScrcpySession:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
