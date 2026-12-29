@@ -25,11 +25,13 @@
 - **M4C training adapter (`f132828`):** `ScrcpyTrainingBackend` adapts M4A macro to injected touch controller protocol with 1920×1080/0-rotation identity mapping only, guard before every touch, active-pointer tracking, fail-closed cleanup/LIFO `stop_all`, fake-controller 55 tests; full 3-round 33-touch integration via fakes; no real device code path.
 - **M4D voice hardening (`bc18e45`):** 160ms VAD padding, ≤2-char stop recheck on original segment (only accept stop), exact whole-utterance repetition folding (non-stop repeats force confirmation), single-char stop-final-syllable protection. Synthetic 152 streams: intent 144/152 (94.7%), stop 28/28, false stops 0, high-risk 40/40 fail-closed (0 dispatched), VAD segmentation 152/152 unchanged; ASR p50 199.7ms, e2e reference p50 735.2/p95 939.9ms; real microphone still unverified.
 - **M4E voice stream service (`2d7d261`):** `VoiceStreamService` with producer/worker daemon threads, bounded queue (block backpressure or emergency-stop overflow), thread-safe snapshots/context manager, and external `request_stop()` that stops sink/TTS/clears buffers/closes source even while slow ASR is blocked; late ASR results are discarded without dispatch. Benchmark service-level preempt stop p50 0.296ms (real VAD + fake blocking ASR + memory doubles); synthetic 152 streams with fake ASR scheduling validated 0 errors; real-ASR 8-stream subset stop 4/4/high-risk 4/4 gated/no dispatch; real microphone and real TTS playback still unverified.
+- **M3H cooperative four-part tutorials (`deb6bf6`):** clean E0 training camp only; both `直线四分中合` and `四方四分中合` completed **3/3 + 训练完成** with verified multi-pointer recipes. Line: two independent right-offset starts with pointer2 split at (1827,973), hold/release timing, stop tap (320,880), then 8 split clicks (80ms down/up, 170ms gap). Four-way: right offset, settle, pointer1 hold ~1.2s, clockwise arc to (500,920), second split, stop tap, 8 split clicks; wrong directions/timing trigger explicit direction/angle errors. Locked higher cooperative tutorials were not entered yet.
 
 ## Active cards
 
-- `docs/tasks/M3H-four-part-tutorials.md` — device worker, clean emulator only: 直线四分中合 / 四方四分中合 tutorials.
-- Core and voice workers idle after merging M4C/M4E; next tasks will be assigned from M3H results.
+- `docs/tasks/M3I-coop-unlock-calibration.md` — device worker, clean emulator only: check unlocks after M3H, then calibrate 八分中合 / 三角侧合 / 旋转合球 if available.
+- `docs/tasks/M4F-cooperative-camp-macros.md` — core worker, offline: encode verified M3H line/four-way recipes as cancel-safe multi-pointer training macros.
+- `docs/tasks/M4G-tts-playback-stop.md` — voice worker, PC only: real cached TTS/player wiring and stop-latency acceptance; microphone remains unverified.
 
 ## Lead-verified checks
 
