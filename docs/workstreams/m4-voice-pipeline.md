@@ -5,6 +5,8 @@
 - **范围：** PC 端本地流式语音管线；**未访问手机/ADB/游戏，未改共享文件（`AGENTS.md`/`STATE.md`/`pyproject.toml`/共享 `__init__.py`）**。
 - **测量性质：** 合成 TTS 夹具 + 内存白噪声/静音间隔，经流式分窗喂入；**真实麦克风仍未验证**。
 
+> **M4D 更新（后续加固）：** `VoicePipeline` 现默认 `segment_padding_ms=160`（仅扩展送 ASR 的窗口，VAD 段坐标不变）、短文本（≤2 字）stop 二次窗口复核，`IntentParser` 增加整句重复折叠与单字 stop 尾音节保护；下方第 3 节数据为 M4B 历史基线，最新前后对照与指标见 `docs/workstreams/m4d-stop-hardening.md`。
+
 ## 1. 架构与新增文件
 
 ```text

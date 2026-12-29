@@ -128,8 +128,38 @@ def _fuzzy_pinyin_match(
     return _syllable_confusable(*diffs[0])
 
 
+def _fragment_confusable(left: str, right: str) -> bool:
+    """Stricter single-syllable confusion used only for stop fragments."""
+    if left == right:
+        return True
+    return _pinyin_rime(left) == _pinyin_rime(right) and _edit_distance(left, right) <= 1
+
+
+def _fold_exact_repetition(text: str) -> str | None:
+    """Fold a whole utterance that is one short phrase repeated 2-4 times.
+
+    Only exact tandem repetition of the entire normalized utterance is
+    folded; substrings are never rewritten. The longest repeat count (shortest
+    base) is preferred, e.g. ``全喂我全喂我`` -> ``全喂我`` and ``扯扯`` -> ``扯``.
+    """
+    n = len(text)
+    if n < 2:
+        return None
+    for base_len in range(1, min(n // 2, 16) + 1):
+        if n % base_len != 0:
+            continue
+        count = n // base_len
+        if not 2 <= count <= 4:
+            continue
+        base = text[:base_len]
+        if base * count == text:
+            return base
+    return None
+
+
 _PINYIN_CONFIDENCE = 0.8
 _PINYIN_FUZZY_CONFIDENCE = 0.75
+_STOP_FRAGMENT_CONFIDENCE = 0.7
 
 
 def normalize_command_text(text: str) -> str:
@@ -399,6 +429,8 @@ class IntentParser:
         min_confidence: float = 0.75,
         enable_pinyin: bool = True,
         pinyin_key: PinyinKeyFn | None = None,
+        enable_repeat_folding: bool = True,
+        enable_stop_fragment_protection: bool = True,
     ) -> None:
         if (
             isinstance(min_confidence, bool)
@@ -408,6 +440,10 @@ class IntentParser:
         ):
             raise ValueError("min_confidence must be a finite number in [0, 1]")
         self._min_confidence = float(min_confidence)
+        self._enable_repeat_folding = bool(enable_repeat_folding)
+        self._enable_stop_fragment_protection = bool(
+            enable_stop_fragment_protection
+        )
         self._catalog = CommandCatalog.from_yaml(commands_path)
 
         self._aliases: list[tuple[CommandIntentSpec, str, str]] = []
@@ -524,6 +560,34 @@ class IntentParser:
             _, _, raw_alias, spec, norm_alias = fuzzy_hits[0]
             return spec, raw_alias, norm_alias, "pinyin_fuzzy", _PINYIN_FUZZY_CONFIDENCE
         return None
+
+    def _match_stop_fragment(
+        self, normalized: str
+    ) -> tuple[CommandIntentSpec, str] | None:
+        """Single-character near-homophone of a stop alias's final syllable.
+
+        This is stop-only protection for truncated ASR fragments (e.g.
+        ``交`` from ``取消`` under noise): it can only return ``stop`` and is
+        skipped when the character is an exact non-stop command alias.
+        """
+        if len(normalized) != 1:
+            return None
+        key = self._safe_pinyin_key(normalized)
+        if key is None:
+            return None
+        syllables = [token for token in key.split() if token]
+        if len(syllables) != 1:
+            return None
+        syllable = syllables[0]
+        best: tuple[CommandIntentSpec, str] | None = None
+        for spec, raw_alias, _norm_alias, _key, alias_syllables in self._pinyin_entries:
+            if spec.id != "stop" or not alias_syllables:
+                continue
+            if not _fragment_confusable(syllable, alias_syllables[-1]):
+                continue
+            if best is None or raw_alias < best[1]:
+                best = (spec, raw_alias)
+        return best
 
     def _match_exact(self, normalized: str) -> list[tuple[CommandIntentSpec, str]]:
         return list(self._exact.get(normalized, {}).values())
@@ -767,16 +831,18 @@ class IntentParser:
                 spec.ambiguity or f"请确认口令“{spec.aliases[0]}”的目标与方式。"
             )
 
-        # Pinyin/fuzzy matches are never allowed to execute silently: they
-        # cannot bypass confirmation, research_only gates or role-switch
-        # confirmation. Single-character pinyin matches are inherently
-        # ambiguous and always require confirmation.
+        # Pinyin/fuzzy/repeat-folded matches are never allowed to execute
+        # silently: they cannot bypass confirmation, research_only gates or
+        # role-switch confirmation. Single-character pinyin matches and all
+        # repeat-folded non-stop matches always require confirmation.
+        is_repeat = match_kind.startswith("repeat_")
         if match_kind not in ("exact", "substring"):
             would_execute = policy_executable
             policy_executable = False
             if (
                 would_execute
                 or match_kind == "pinyin_fuzzy"
+                or is_repeat
                 or len(normalized_text) <= 1
             ):
                 requires_confirmation = True
@@ -845,44 +911,73 @@ class IntentParser:
     ) -> IntentDecision:
         """Parse one utterance without side effects."""
         raw_text = text if isinstance(text, str) else ""
-        normalized = normalize_command_text(raw_text)
-        if not normalized:
-            return self._ignored(raw_text=raw_text, normalized_text=normalized, reason="empty")
+        original_normalized = normalize_command_text(raw_text)
+        if not original_normalized:
+            return self._ignored(
+                raw_text=raw_text, normalized_text=original_normalized, reason="empty"
+            )
+        folded_base = (
+            _fold_exact_repetition(original_normalized)
+            if self._enable_repeat_folding
+            else None
+        )
+        repeat_folded = folded_base is not None
+        matching = folded_base if repeat_folded else original_normalized
 
-        stop_match = self._match_stop(normalized)
+        def _kind(base: str) -> str:
+            return f"repeat_{base}" if repeat_folded else base
+
+        stop_match = self._match_stop(matching)
         if stop_match is not None:
             _, raw_alias, norm_alias = stop_match
             return self._stop_decision(
                 raw_text=raw_text,
-                normalized_text=normalized,
+                normalized_text=original_normalized,
                 matched_alias=raw_alias,
-                match_kind="exact" if norm_alias == normalized else "substring",
+                match_kind=_kind("exact" if norm_alias == matching else "substring"),
                 confidence=1.0,
             )
 
-        stop_pinyin = self._match_stop_pinyin(normalized)
+        stop_pinyin = self._match_stop_pinyin(matching)
         if stop_pinyin is not None:
             _spec, raw_alias, _norm_alias, stop_kind, stop_confidence = stop_pinyin
             return self._stop_decision(
                 raw_text=raw_text,
-                normalized_text=normalized,
+                normalized_text=original_normalized,
                 matched_alias=raw_alias,
-                match_kind=stop_kind,
+                match_kind=_kind(stop_kind),
                 confidence=stop_confidence,
             )
 
-        matches = self._match_exact(normalized)
+        if (
+            self._enable_stop_fragment_protection
+            and len(matching) == 1
+            and not self._match_exact(matching)
+        ):
+            fragment = self._match_stop_fragment(matching)
+            if fragment is not None:
+                _spec, raw_alias = fragment
+                return self._stop_decision(
+                    raw_text=raw_text,
+                    normalized_text=original_normalized,
+                    matched_alias=raw_alias,
+                    match_kind=_kind("stop_fragment"),
+                    confidence=_STOP_FRAGMENT_CONFIDENCE,
+                )
+
+        matches = self._match_exact(matching)
         base_confidence = 1.0
         match_kind = "exact"
         if not matches:
-            matches = self._match_substring(normalized)
+            matches = self._match_substring(matching)
             base_confidence = 0.9
             match_kind = "substring"
         if matches:
+            match_kind = _kind(match_kind)
             if len(matches) > 1:
                 return self._ambiguous_decision(
                     raw_text=raw_text,
-                    normalized_text=normalized,
+                    normalized_text=original_normalized,
                     matches=matches,
                     base_confidence=base_confidence,
                     match_kind=match_kind,
@@ -891,14 +986,14 @@ class IntentParser:
             if base_confidence < self._min_confidence:
                 return self._ignored(
                     raw_text=raw_text,
-                    normalized_text=normalized,
+                    normalized_text=original_normalized,
                     reason="low_confidence",
                     confidence=base_confidence,
                     candidate_intents=[spec.id],
                 )
             return self._unique_decision(
                 raw_text=raw_text,
-                normalized_text=normalized,
+                normalized_text=original_normalized,
                 spec=spec,
                 matched_alias=raw_alias,
                 match_kind=match_kind,
@@ -908,10 +1003,12 @@ class IntentParser:
                 mode=mode,
             )
 
-        pinyin_matches, pinyin_kind = self._match_pinyin(normalized)
+        pinyin_matches, pinyin_kind = self._match_pinyin(matching)
         if not pinyin_matches:
             return self._ignored(
-                raw_text=raw_text, normalized_text=normalized, reason="unknown"
+                raw_text=raw_text,
+                normalized_text=original_normalized,
+                reason="unknown",
             )
 
         pinyin_confidence = (
@@ -919,10 +1016,11 @@ class IntentParser:
             if pinyin_kind == "pinyin"
             else _PINYIN_FUZZY_CONFIDENCE
         )
+        pinyin_match_kind = _kind(pinyin_kind)
         if pinyin_confidence < self._min_confidence:
             return self._ignored(
                 raw_text=raw_text,
-                normalized_text=normalized,
+                normalized_text=original_normalized,
                 reason="low_confidence",
                 confidence=pinyin_confidence,
                 candidate_intents=sorted({item[0].id for item in pinyin_matches}),
@@ -930,18 +1028,18 @@ class IntentParser:
         if len(pinyin_matches) > 1:
             return self._ambiguous_decision(
                 raw_text=raw_text,
-                normalized_text=normalized,
+                normalized_text=original_normalized,
                 matches=pinyin_matches,
                 base_confidence=pinyin_confidence,
-                match_kind=pinyin_kind,
+                match_kind=pinyin_match_kind,
             )
         spec, raw_alias = pinyin_matches[0]
         return self._unique_decision(
             raw_text=raw_text,
-            normalized_text=normalized,
+            normalized_text=original_normalized,
             spec=spec,
             matched_alias=raw_alias,
-            match_kind=pinyin_kind,
+            match_kind=pinyin_match_kind,
             base_confidence=pinyin_confidence,
             techniques=techniques,
             game_version=game_version,
