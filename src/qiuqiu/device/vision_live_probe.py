@@ -32,9 +32,17 @@ from typing import Any
 from qiuqiu.device.contracts import ScrcpyProtocolError
 from qiuqiu.device.scrcpy import parse_video_packet_meta
 from qiuqiu.vision.live_state import LiveVisionConfig
+from qiuqiu.vision.screen_state import (
+    ScreenObservation,
+    ScreenPage,
+    ScreenStateProvider,
+)
+from qiuqiu.world.models import GameUiState
 
 __all__ = [
     "AlignedMonotonicClock",
+    "LatestFrameAdapter",
+    "LatestFrameClassifierGate",
     "VisionProbeReadError",
     "read_raw_video_packet",
     "run_vision_probe",
@@ -91,7 +99,15 @@ class VisionProbeReadError(RuntimeError):
 
 
 class AlignedMonotonicClock:
-    """Monotonic millisecond clock anchored at the first frame-packet arrival."""
+    """Monotonic clock mapped to PTS domain by a forward-only min offset.
+
+    The first frame establishes the initial offset
+    ``local_header_arrival_ms - frame_pts_ms``. Each later frame may lower
+    that offset when its header was read with less queueing delay; lowering
+    the offset only moves ``now_ms`` forward (never backward), so M3J's clock
+    monotonicity gate is preserved. The 500 ms M3J frame-age gate itself is
+    untouched; this is clock-domain calibration, not a threshold change.
+    """
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         if not callable(clock):
@@ -100,6 +116,9 @@ class AlignedMonotonicClock:
         self._first_arrival_s: float | None = None
         self._first_pts_ms: float | None = None
         self._first_packet_index: int | None = None
+        self._offset_ms: float | None = None
+        self._offset_recalibrations = 0
+        self._max_forward_step_ms = 0.0
         self._read_count = 0
         self._last_read_s: float | None = None
 
@@ -123,7 +142,13 @@ class AlignedMonotonicClock:
     def last_read_s(self) -> float | None:
         return self._last_read_s
 
-    def align(self, first_pts_ms: float, *, packet_index: int | None = None) -> None:
+    def align(
+        self,
+        first_pts_ms: float,
+        *,
+        packet_index: int | None = None,
+        arrival_s: float | None = None,
+    ) -> None:
         """Anchor local monotonic zero to the first frame's external PTS."""
 
         if self.aligned:
@@ -133,19 +158,60 @@ class AlignedMonotonicClock:
         value = float(first_pts_ms)
         if not math.isfinite(value) or value < 0.0:
             raise ValueError("first_pts_ms must be finite and non-negative")
-        self._first_arrival_s = float(self._clock())
+        if arrival_s is None:
+            resolved_arrival_s = float(self._clock())
+        else:
+            if isinstance(arrival_s, bool) or not isinstance(arrival_s, (int, float)):
+                raise TypeError("arrival_s must be numeric")
+            resolved_arrival_s = float(arrival_s)
+            if not math.isfinite(resolved_arrival_s):
+                raise ValueError("arrival_s must be finite")
+        self._first_arrival_s = resolved_arrival_s
         self._first_pts_ms = value
         self._first_packet_index = packet_index
+        self._offset_ms = resolved_arrival_s * 1000.0 - value
+
+    def observe_arrival(
+        self,
+        pts_ms: float,
+        *,
+        arrival_s: float,
+        packet_index: int | None = None,
+    ) -> None:
+        """Update the forward-only lower-envelope offset from one frame arrival."""
+
+        if isinstance(pts_ms, bool) or not isinstance(pts_ms, (int, float)):
+            raise TypeError("pts_ms must be numeric")
+        frame_pts_ms = float(pts_ms)
+        if not math.isfinite(frame_pts_ms) or frame_pts_ms < 0.0:
+            raise ValueError("pts_ms must be finite and non-negative")
+        if isinstance(arrival_s, bool) or not isinstance(arrival_s, (int, float)):
+            raise TypeError("arrival_s must be numeric")
+        local_arrival_s = float(arrival_s)
+        if not math.isfinite(local_arrival_s):
+            raise ValueError("arrival_s must be finite")
+        if not self.aligned:
+            self.align(
+                frame_pts_ms,
+                packet_index=packet_index,
+                arrival_s=local_arrival_s,
+            )
+            return
+        assert self._offset_ms is not None
+        candidate_offset_ms = local_arrival_s * 1000.0 - frame_pts_ms
+        if candidate_offset_ms < self._offset_ms:
+            step_ms = self._offset_ms - candidate_offset_ms
+            self._offset_ms = candidate_offset_ms
+            self._offset_recalibrations += 1
+            self._max_forward_step_ms = max(self._max_forward_step_ms, step_ms)
 
     def __call__(self) -> float:
-        if self._first_arrival_s is None or self._first_pts_ms is None:
+        if self._offset_ms is None:
             raise RuntimeError("monotonic probe clock is not aligned yet")
         now_s = float(self._clock())
-        if now_s < self._first_arrival_s:
-            raise ValueError("local monotonic clock regressed")
         self._read_count += 1
         self._last_read_s = now_s
-        return self._first_pts_ms + (now_s - self._first_arrival_s) * 1000.0
+        return now_s * 1000.0 - self._offset_ms
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -157,9 +223,14 @@ class AlignedMonotonicClock:
                 else None
             ),
             "formula": (
-                "now_ms = first_frame_pts_ms + "
-                "(local_monotonic_s - first_frame_arrival_s) * 1000"
+                "now_ms = local_monotonic_ms - forward_only_min_offset_ms; "
+                "offset = local_header_arrival_ms - frame_pts_ms"
             ),
+            "current_offset_ms": (
+                round(self._offset_ms, 3) if self._offset_ms is not None else None
+            ),
+            "offset_recalibrations": self._offset_recalibrations,
+            "max_forward_clock_step_ms": round(self._max_forward_step_ms, 3),
             "read_count": self._read_count,
             "last_read_monotonic_ms": (
                 round(self._last_read_s * 1000.0, 3)
@@ -167,6 +238,132 @@ class AlignedMonotonicClock:
                 else None
             ),
         }
+
+
+class LatestFrameClassifierGate:
+    """Classifier wrapper that can reject an older frame before real work.
+
+    A skipped frame still returns a valid unknown ``ScreenObservation`` at the
+    exact packet timestamp, so the existing M3J pipeline rejects it through
+    the normal unknown-state gate (never accepted). The real classifier
+    (``ConservativeScreenStateClassifier``) is not called for skipped frames.
+    """
+
+    def __init__(self, inner: ScreenStateProvider) -> None:
+        if not callable(getattr(inner, "observe", None)):
+            raise TypeError("inner classifier must implement observe(frame_bgr, timestamp_ms)")
+        self._inner = inner
+        self._allow_classify = True
+        self._skip_reason: str | None = None
+        self.real_calls = 0
+        self.skipped_calls = 0
+        self.last_action = "classify"
+        self.last_skip_reason: str | None = None
+
+    def set_next_frame_classify(
+        self,
+        allow_classify: bool,
+        skip_reason: str | None = None,
+    ) -> None:
+        if not isinstance(allow_classify, bool):
+            raise TypeError("allow_classify must be a bool")
+        if not allow_classify and not skip_reason:
+            raise ValueError("skip_reason is required when skipping classification")
+        self._allow_classify = allow_classify
+        self._skip_reason = None if allow_classify else str(skip_reason)
+
+    def observe(self, frame_bgr: Any, timestamp_ms: float) -> ScreenObservation:
+        if not self._allow_classify:
+            self.skipped_calls += 1
+            self.last_action = "skipped"
+            self.last_skip_reason = self._skip_reason
+            return ScreenObservation(
+                timestamp_ms=float(timestamp_ms),
+                ui_state=GameUiState.UNKNOWN,
+                page=ScreenPage.UNKNOWN,
+                confidence=0.0,
+                evidence={
+                    "reason": "latest-frame-skipped",
+                    "scheduler_reason": self._skip_reason,
+                },
+            )
+        self.real_calls += 1
+        self.last_action = "classify"
+        self.last_skip_reason = None
+        return self._inner.observe(frame_bgr, timestamp_ms)
+
+    def stats(self) -> dict[str, Any]:
+        return {
+            "real_calls": self.real_calls,
+            "skipped_calls": self.skipped_calls,
+            "last_action": self.last_action,
+            "last_skip_reason": self.last_skip_reason,
+        }
+
+
+class LatestFrameAdapter:
+    """Adapter wrapper: decode every packet; classify only the newest frame.
+
+    Before delegating a frame packet to the M3K adapter, it asks
+    ``ready_check`` whether more unread bytes are already queued in the video
+    socket. If so, this frame is older than a packet already waiting, and the
+    injected classifier gate is told not to call the real classifier for this
+    frame. All packets (including configs and keyframes) still go through the
+    M3K/M3J adapter in exact arrival order, so decoder reference state,
+    config-SPS/PPS grouping, awaiting-keyframe semantics and strict PTS checks
+    remain unchanged.
+    """
+
+    def __init__(
+        self,
+        inner: Any,
+        *,
+        classifier_gate: LatestFrameClassifierGate,
+        ready_check: Callable[[], bool],
+        policy: str = "decode-all/classify-when-no-queued-newer-frame",
+    ) -> None:
+        if not callable(getattr(inner, "process_raw_packet", None)):
+            raise TypeError("inner adapter must implement process_raw_packet(raw)")
+        if not callable(getattr(inner, "close", None)):
+            raise TypeError("inner adapter must implement close()")
+        if not isinstance(classifier_gate, LatestFrameClassifierGate):
+            raise TypeError("classifier_gate must be a LatestFrameClassifierGate")
+        if not callable(ready_check):
+            raise TypeError("ready_check must be callable")
+        self._inner = inner
+        self._gate = classifier_gate
+        self._ready_check = ready_check
+        self.scheduler_policy = policy
+        self.latest_only_enabled = True
+        self.last_scheduler_decision: dict[str, Any] | None = None
+
+    def process_raw_packet(self, raw: bytes) -> Any:
+        meta = None
+        if len(raw) >= _HEADER_BYTES:
+            try:
+                meta = parse_video_packet_meta(bytes(raw[:_HEADER_BYTES]))
+            except Exception:  # noqa: BLE001 - inner adapter reports protocol_error
+                meta = None
+        if meta is not None and not meta.is_config:
+            newer_waiting = bool(self._ready_check())
+            if newer_waiting:
+                reason = "drained-older"
+                self._gate.set_next_frame_classify(False, reason)
+                decision = {"skipped": True, "reason": reason}
+            else:
+                self._gate.set_next_frame_classify(True)
+                decision = {"skipped": False, "reason": None}
+        else:
+            self._gate.set_next_frame_classify(True)
+            decision = {"skipped": False, "reason": "non-frame"}
+        self.last_scheduler_decision = decision
+        return self._inner.process_raw_packet(raw)
+
+    def close(self) -> None:
+        self._inner.close()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
 
 
 def _read_exact_bounded(
@@ -269,8 +466,11 @@ def read_raw_video_packet(
 ) -> tuple[bytes, Any, bytes, float]:
     """Read exactly one scrcpy 12-byte header + exact payload.
 
-    Returns ``(raw_packet, meta, header_bytes, arrival_local_s)``. Payload
-    bytes are never logged or returned in the probe JSON.
+    Returns ``(raw_packet, meta, header_bytes, header_arrival_local_s)``.
+    ``header_arrival_local_s`` is taken when the 12-byte header is complete,
+    not after the possibly-large H.264 payload; this keeps the monotonic/PTS
+    clock anchor independent of keyframe payload transfer time. Payload bytes
+    are never logged or returned in the probe JSON.
     """
 
     header = _read_exact_bounded(
@@ -282,6 +482,7 @@ def read_raw_video_packet(
         clock=clock,
         boundary="header",
     )
+    header_arrival_s = clock()
     header_hex = header.hex()
     try:
         meta = parse_video_packet_meta(header)
@@ -302,8 +503,7 @@ def read_raw_video_packet(
         boundary="payload",
         header_hex=header_hex,
     )
-    arrival = clock()
-    return header + payload, meta, header, arrival
+    return header + payload, meta, header, header_arrival_s
 
 
 def summarize_numbers(values: list[float]) -> dict[str, float | int | None]:
@@ -339,14 +539,17 @@ def _observation_summary(observation: Any) -> dict[str, Any] | None:
         return None
     evidence = getattr(observation, "evidence", None)
     evidence_reason = None
+    classifier_reason = None
     if isinstance(evidence, dict):
         evidence_reason = evidence.get("reason")
+        classifier_reason = evidence.get("classifier_reason")
     return {
         "page": _enum_value(getattr(observation, "page", "unknown")),
         "ui_state": _enum_value(getattr(observation, "ui_state", "unknown")),
         "confidence": round(float(getattr(observation, "confidence", 0.0)), 4),
         "is_unknown": bool(getattr(observation, "is_unknown", False)),
         "evidence_reason": evidence_reason,
+        "classifier_reason": classifier_reason,
     }
 
 
@@ -417,6 +620,8 @@ def run_vision_probe(
     page_counts: Counter[str] = Counter()
     ui_state_counts: Counter[str] = Counter()
     kind_counts: Counter[str] = Counter()
+    scheduler_skip_reason_counts: Counter[str] = Counter()
+    scheduler_skipped_outcome_reasons: Counter[str] = Counter()
     last_frame: dict[str, Any] | None = None
     last_accepted: dict[str, Any] | None = None
     stop_reason = "not_started"
@@ -428,6 +633,7 @@ def run_vision_probe(
     accepted_frames = 0
     rejected_frames = 0
     adapter_rejected_packets = 0
+    scheduler_skipped_frames = 0
     adapter_closed = False
     close_error: str | None = None
 
@@ -484,9 +690,14 @@ def run_vision_probe(
                 frame_pts_ms.append(meta.pts_us / 1000.0)
 
             newly_aligned = False
-            if not meta.is_config and not aligned_clock.aligned:
-                aligned_clock.align(meta.pts_us / 1000.0, packet_index=packet_index)
-                newly_aligned = True
+            if not meta.is_config:
+                was_aligned = aligned_clock.aligned
+                aligned_clock.observe_arrival(
+                    meta.pts_us / 1000.0,
+                    arrival_s=arrival_s,
+                    packet_index=packet_index,
+                )
+                newly_aligned = not was_aligned
 
             pre_read_count = aligned_clock.read_count
             process_start_s = float(clock())
@@ -499,6 +710,19 @@ def run_vision_probe(
             process_end_s = float(clock())
             process_ms = max(0.0, (process_end_s - process_start_s) * 1000.0)
             packet_process_ms.append(process_ms)
+            scheduler_decision = getattr(adapter, "last_scheduler_decision", None)
+            scheduler_skipped = bool(
+                isinstance(scheduler_decision, dict)
+                and scheduler_decision.get("skipped")
+            )
+            scheduler_skip_reason = (
+                str(scheduler_decision.get("reason"))
+                if scheduler_skipped and isinstance(scheduler_decision, dict)
+                else None
+            )
+            if scheduler_skipped:
+                scheduler_skipped_frames += 1
+                scheduler_skip_reason_counts[scheduler_skip_reason or "unknown"] += 1
 
             kind = "exception"
             accepted = False
@@ -605,6 +829,8 @@ def run_vision_probe(
                     frame_process_ms.append(process_ms)
                 reason_counts[reason] += 1
                 kind_counts[kind] += 1
+            if scheduler_skipped:
+                scheduler_skipped_outcome_reasons[reason] += 1
 
             record: dict[str, Any] = {
                 "index": packet_index,
@@ -629,6 +855,8 @@ def run_vision_probe(
                 "live_result": live_summary,
                 "observation": _observation_summary(observation),
                 "clock_newly_aligned": newly_aligned,
+                "scheduler_skipped": scheduler_skipped,
+                "scheduler_skip_reason": scheduler_skip_reason,
             }
             packets.append(record)
             if meta.is_config:
@@ -715,6 +943,9 @@ def run_vision_probe(
         ]
     duplicate_pts = sum(1 for value in pts_pairs if value == 0.0)
     regression_pts = sum(1 for value in pts_pairs if value < 0.0)
+    state_refresh_rate_hz = (
+        round(accepted_frames / elapsed_s, 3) if elapsed_s > 0 else None
+    )
 
     return {
         "phase": "M3L",
@@ -737,6 +968,7 @@ def run_vision_probe(
                 if frame_packets
                 else None
             ),
+            "state_refresh_rate_hz": state_refresh_rate_hz,
         },
         "clock_alignment": aligned_clock.snapshot(),
         "counts": {
@@ -748,7 +980,24 @@ def run_vision_probe(
             "accepted_frames": accepted_frames,
             "rejected_frames": rejected_frames,
             "adapter_rejected_packets": adapter_rejected_packets,
+            "scheduler_skipped_frames": scheduler_skipped_frames,
             "error_records": len(errors),
+        },
+        "scheduler": {
+            "enabled": bool(getattr(adapter, "latest_only_enabled", False)),
+            "policy": getattr(adapter, "scheduler_policy", None),
+            "skipped_frames": scheduler_skipped_frames,
+            "skip_reason_counts": dict(sorted(scheduler_skip_reason_counts.items())),
+            "skipped_outcome_reason_counts": dict(
+                sorted(scheduler_skipped_outcome_reasons.items())
+            ),
+            "note": (
+                "latest-frame scheduler still decodes every H.264 frame to preserve "
+                "reference state, but older frames are not sent to the real "
+                "classifier; M3J rejects them fail-closed (not accepted)."
+                if getattr(adapter, "latest_only_enabled", False)
+                else "scheduler disabled; every frame is offered to the real classifier"
+            ),
         },
         "kind_counts": dict(sorted(kind_counts.items())),
         "reason_counts": dict(sorted(reason_counts.items())),
@@ -773,6 +1022,7 @@ def run_vision_probe(
         },
         "latency_ms": {
             "frame_age": summarize_numbers(frame_ages),
+            "frame_age_decoded": summarize_numbers(frame_ages),
             "frame_age_accepted": summarize_numbers(accepted_frame_ages),
             "decode_plus_gate_process": summarize_numbers(frame_process_ms),
             "accepted_frame_process": summarize_numbers(accepted_frame_process_ms),
