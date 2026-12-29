@@ -1,0 +1,120 @@
+schema_version: 1
+profile_kind: e0_candidate
+generated_on: "2026-12-30"
+scope: "M2A E0 read-only candidate; contaminated baseline, not approved for control"
+
+client_facts:
+  evidence_level: tested
+  verified_for_version:
+    - "19.6.0"
+  device_anonymized: "android-phone-1220x2712"
+  android_release: "15"
+  android_sdk: 35
+  screen_portrait: [1220, 2712]
+  screen_landscape: [2712, 1220]
+  density_dpi: 480
+  package: "com.ztgame.bob"
+  version_name: "19.6.0"
+  version_code: 1960
+  launcher_activity: "com.ztgame.bob/.policy.PolicyActivity"
+  foreground_unity_activity: "com.unity3d.player.UnityPlayerActivity"
+  raw_text_available_via_uiautomator: false
+
+baseline_integrity:
+  clean_baseline: false
+  blocking_findings:
+    - id: third_party_overlay_observed
+      evidence_level: tested
+      detail: "第三方“洛刃”v1.0 悬浮修改菜单在游戏内出现，含训练营解锁/全图视野等开关"
+      verified_for_version:
+        - "19.6.0"
+    - id: lsposed_manager_observed
+      evidence_level: tested
+      detail: "前台切换到 org.lsposed.manager，可见 洛刃/LockBall/Deer God/HookVip 等模块"
+      verified_for_version: []
+  signoff: blocked
+  source: "docs/research/e0-client-19.6.md"
+
+observed_lobby:
+  evidence_level: tested
+  observed_on: "2026-12-30"
+  orientation: landscape
+  raw_text_review: "仅记录可见文本；个人昵称与 UID 已脱敏"
+  visible_mode_cards:
+    - id: lobby_card_speed_team
+      client_label: "极速团战"
+      observed_in_lobby: true
+      rules_verified: false
+      evidence_level: tested
+      verified_for_version: []
+    - id: lobby_card_ball_brigade
+      client_label: "球球突击队"
+      observed_in_lobby: true
+      rules_verified: false
+      evidence_level: tested
+      verified_for_version: []
+    - id: lobby_card_ghost_free
+      client_label: "幽灵自由"
+      observed_in_lobby: true
+      rules_verified: false
+      evidence_level: tested
+      verified_for_version: []
+  other_visible_text:
+    - "游戏"
+    - "聊天"
+    - "群星之巅"
+    - "本轮昵称:"
+    - "开始比赛"
+    - "互礼广场"
+    - "组队大厅"
+    - "球宝农场"
+    - "关系"
+    - "排行榜"
+    - "魔法屋"
+    - "通行证"
+    - "中国区"
+    - "0ms"
+
+target_mode_candidates:
+  - id: giant_planet
+    project_name: "巨行星模式"
+    client_label_candidates: ["巨行星模式", "巨行星"]
+    observed_client_label: null
+    observed_in_current_client: false
+    evidence_level: community
+    verified_for_version: []
+    rules_verified: false
+    notes: "本次安全快照未显示；需在干净 19.6.0 客户端重新核对"
+  - id: team_giant_planet
+    project_name: "团战巨行星"
+    client_label_candidates: ["团战巨行星"]
+    observed_client_label: null
+    observed_in_current_client: false
+    evidence_level: community
+    verified_for_version: []
+    rules_verified: false
+    notes: "本次安全快照未显示；需在干净 19.6.0 客户端重新核对"
+  - id: giant_escape
+    project_name: "巨星大逃杀"
+    client_label_candidates: ["巨星大逃杀", "巨行星逃杀"]
+    observed_client_label: null
+    observed_in_current_client: false
+    evidence_level: community
+    verified_for_version: []
+    rules_verified: false
+    notes: "“巨星大逃杀/巨行星逃杀”均未在本次快照中出现；关系仍未确认"
+
+official_operation_settings:
+  observed: false
+  verified_for_version: []
+  entries: []
+  notes: "第三方“洛刃”菜单不是官方操作设置，未录入"
+
+ui_layout:
+  verified_for_version: []
+  buttons: []
+  notes: "未记录任何猜测坐标；M2A 仅验证非游戏输入协议"
+
+sources:
+  - "docs/research/e0-client-19.6.md"
+  - "docs/workstreams/m2-device.md"

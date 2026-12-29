@@ -1,0 +1,3 @@
+# M2A device probe/test extras. The device package itself uses only the Python stdlib.
+pytest>=8.0
+PyYAML>=6.0
