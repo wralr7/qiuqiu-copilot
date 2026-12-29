@@ -1,0 +1,5 @@
+# M3C offline vision/video dependencies (install into the worktree venv):
+#   .venv\Scripts\python.exe -m pip install -r requirements-vision.txt
+# Versions below are the ones used for the M3C decode/baseline measurements.
+av==19.1.0
+numpy==2.6.0
