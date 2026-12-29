@@ -1,6 +1,6 @@
 # Project State
 
-- **Phase:** M1 research signed off and tagged `v0.1.0-research`; M2 parallel workstreams assigned (device/E0, offline core, voice POC).
+- **Phase:** M1 signed off (`v0.1.0-research`); M2 first wave merged (device probe, offline core, voice probe). M2D clean-baseline E0 and M2E voice normalization are the next active follow-ups.
 - **Game version:** 19.6.0 on connected Android phone; all research claims still need current-client verification.
 - **Branch:** `main`
 - **Last update:** 2026-12-30
@@ -9,13 +9,19 @@
 
 ## Current milestone
 
-M2 — Platform and offline skeleton, split into three parallel worktrees/sessions:
+M2 — Platform and offline skeleton. First wave results:
 
-- `docs/tasks/M2A-device-link.md` (device/E0 and scrcpy probe; exclusive phone access)
-- `docs/tasks/M2B-offline-core.md` (pure Python contracts, parser, safety state machine)
-- `docs/tasks/M2C-voice-poc.md` (PC-only local ASR/TTS benchmark; no phone)
+- M2B offline core merged (`377266a`): Pydantic world/geometry, deterministic `IntentParser`, fail-closed `TechniqueSpec`, latched-stop macro state machine. 161 tests passed.
+- M2C voice probe merged (`1c33b60` / merge `1466b30`): SenseVoiceSmall int8 CPU decode p50 ~56 ms; raw synthetic command exact match 65.8% SAPI / 81.2% edge; cached TTS prepare ~0.02 ms hot. 31 tests passed.
+- M2A device probe merged (`0433ae7` / merge `ef7cac5`): official scrcpy 3.3.4 video + multi-touch backend; dynamic settings page 29.50 FPS / 296 frames in 10.035 s; two-finger hold/release verified; cleanup no residual pointers. 30 tests passed.
+- **E0 gate blocked:** the connected phone loads third-party `洛刃` overlay and LSPosed modules (`洛刃`, `LockBall`, `Deer God`, `HookVip`, `核心破解`). It is not a clean 19.6.0 baseline. No official mode labels or operation settings were signed off; no match or in-game input was sent.
 
-M1 is closed. No live training or game control is authorized by these cards.
+Next active cards:
+
+- `docs/tasks/M2D-clean-baseline.md` (new clean emulator baseline for E0; no phone module changes)
+- `docs/tasks/M2E-voice-normalization.md` (pypinyin + real ASR confusion regression)
+
+M3 training is not authorized until clean E0 facts and device/core/voice gates pass.
 
 ## Done
 
@@ -29,6 +35,7 @@ M1 is closed. No live training or game control is authorized by these cards.
   - `docs/research/source-register.md`: updated with all source IDs, access limits and unresolved-source list.
   - `knowledge/*.yaml`: 18 mechanism rules, 4 mode candidates, 26 technique cards, 23 command intents, updated account-profile example.
 - M2 orchestration: shared Python project scaffold, parallel protocol and workstream cards.
+- M2 first wave merged: device probe, offline core, local voice probe; M2D/M2E follow-up cards created.
 
 ## Key findings and evidence boundaries
 
@@ -43,19 +50,19 @@ M1 is closed. No live training or game control is authorized by these cards.
 
 ## Tests
 
-- PyYAML 6.0.5 in ignored `.venv`: all 5 `knowledge/*.yaml` files parse successfully.
-- Schema check: 26 technique cards have all required fields, unique IDs, valid evidence levels, valid source references and empty `verified_for_version`.
-- Cross-check: all 31 registered source IDs resolve; all local Markdown links in research docs resolve; 18 mechanism rules, 4 mode candidates, 23 command intents.
-- `git diff --check`: passed (only Git LF→CRLF warning).
-- Runtime restrictions: no game launch, no training, no injection, no device input, no historical-session-directory modification; no APK, model, raw capture, log, credential or `ops/local/` staged.
+- M1 knowledge YAML: 5 files parse; 26 technique cards have unique IDs/sources and empty `verified_for_version`; 31 source IDs resolve.
+- M2B: pytest 161 passed; ruff passed (lead re-ran in core worktree).
+- M2C: pytest tests/speech 31 passed (lead re-ran in voice worktree); result JSON has no local paths/device identifiers.
+- M2A: pytest tests/device 30 passed (lead re-ran in device worktree); scrcpy 3.3.4 checksum verified; no tracked personal serial/UID matches.
+- Runtime restrictions: no game match, no in-game control input, no injection/root use, no raw captures/APK/models committed.
 
 ## Blockers and open research questions
 
-- No blocker for M1 sign-off.
-- Before live work or M3 training: E0 must identify 19.6.0 menu labels/rules and resolve “巨星大逃杀” vs “巨行星逃杀”.
+- **M2D:** E0 clean baseline blocked on contaminated phone; clean emulator/APK route assigned. Official mode labels and rules remain unsigned.
+- **M2E:** raw ASR exact match is insufficient; normalization/regression assigned.
 - Still unknown: inner/outer spit attribution and mode scope; exact merge cooldown curve; current-mode 16-cell exceptions; full step/timing sources for hook/outer wrap/bow-and-arrow; exact boundary of “全喂我” under last-ball protection.
 - Official announced dynamic team priority in 夺宝大逃杀 is a planned/mode-specific mechanism, not yet verified for 19.6.0 or other modes.
 
 ## Next step
 
-Workers execute M2A/M2B/M2C in their own worktrees; lead reviews each branch, runs checks, merges non-overlapping paths, updates main `STATE.md`, and pushes. M3 training is not authorized until E0 facts and device/core/voice gates pass.
+Worker sessions M2A (device) and M2C (voice) continue as M2D and M2E in their existing worktrees after lead fast-forwards them to main. Lead reviews each branch, runs checks, merges, updates `STATE.md`, tags/pushes. M3 training is not authorized until clean E0 facts and device/core/voice gates pass.
