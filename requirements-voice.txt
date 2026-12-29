@@ -1,0 +1,11 @@
+# M2C PC-only local voice probe (CPU / Intel iGPU; no CUDA).
+# Install into the gitignored .venv (Python 3.12):
+#   uv venv --python 3.12 .venv
+#   uv pip install --python .venv/Scripts/python.exe -r requirements-voice.txt
+numpy>=2.0
+PyYAML>=6.0
+sherpa-onnx>=1.12,<2
+soundfile>=0.12
+pytest>=8.0
+# Test/cache-bank synthesis only (never a runtime hot-path dependency).
+edge-tts>=7.0
