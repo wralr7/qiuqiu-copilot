@@ -1,0 +1,1022 @@
+{
+  "bench": "m2c_tts_bench",
+  "timestamp": "2026-12-30T04:37:54+08:00",
+  "synthetic_loopback": true,
+  "notice": "合成语音回环（本地/边缘 TTS 生成，离线文件）；不等同真实麦克风、噪声、距离或口音环境。",
+  "playback_note": "Playback measured with NullPlayer (lookup + WAV decode + play call); audible speaker output not verified.",
+  "environment": {
+    "timestamp": "2026-12-30T04:37:54+08:00",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "numpy": "2.6.0",
+    "sherpa_onnx": "1.13.8"
+  },
+  "synthesis": {
+    "sapi_live": {
+      "voice": "Microsoft Huihui Desktop",
+      "stats": {
+        "count": 38,
+        "mean_ms": 365.971,
+        "p50_ms": 362.154,
+        "p95_ms": 424.238,
+        "min_ms": 336.458,
+        "max_ms": 455.442
+      },
+      "rows": [
+        {
+          "intent": "stop",
+          "text": "停",
+          "latency_ms": 423.199,
+          "duration_s": 1.26,
+          "size_bytes": 40366
+        },
+        {
+          "intent": "stop",
+          "text": "停下",
+          "latency_ms": 336.458,
+          "duration_s": 1.415,
+          "size_bytes": 45326
+        },
+        {
+          "intent": "stop",
+          "text": "别动",
+          "latency_ms": 359.161,
+          "duration_s": 1.295,
+          "size_bytes": 41486
+        },
+        {
+          "intent": "stop",
+          "text": "取消",
+          "latency_ms": 359.641,
+          "duration_s": 1.42,
+          "size_bytes": 45486
+        },
+        {
+          "intent": "stop",
+          "text": "不要",
+          "latency_ms": 362.825,
+          "duration_s": 1.32,
+          "size_bytes": 42286
+        },
+        {
+          "intent": "stop",
+          "text": "收手",
+          "latency_ms": 430.124,
+          "duration_s": 1.425,
+          "size_bytes": 45646
+        },
+        {
+          "intent": "stop",
+          "text": "全停",
+          "latency_ms": 455.442,
+          "duration_s": 1.495,
+          "size_bytes": 47886
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "顶给我",
+          "latency_ms": 387.128,
+          "duration_s": 1.56,
+          "size_bytes": 49966
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "全喂我",
+          "latency_ms": 364.862,
+          "duration_s": 1.6,
+          "size_bytes": 51246
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "都吐给我",
+          "latency_ms": 371.8,
+          "duration_s": 1.73,
+          "size_bytes": 55406
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "把球都给我",
+          "latency_ms": 365.712,
+          "duration_s": 2.055,
+          "size_bytes": 65806
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "全给我",
+          "latency_ms": 365.317,
+          "duration_s": 1.61,
+          "size_bytes": 51566
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "给我合球",
+          "latency_ms": 371.63,
+          "duration_s": 1.81,
+          "size_bytes": 57966
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "合给我",
+          "latency_ms": 345.617,
+          "duration_s": 1.56,
+          "size_bytes": 49966
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "过来合",
+          "latency_ms": 355.834,
+          "duration_s": 1.595,
+          "size_bytes": 51086
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "帮我合",
+          "latency_ms": 342.316,
+          "duration_s": 1.59,
+          "size_bytes": 50926
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "喂我",
+          "latency_ms": 348.658,
+          "duration_s": 1.35,
+          "size_bytes": 43246
+        },
+        {
+          "intent": "follow",
+          "text": "跟着我",
+          "latency_ms": 349.883,
+          "duration_s": 1.495,
+          "size_bytes": 47886
+        },
+        {
+          "intent": "follow",
+          "text": "跟我",
+          "latency_ms": 344.708,
+          "duration_s": 1.355,
+          "size_bytes": 43406
+        },
+        {
+          "intent": "follow",
+          "text": "跟随",
+          "latency_ms": 338.976,
+          "duration_s": 1.45,
+          "size_bytes": 46446
+        },
+        {
+          "intent": "follow",
+          "text": "贴着我",
+          "latency_ms": 347.599,
+          "duration_s": 1.525,
+          "size_bytes": 48846
+        },
+        {
+          "intent": "retreat",
+          "text": "撤",
+          "latency_ms": 355.131,
+          "duration_s": 1.15,
+          "size_bytes": 36846
+        },
+        {
+          "intent": "retreat",
+          "text": "跑",
+          "latency_ms": 346.979,
+          "duration_s": 1.25,
+          "size_bytes": 40046
+        },
+        {
+          "intent": "retreat",
+          "text": "先走",
+          "latency_ms": 376.595,
+          "duration_s": 1.435,
+          "size_bytes": 45966
+        },
+        {
+          "intent": "retreat",
+          "text": "别浪",
+          "latency_ms": 349.14,
+          "duration_s": 1.325,
+          "size_bytes": 42446
+        },
+        {
+          "intent": "retreat",
+          "text": "退",
+          "latency_ms": 338.322,
+          "duration_s": 1.2,
+          "size_bytes": 38446
+        },
+        {
+          "intent": "report_situation",
+          "text": "报点",
+          "latency_ms": 369.443,
+          "duration_s": 1.37,
+          "size_bytes": 43886
+        },
+        {
+          "intent": "report_situation",
+          "text": "现在什么情况",
+          "latency_ms": 346.214,
+          "duration_s": 2.275,
+          "size_bytes": 72846
+        },
+        {
+          "intent": "report_situation",
+          "text": "周围有人吗",
+          "latency_ms": 361.484,
+          "duration_s": 1.825,
+          "size_bytes": 58446
+        },
+        {
+          "intent": "report_situation",
+          "text": "报情况",
+          "latency_ms": 379.523,
+          "duration_s": 1.615,
+          "size_bytes": 51726
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "你辅助",
+          "latency_ms": 394.143,
+          "duration_s": 1.475,
+          "size_bytes": 47246
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "你来辅助",
+          "latency_ms": 355.839,
+          "duration_s": 1.645,
+          "size_bytes": 52686
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "我指挥",
+          "latency_ms": 355.127,
+          "duration_s": 1.52,
+          "size_bytes": 48686
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "你跟随",
+          "latency_ms": 363.877,
+          "duration_s": 1.62,
+          "size_bytes": 51886
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "你指挥",
+          "latency_ms": 370.718,
+          "duration_s": 1.51,
+          "size_bytes": 48366
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "你来指挥",
+          "latency_ms": 376.987,
+          "duration_s": 1.685,
+          "size_bytes": 53966
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "我辅助",
+          "latency_ms": 372.848,
+          "duration_s": 1.475,
+          "size_bytes": 47246
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "你带队",
+          "latency_ms": 367.647,
+          "duration_s": 1.485,
+          "size_bytes": 47566
+        }
+      ]
+    },
+    "edge_tts_generation": {
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "note": "Cloud synthesis used only for pre-generating test/cache audio.",
+      "stats": {
+        "count": 16,
+        "mean_ms": 706.01,
+        "p50_ms": 653.731,
+        "p95_ms": 886.147,
+        "min_ms": 606.76,
+        "max_ms": 1071.58
+      },
+      "rows": [
+        {
+          "intent": "stop",
+          "text": "停",
+          "latency_ms": 1071.58,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "stop",
+          "text": "全停",
+          "latency_ms": 670.353,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "顶给我",
+          "latency_ms": 635.069,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "feed_all_to_player",
+          "text": "全给我",
+          "latency_ms": 611.965,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "给我合球",
+          "latency_ms": 685.017,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "merge_to_player",
+          "text": "喂我",
+          "latency_ms": 639.911,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "follow",
+          "text": "跟着我",
+          "latency_ms": 809.618,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "follow",
+          "text": "贴着我",
+          "latency_ms": 824.336,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "retreat",
+          "text": "撤",
+          "latency_ms": 626.073,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "retreat",
+          "text": "退",
+          "latency_ms": 649.695,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "report_situation",
+          "text": "报点",
+          "latency_ms": 606.76,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "report_situation",
+          "text": "报情况",
+          "latency_ms": 637.695,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "你辅助",
+          "latency_ms": 652.768,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "switch_role_support",
+          "text": "你跟随",
+          "latency_ms": 763.185,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "你指挥",
+          "latency_ms": 654.694,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        },
+        {
+          "intent": "switch_role_commander",
+          "text": "你带队",
+          "latency_ms": 757.433,
+          "duration_s": 1.872,
+          "size_bytes": 59948
+        }
+      ]
+    }
+  },
+  "banks": [
+    {
+      "label": "sapi_bank",
+      "phrases": 38,
+      "build": {
+        "hits": 0,
+        "misses": 38,
+        "wall_ms": 14249.019,
+        "synth_latency_ms": 14090.31
+      },
+      "reload_manifest_ms": 11.3344,
+      "warm_prepare_all_hits_ms": 0.446,
+      "warm_prepare_hits": 38,
+      "warm_prepare_misses": 0,
+      "bank_bytes": 1862291,
+      "cold_prepare": {
+        "count": 38,
+        "mean_ms": 0.269,
+        "p50_ms": 0.256,
+        "p95_ms": 0.38,
+        "min_ms": 0.208,
+        "max_ms": 0.408
+      },
+      "warm_prepare": {
+        "count": 38,
+        "mean_ms": 0.024,
+        "p50_ms": 0.022,
+        "p95_ms": 0.037,
+        "min_ms": 0.019,
+        "max_ms": 0.083
+      },
+      "play_call": {
+        "count": 38,
+        "mean_ms": 0.002,
+        "p50_ms": 0.002,
+        "p95_ms": 0.003,
+        "min_ms": 0.001,
+        "max_ms": 0.004
+      },
+      "play_total": {
+        "count": 38,
+        "mean_ms": 0.015,
+        "p50_ms": 0.014,
+        "p95_ms": 0.018,
+        "min_ms": 0.013,
+        "max_ms": 0.061
+      },
+      "stop": {
+        "stop_call_ms": 0.0014,
+        "player_stop_calls": 1
+      },
+      "missing_phrase_fail_closed": true,
+      "missing_phrase_error": "phrase not cached: '不存在的短语__probe_missing__'; hot path refuses synthesis",
+      "rows": [
+        {
+          "phrase": "停",
+          "duration_s": 1.26,
+          "cold_prepare_ms": 0.3775,
+          "warm_prepare_ms": 0.0364,
+          "play_call_ms": 0.0038,
+          "play_total_ms": 0.0185,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "停下",
+          "duration_s": 1.415,
+          "cold_prepare_ms": 0.2837,
+          "warm_prepare_ms": 0.0244,
+          "play_call_ms": 0.0025,
+          "play_total_ms": 0.0154,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "别动",
+          "duration_s": 1.295,
+          "cold_prepare_ms": 0.2538,
+          "warm_prepare_ms": 0.0228,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0135,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "取消",
+          "duration_s": 1.42,
+          "cold_prepare_ms": 0.2653,
+          "warm_prepare_ms": 0.024,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0156,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "不要",
+          "duration_s": 1.32,
+          "cold_prepare_ms": 0.2472,
+          "warm_prepare_ms": 0.0219,
+          "play_call_ms": 0.0016,
+          "play_total_ms": 0.0143,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "收手",
+          "duration_s": 1.425,
+          "cold_prepare_ms": 0.3133,
+          "warm_prepare_ms": 0.0213,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0144,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "全停",
+          "duration_s": 1.495,
+          "cold_prepare_ms": 0.2657,
+          "warm_prepare_ms": 0.0209,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0137,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "顶给我",
+          "duration_s": 1.56,
+          "cold_prepare_ms": 0.2773,
+          "warm_prepare_ms": 0.0197,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0129,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "全喂我",
+          "duration_s": 1.6,
+          "cold_prepare_ms": 0.2762,
+          "warm_prepare_ms": 0.0225,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0146,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "都吐给我",
+          "duration_s": 1.73,
+          "cold_prepare_ms": 0.2993,
+          "warm_prepare_ms": 0.0219,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0139,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "把球都给我",
+          "duration_s": 2.055,
+          "cold_prepare_ms": 0.293,
+          "warm_prepare_ms": 0.0206,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.013,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "全给我",
+          "duration_s": 1.61,
+          "cold_prepare_ms": 0.2432,
+          "warm_prepare_ms": 0.0202,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0143,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "给我合球",
+          "duration_s": 1.81,
+          "cold_prepare_ms": 0.3123,
+          "warm_prepare_ms": 0.0218,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0139,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "合给我",
+          "duration_s": 1.56,
+          "cold_prepare_ms": 0.2411,
+          "warm_prepare_ms": 0.0205,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0132,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "过来合",
+          "duration_s": 1.595,
+          "cold_prepare_ms": 0.2254,
+          "warm_prepare_ms": 0.0831,
+          "play_call_ms": 0.0032,
+          "play_total_ms": 0.0608,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "帮我合",
+          "duration_s": 1.59,
+          "cold_prepare_ms": 0.4076,
+          "warm_prepare_ms": 0.0402,
+          "play_call_ms": 0.002,
+          "play_total_ms": 0.0176,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "喂我",
+          "duration_s": 1.35,
+          "cold_prepare_ms": 0.2831,
+          "warm_prepare_ms": 0.0258,
+          "play_call_ms": 0.0018,
+          "play_total_ms": 0.0144,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "跟着我",
+          "duration_s": 1.495,
+          "cold_prepare_ms": 0.2429,
+          "warm_prepare_ms": 0.0218,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0143,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "跟我",
+          "duration_s": 1.355,
+          "cold_prepare_ms": 0.2275,
+          "warm_prepare_ms": 0.0209,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0141,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "跟随",
+          "duration_s": 1.45,
+          "cold_prepare_ms": 0.2654,
+          "warm_prepare_ms": 0.0238,
+          "play_call_ms": 0.0016,
+          "play_total_ms": 0.0144,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "贴着我",
+          "duration_s": 1.525,
+          "cold_prepare_ms": 0.3059,
+          "warm_prepare_ms": 0.0233,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0142,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "撤",
+          "duration_s": 1.15,
+          "cold_prepare_ms": 0.232,
+          "warm_prepare_ms": 0.0208,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0141,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "跑",
+          "duration_s": 1.25,
+          "cold_prepare_ms": 0.2172,
+          "warm_prepare_ms": 0.0191,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.0131,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "先走",
+          "duration_s": 1.435,
+          "cold_prepare_ms": 0.2277,
+          "warm_prepare_ms": 0.0219,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.0135,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "别浪",
+          "duration_s": 1.325,
+          "cold_prepare_ms": 0.2377,
+          "warm_prepare_ms": 0.0209,
+          "play_call_ms": 0.0018,
+          "play_total_ms": 0.0143,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "退",
+          "duration_s": 1.2,
+          "cold_prepare_ms": 0.2111,
+          "warm_prepare_ms": 0.0195,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0139,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "报点",
+          "duration_s": 1.37,
+          "cold_prepare_ms": 0.2525,
+          "warm_prepare_ms": 0.0232,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0139,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "现在什么情况",
+          "duration_s": 2.275,
+          "cold_prepare_ms": 0.3911,
+          "warm_prepare_ms": 0.0289,
+          "play_call_ms": 0.0016,
+          "play_total_ms": 0.0154,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "周围有人吗",
+          "duration_s": 1.825,
+          "cold_prepare_ms": 0.2913,
+          "warm_prepare_ms": 0.0224,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.0137,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "报情况",
+          "duration_s": 1.615,
+          "cold_prepare_ms": 0.2506,
+          "warm_prepare_ms": 0.0205,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0141,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你辅助",
+          "duration_s": 1.475,
+          "cold_prepare_ms": 0.2329,
+          "warm_prepare_ms": 0.0199,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.0134,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你来辅助",
+          "duration_s": 1.645,
+          "cold_prepare_ms": 0.2588,
+          "warm_prepare_ms": 0.0215,
+          "play_call_ms": 0.0014,
+          "play_total_ms": 0.0136,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "我指挥",
+          "duration_s": 1.52,
+          "cold_prepare_ms": 0.2534,
+          "warm_prepare_ms": 0.0218,
+          "play_call_ms": 0.0019,
+          "play_total_ms": 0.0138,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你跟随",
+          "duration_s": 1.62,
+          "cold_prepare_ms": 0.2627,
+          "warm_prepare_ms": 0.0203,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.0131,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你指挥",
+          "duration_s": 1.51,
+          "cold_prepare_ms": 0.2532,
+          "warm_prepare_ms": 0.0201,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0138,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你来指挥",
+          "duration_s": 1.685,
+          "cold_prepare_ms": 0.2843,
+          "warm_prepare_ms": 0.021,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0145,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "我辅助",
+          "duration_s": 1.475,
+          "cold_prepare_ms": 0.2077,
+          "warm_prepare_ms": 0.0192,
+          "play_call_ms": 0.0012,
+          "play_total_ms": 0.0132,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你带队",
+          "duration_s": 1.485,
+          "cold_prepare_ms": 0.237,
+          "warm_prepare_ms": 0.0195,
+          "play_call_ms": 0.0013,
+          "play_total_ms": 0.013,
+          "decoded_hit_on_play": true
+        }
+      ]
+    },
+    {
+      "label": "edge_bank",
+      "phrases": 16,
+      "build": {
+        "hits": 0,
+        "misses": 16,
+        "wall_ms": 12113.81,
+        "synth_latency_ms": 11916.481
+      },
+      "reload_manifest_ms": 16.5785,
+      "warm_prepare_all_hits_ms": 0.217,
+      "warm_prepare_hits": 16,
+      "warm_prepare_misses": 0,
+      "bank_bytes": 1143871,
+      "cold_prepare": {
+        "count": 16,
+        "mean_ms": 0.292,
+        "p50_ms": 0.272,
+        "p95_ms": 0.385,
+        "min_ms": 0.232,
+        "max_ms": 0.435
+      },
+      "warm_prepare": {
+        "count": 16,
+        "mean_ms": 0.026,
+        "p50_ms": 0.024,
+        "p95_ms": 0.036,
+        "min_ms": 0.02,
+        "max_ms": 0.043
+      },
+      "play_call": {
+        "count": 16,
+        "mean_ms": 0.002,
+        "p50_ms": 0.002,
+        "p95_ms": 0.003,
+        "min_ms": 0.002,
+        "max_ms": 0.004
+      },
+      "play_total": {
+        "count": 16,
+        "mean_ms": 0.016,
+        "p50_ms": 0.015,
+        "p95_ms": 0.019,
+        "min_ms": 0.014,
+        "max_ms": 0.019
+      },
+      "stop": {
+        "stop_call_ms": 0.0011,
+        "player_stop_calls": 1
+      },
+      "missing_phrase_fail_closed": true,
+      "missing_phrase_error": "phrase not cached: '不存在的短语__probe_missing__'; hot path refuses synthesis",
+      "rows": [
+        {
+          "phrase": "停",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.4354,
+          "warm_prepare_ms": 0.032,
+          "play_call_ms": 0.0022,
+          "play_total_ms": 0.017,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "全停",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.3038,
+          "warm_prepare_ms": 0.0277,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0169,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "顶给我",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2791,
+          "warm_prepare_ms": 0.025,
+          "play_call_ms": 0.0029,
+          "play_total_ms": 0.0161,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "全给我",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2536,
+          "warm_prepare_ms": 0.0221,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0139,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "给我合球",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2572,
+          "warm_prepare_ms": 0.0219,
+          "play_call_ms": 0.0016,
+          "play_total_ms": 0.0137,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "喂我",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.3663,
+          "warm_prepare_ms": 0.0427,
+          "play_call_ms": 0.0019,
+          "play_total_ms": 0.0188,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "跟着我",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.3682,
+          "warm_prepare_ms": 0.0343,
+          "play_call_ms": 0.0023,
+          "play_total_ms": 0.019,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "贴着我",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2976,
+          "warm_prepare_ms": 0.0242,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0141,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "撤",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2953,
+          "warm_prepare_ms": 0.0243,
+          "play_call_ms": 0.0018,
+          "play_total_ms": 0.0157,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "退",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2728,
+          "warm_prepare_ms": 0.0256,
+          "play_call_ms": 0.0043,
+          "play_total_ms": 0.0167,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "报点",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2665,
+          "warm_prepare_ms": 0.0222,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0142,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "报情况",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2625,
+          "warm_prepare_ms": 0.024,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.0145,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你辅助",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.272,
+          "warm_prepare_ms": 0.0218,
+          "play_call_ms": 0.0016,
+          "play_total_ms": 0.0161,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你跟随",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2698,
+          "warm_prepare_ms": 0.0216,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0142,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你指挥",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.232,
+          "warm_prepare_ms": 0.0201,
+          "play_call_ms": 0.0015,
+          "play_total_ms": 0.014,
+          "decoded_hit_on_play": true
+        },
+        {
+          "phrase": "你带队",
+          "duration_s": 1.872,
+          "cold_prepare_ms": 0.2345,
+          "warm_prepare_ms": 0.0216,
+          "play_call_ms": 0.0017,
+          "play_total_ms": 0.0143,
+          "decoded_hit_on_play": true
+        }
+      ]
+    }
+  ]
+}
