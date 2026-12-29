@@ -613,8 +613,9 @@ class SoundDeviceAudioSource:
             except queue.Full:
                 self.dropped_chunks += 1
 
+        stream = None
         try:
-            self._stream = sd.InputStream(
+            stream = sd.InputStream(
                 samplerate=self._sample_rate,
                 channels=1,
                 dtype="float32",
@@ -622,10 +623,17 @@ class SoundDeviceAudioSource:
                 callback=_callback,
                 device=self._device,
             )
-            self._stream.start()
+            stream.start()
         except Exception as exc:
+            # Close a stream whose start() failed so the device is not leaked.
+            if stream is not None:
+                with suppress(Exception):
+                    stream.stop()
+                with suppress(Exception):
+                    stream.close()
             self._stream = None
             raise VoicePipelineError(f"failed to start sounddevice input: {exc}") from exc
+        self._stream = stream
 
     def read(self, timeout_s: float = 1.0) -> AudioChunk | None:
         if self._queue is None:
