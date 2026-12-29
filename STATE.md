@@ -37,11 +37,12 @@
 - **M3H cooperative four-part tutorials (`deb6bf6`):** clean E0 training camp only; both `直线四分中合` and `四方四分中合` completed **3/3 + 训练完成** with verified multi-pointer recipes. Line: two independent right-offset starts with pointer2 split at (1827,973), hold/release timing, stop tap (320,880), then 8 split clicks (80ms down/up, 170ms gap). Four-way: right offset, settle, pointer1 hold ~1.2s, clockwise arc to (500,920), second split, stop tap, 8 split clicks; wrong directions/timing trigger explicit direction/angle errors. Locked higher cooperative tutorials were not entered yet.
 - **M3I unlock check (`63a063d`):** after M3H both four-part tutorials show E rating; higher cooperative tutorials remain locked by real-match rank conditions: 八分中合 needs 直线四分中合 C or Diamond I; 三角侧合 needs 四方四分中合 C or Diamond I; 旋转合球 needs 八分中合 C or Master I. No higher tutorial entered; no match/real-game input or unlock workaround.
 - **M3O latest-frame vision (`624f79c`):** post-M3N real 10s baseline accepted 158/281 (56.2%, 15.8Hz), frame_age p95 528ms; latest-frame scheduler decoded all 357 packets but skipped real classification of 196 older frames when newer socket data existed (`drained-older`→unknown_state), accepted 161 all lobby (13.4Hz), frame_age accepted p50/p95 26.8/46.1ms, decoded p50/p95 42.9/89.1ms, frame_stale/future_pts/errors 0; zero touch/control socket, all gates unchanged; read-only lobby only, page-level smoke no entities/HUD.
+- **M5A replay annotation toolkit (`cac4657`):** offline E5/E7 stage model (`PREP/S1/S2/S3/FEED/MERGE/RESULT/ABORT`), strict sensitive-field rejection, explicit-PTS event alignment, template/validate/compare CLI, two-annotator agreement (≤2-frame boundaries, ≥80% stage sequence, integer exact) and fail-closed invalid/unsafe inputs; 153 tests, full core 1091 passed/2 skipped, ruff passed; no device/network/actions, does not verify any technique.
 
 ## Active cards
 
-- `docs/tasks/M5A-replay-annotation-toolkit.md` — core worker, offline: E5/E7 replay annotation/event alignment/two-annotator agreement toolkit (no device, no technique verification).
-- Device and voice workers idle after merging M3O/M4I; all worktrees synced to `main`.
+- `docs/tasks/M3Q-live-snapshot-probe.md` — device worker, clean emulator read-only video: real scrcpy latest-frame → WorldSnapshot observation prototype; zero touch/control.
+- Core and voice workers idle after merging M5A/M4I.
 - **Blocked on user-owned prerequisites:**
   - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
   - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
