@@ -157,6 +157,65 @@ timings:
     aim_requirement: "必须水平向右瞄准对手；早期右上约30°移动会使孢子从对手上方飞过，后续分身时机再准也不计数"
     evidence: "artifacts/m3f/r1.h264、r2b.h264、r3.h264；r1_frames/f_0105.png、r2b_frames/f_0103.png、r3_after.png、r3_contact.png"
 
+training_tutorials_m3g:
+  scope: "训练营 → 技战室 → 基础技巧；同一 QiuQiuCleanE0 / 运行态 19.7.3(83001217)"
+  center_spit:
+    card_name: "中吐集球"
+    card_badge_observed: "已通过"
+    detail_text: "在有多个分身时，点击屏幕停球后连续吐孢子，可以使位于最中间的球快速变大，在攻守两端均发挥重要作用。"
+    intro_video: "00:49，1/2 页（可右上角 X 关闭；左上胶片图标可回放）"
+    status: "completed"
+    target_text_observed: "完成中吐集球3次:0/3 → 1/3 → 2/3 → 3/3"
+    completion_text_observed: "训练完成"
+    completion_badge_observed: "中吐集球"
+    completion_button_observed: "返回"
+    tutorial_steps_observed:
+      - "点击并松开摇杆（不要拖动），把球停住"
+      - "连续点击吐孢子按钮，注意过程中不要控制摇杆"
+      - "继续连续点击吐孢子按钮，将体重集中到中间的球上"
+    observed_layout: "初始约10个已分开的橙色球体聚在画面中央（首次进入约 02:56、头部显示 52226吨）；步骤1后球体下移并仍保持多球簇，左侧摇杆轮盘约在像素(320,880)附近"
+    controls_verified:
+      - "停球：在 (320,880)（归一化约 0.167,0.815）DOWN 60ms → UP，不拖动；步骤1→步骤2"
+      - "吐孢子：(1700,970)（归一化 0.886,0.899）每次 DOWN 80ms → UP，间隔80ms；不触碰摇杆"
+    recipe_verified:
+      - "每轮重置回步骤1（倒计时继续、计数保留）：先在 (320,880) 做 60ms 不拖动点击；等待约0.40s 进入步骤2"
+      - "步骤2/继续阶段：不碰摇杆，连续点击吐孢子按钮 (1700,970) 10次（80ms down/80ms gap，整段约1.61s）；若仍显示‘继续连续点击…’，再追加10次"
+      - "轮1：10次吐孢子后出现金色‘操作成功！’，计数 0/3→1/3；轮2、轮3：第一组10次后仍停在‘继续…’且计数不变，追加第二组10次后分别出现‘操作成功！’并到 2/3、3/3；轮3随后出现‘训练完成’+中吐集球徽章+3/3"
+    observed_weight_text: "头部体重文本仅记录为界面显示，不等同于精确质量守恒/单次消耗：轮1 52226吨→(停球后)47390吨→41113吨；轮2 58759吨→(停球后)53555吨→(第一组10吐后)52816吨→(追加10吐后)22092吨；轮3 56910吨→(停球后)49850吨→(第一组10吐后)43028吨→(追加10吐后)42438吨"
+    observed_phenomenon: "步骤2后多球向中间/下方靠拢；追加吐孢子后外围小球显著减少，中间大球吸收孢子/小球而变大；最终成功页出现"
+    count_progression_verified_for_version: ["19.7.3(83001217)"]
+    evidence: "artifacts/m3g/07_center_scene.png、center_step1_after.png、center_spit10_after.png、center_spit10_later.png、08_center_next_round.png、center_r2_after.png、center_r2_later.png、center_r2b_after.png、center_r2b_later.png、09_center_round3_state.png、center_r3_after10_later.png、center_r3b_after.png、center_r3b_later.png、10_center_complete.png"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+  cross_spit:
+    card_name: "交叉吐集球"
+    card_badge_observed: "已通过"
+    detail_text: "分身后，以较小力度移动摇杆并吐孢子，使多个分身的吐孢子轨迹集中到一个点，适用于给单侧的队友快速合球。"
+    intro_video: "00:40，2页；第1页文字：交叉吐就是在多个分身的情况下，将孢子集中吐向一个区域或者一个点的技巧；优点：能够最快速度的增长吃球队员的体积；第2页为官方演示（两球竖向排列，轮盘保持小偏移，两球孢子流汇聚到一侧同一点）"
+    status: "entered_and_core_actions_triggered_count_incomplete"
+    target_text_observed: "完成交叉吐集球3次:0/3（全部尝试计数始终保持0/3）"
+    tutorial_steps_observed:
+      - "按下分裂按钮进行分身"
+      - "向一侧拉动摇杆，注意别超出摇杆轮盘的阴影区域"
+    step2_visual_hint: "左上角示意：白色旋钮完全位于灰黑轮盘阴影内=绿色✓；旋钮越出阴影边界=红色✗；画面中另有金色虚线目标圈，并有白色虚线弧从两球指向该圈（推测为多球孢子应汇聚的目标区域，未证实）"
+    joystick_wheel_measurement: "以按下点为圆心（如 (500,800)），旋钮为随手指移动的小圆；按住截图测量：轮盘暗影半径约120px，旋钮半径约37px；实测右偏80px、左偏70px、左上偏移约70px 时旋钮仍完全位于阴影内；水平120px 偏移已贴近/越过边界并触发红叉示意。判定为对幅度敏感的软上限。"
+    actions_verified:
+      - "步骤1：在 (1827,973) DOWN 80ms → UP，分身立即生效，1球→2球斜向排列；头部体重由约 389–453吨 降到约 343–400吨"
+      - "步骤2：可按住并小幅拖动按住点附近（如 (500,800)→(580,800)/(430,800)/(455,755)），屏幕出现轮盘与旋钮；只有偏移在阴影内才有绿灯示意"
+      - "交叉吐触发：保持指针1小幅偏移不松手，同时用指针2在 (1700,970) 连点 80ms down/80ms gap；两球会同时吐出孢子（颜色随回合/状态呈蓝/黄/粉），体重界面文本显著下降；已有多段录像证明该动作可触发"
+    count_attempts_summary: "共11轮独立尝试（try1–try11，含重进重置），测试右/左/左上/上等方向、60–120px幅度、先对齐后转向/原地连吐/分3/6/8次吐孢子；均未出现‘操作成功！’或计数增加，始终0/3。多数尝试中孢子流与两球排列方向不匹配：例如球水平并排时目标在上方、球竖向排列时目标在右侧、球斜向时目标在侧下方；按当前偏移方向吐出的孢子呈平行或偏离金色目标圈，未达成汇聚。"
+    failure_boundary_observed:
+      - "每次成功/失败后教学有过渡状态；倒计时约3分钟；退出或超时重开回到0/3"
+      - "连吐会快速消耗两球体重：从约 430吨起，8次连吐后界面读数可降至约 24–60吨，随后两球过小/合并为1球，不能继续分身/吐孢子，教学仍未计数"
+      - "释放摇杆后球会继续移动/重新排列；截图+后续动作耗时会让两球位置/金色目标圈关系改变，因此静态截图里看似正确的偏移，下一次输入时可能已不再是当前正确方向"
+    completion_verified: false
+    completion_verified_for_version: []
+    actions_verified_for_version: ["19.7.3(83001217)"]
+    evidence: "artifacts/m3g/13_cross_enter.png、14_cross_scene.png、cross_split1_after.png、cross_split1_later.png、cross_pull120_during.png、cross_pull120_after.png、cross_pull60_during.png、cross_pull60_after.png、cross_pull_left60_during.png、cross_pull_left60_after.png、cross_try3_hold_before_spit.png、cross_try3_after4.png、cross_try3_after8.png、cross_try3_after_release.png、cross_try4_hold_before_spit.png、cross_try4_after4.png、cross_try4_after8.png、cross_try4_after_release.png、cross_try5_after_align_right80.png、cross_try5_hold_left60.png、cross_try5_after3.png、cross_try5_after6.png、cross_try5_after8.png、cross_try5_after_release.png、cross_try6_after_align_right80.png、cross_try6_hold_up70.png、cross_try6_after3.png、cross_try6_after6.png、cross_try7_hold_up65_before.png、cross_try7_after3.png、cross_try7_after6.png、cross_try7_after_release.png、cross_try8_hold_right60_before.png、cross_try9_after.png、cross_try9_later.png、cross_try10_after.png、cross_try10_later.png、cross_try11_after.png、cross_try11_later.png；视频 cross_try2_right75.h264、cross_try3_left70.h264、cross_try4_upleft70.h264、cross_try7_up65.h264、cross_try10.h264、cross_try11.h264、cross_demo_video.h264"
+    evidence_level: tested
+    verified_for_version: []
+
 observed_failure_modes:
   - "训练计时约3分钟；超时显示‘训练失败’和目标0/3"
   - "非当前教学步骤的操作会显示‘请按教学指示操作！’并可能重置/忽略后续输入"
