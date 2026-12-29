@@ -216,6 +216,82 @@ training_tutorials_m3g:
     evidence_level: tested
     verified_for_version: []
 
+training_tutorials_m3h:
+  scope: "训练营 → 技战室 → 合作技巧；同一 QiuQiuCleanE0 / 运行态 19.7.3(83001217)；未匹配/未进真实对局"
+  line_four_part:
+    card_name: "直线四分中合"
+    card_badge_observed: "未通过训练 → 已通过（完成页/退出后列表可见）"
+    detail_text: "向队友方向连续分身两次后，再点击屏幕将球快速中合给队友，合球速度较快，较为基础的合作技巧。"
+    intro_video: "00:59（页 1/2）；文字说明直线四分中合是以一条直线形式快速分球并合给队友的技巧，适用于团队/战队追击、逃脱、骗球、侧胀；优点移动速度快、操作简单、合体迅速"
+    status: "completed"
+    target_text_observed: "完成直线四分中合3次:0/3 → 1/3 → 2/3 → 3/3"
+    completion_text_observed: "训练完成"
+    completion_badge_observed: "直线四分中合"
+    completion_button_observed: "返回"
+    tutorial_steps_observed:
+      - "向队友方向连续分身两次"
+      - "点击摇杆停球"
+      - "连续分身或吐孢子完成直线四分中合"
+    controls:
+      - "分身按钮：(1827,973) 归一化(0.952,0.902)，DOWN 80ms→UP（抬起触发）"
+      - "摇杆：按下点 (500,800) 归一化(0.260,0.741)；向队友方向水平右拖到 (620,800) 归一化(0.323,0.741)，保持"
+      - "停球：轻点摇杆区 (320,880) 归一化(0.167,0.815)，DOWN 60ms→UP 不拖动"
+    recipe_verified:
+      - "步骤1（两次独立起手，每次都必须先按住摇杆指定方向再点分裂）：重复2次：DOWN(500,800)→80ms→MOVE(620,800)→保持250ms→指针2在(1827,973) DOWN80ms/UP→指针1保持约120ms后抬起→等待350ms；两次后形成4个橙色分身水平重叠排列，夹住右侧队友，步骤推进到‘点击摇杆停球’"
+      - "步骤2：轻点 (320,880) 60ms 不拖动停球，等待约0.35s → 步骤3‘连续分身或吐孢子完成直线四分中合’"
+      - "步骤3：不碰摇杆，在 (1827,973) 连点分裂8次（每次DOWN80ms/UP，间隔170ms，整段约2.5s）→ 约2.3–2.7s内出现金色‘操作成功！’、计数+1，队友吸收四球后变大、玩家头部体重变为克级"
+      - "成功后约3s自动出现‘第2次/第3次训练开始！’并按新队友重置步骤1（计数与倒计时保留）；三次成功后进入‘训练完成’页"
+    timing_observed:
+      - "轮1（02:56、约4201吨→停球时约1328/1347吨）成功：操作成功1/3（line_finish_after.png）；之后自动第2次训练开始（06_line_round2_state.png，02:55、1/3）"
+      - "轮2（02:55、界面体重约4114吨）：两次独立右偏分裂+停球+连点8次 → 操作成功2/3（line_attempt_a_after.png）；随后第3次训练开始（07_line_round3_state.png，约01:19、2/3）"
+      - "轮3（02:07、界面体重3976→4114吨）：同样序列 → 操作成功3/3（line_round3_after.png），随后训练完成页（line_round3_later.png：完成直线四分中合3次:3/3）"
+    observed_failure_modes:
+      - "步骤1直接连点分裂按钮两次（不按住摇杆）不产生分身（line_after_split2.png）"
+      - "同一次按住摇杆中两次分裂点击仅间隔100ms时第二次被忽略，只分出2球；同次按住中相隔0.7s也只记录1次。改为两次独立起手/保持后可靠"
+      - "成功后或重置时必须先满足步骤1两次分裂再停球；步骤3文案出现后需在数秒内完成连点，等待约20s会超时重置为新队友且不计数（line_r2_finish_after2.png）"
+      - "界面体重随时间衰减（4000+吨→操作中数百吨），不可当作单次分裂/吐孢子精确消耗"
+    evidence: "artifacts/m3h/03_line_detail.png、04_line_enter.png、05_line_scene.png、line_after_split2.png、line_split2_hold_during.png、line_split2_hold_after.png、line_split_second_during.png、line_split_second_after.png、line_after_stop.png、line_after_stop_later.png、line_finish_after.png、line_finish_later.png、06_line_round2_state.png、line_r2_after_split2.png、line_r2_after_stop.png、line_r2_finish_after.png、line_r2_finish_later.png、line_r2_finish_after2.png、line_attempt_a_after.png、line_attempt_a_later.png、07_line_round3_state.png、line_round3_after.png、line_round3_later.png；视频 line_split2.h264、line_split2_hold.h264、line_split_second.h264、line_finish_split.h264、line_round2_complete.h264、line_attempt_a.h264、line_round3_complete.h264"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+  four_way_four_part:
+    card_name: "四方四分中合"
+    card_badge_observed: "未通过训练 → 已通过（完成页/退出后列表可见）"
+    detail_text: "围绕队友进行两次方向互相垂直的分身，再点击屏幕将球快速中合给队友，较为基础的合球技巧。"
+    intro_video: "01:02（页 1/2）；四方四分中合就是以正方形的形式进行快速分球并合给队友的一种技巧；适用各种模式需要骗球；优点能利用四个球体掩护中间队友不被发现，最终合球速度比直线四分中合更加迅速"
+    status: "completed"
+    target_text_observed: "完成四方四分中合3次:0/3 → 1/3 → 2/3 → 3/3"
+    completion_text_observed: "训练完成"
+    completion_badge_observed: "四方四分中合"
+    completion_button_observed: "返回"
+    tutorial_steps_observed:
+      - "向队友侧方分身，再摇杆旋转90度向队友所在方向分身"
+      - "点击摇杆停球"
+      - "连续分身或吐孢子完成四方四分中合"
+    controls:
+      - "分身按钮：(1827,973) 归一化(0.952,0.902)，DOWN 80ms→UP"
+      - "摇杆：按下点 (500,800) 归一化(0.260,0.741)；右拖到 (620,800) 归一化(0.323,0.741)；保持同一次按住沿弧线滑到向下 (500,920) 归一化(0.260,0.852)"
+      - "停球：(320,880) 归一化(0.167,0.815)，DOWN 60ms→UP 不拖动"
+    recipe_verified:
+      - "步骤1（关键方向：演示中第一段为水平向队友侧，本题队友在右下，所以第一段水平向右；然后同一根手指按住摇杆顺时针旋转90°到正下方）：DOWN(500,800)→80ms→MOVE(620,800)→稳定等待≥0.35s（失败重试证明需要更长；建议0.6s）→指针2分裂点击 DOWN80ms/UP→保持指针1并等待约1.2s（必须；太快旋转会在第二次分裂时判‘分身角度错误！’）→沿弧线 MOVE(610,840)→(580,880)→(540,905)→(500,920)（每步50ms）→等待0.25s→指针2第二次分裂 DOWN80ms/UP→等待约0.65s→形成4个橙球上下各2围绕中间队友方阵，步骤推进到‘点击摇杆停球’"
+      - "步骤2：轻点(320,880) 60ms不拖动停球，等待约0.4s → 步骤3‘连续分身或吐孢子完成四方四分中合’"
+      - "步骤3：不碰摇杆，在(1827,973)连点分裂8次（DOWN80ms/UP、间隔170ms）→约2.5–3s内出现‘操作成功！’、计数+1，队友吸收四球变大、玩家体重显示降到克/千克级"
+      - "成功后约3s自动进入‘第2次/第3次训练开始！’；每轮重复完整序列；3/3后显示‘训练完成’+四方四分中合徽章+返回"
+    timing_observed:
+      - "轮1（初始04:56、界面体重约5098–5314吨→完成时207克）：step1右→下两次分裂成方阵（four_slow_r1_after_split1/profile两球→split2方阵），停球后连点8次→操作成功1/3（four_slow_r1_finish_after.png），约3s后‘第2次训练开始！’（four_slow_r1_finish_later.png，04:25）"
+      - "轮2（04:25→03:53、界面体重约5314→3559吨）：同序列→操作成功2/3（four_slow_r2_finish_after.png），随后‘第3次训练开始！’（four_slow_r2_finish_later.png，03:52）"
+      - "轮3（03:52→02:47、新队友）：同序列→操作成功3/3（four_final_finish_after.png），随后‘训练完成’+四方四分中合徽章+3/3（four_final_finish_later.png）"
+    observed_failure_modes:
+      - "仅点分裂按钮不让摇杆给出方向时不产生分身（four_after_split1.png）"
+      - "错误方向组合：先右上（NE）再右下（SE）、先右上再左上（NW）或单独下/上偏，均不能形成四球方阵并触发‘分身方向错误！’（four_rot90_split_after.png、four_ccw_released.png等）；当前队友在右下时正确组合是水平右→垂直下"
+      - "第一次分裂后仅等0.30s就旋转并第二次分裂→报‘分身角度错误！’（four_round2_complete.h264/four_r2b_finish_after.png）；需在第一次分裂后保持摇杆约1.2s再旋转"
+      - "首分裂点击偶发被忽略（重置过渡态或摇杆未稳定）：若截图仍为单球（four_r2b_after_split1.png、four_slow_r3_after_split2.png只有两球），不要继续第二次分裂/停球，否则会进入错误角度并最终重置；可将首段方向保持时间加到0.65s"
+      - "步骤3需尽快连点分裂；长时间等待会重置为新尝试不计数（four_slow_r3_finish_later.png：转到新队友、仍2/3）"
+      - "退出重进会重置计数为0/3（不同于单次内失败重置只换队友）；界面体重随时间衰减，不作为精确消耗"
+    evidence: "artifacts/m3h/08_four_detail.png、09_four_detail.png、10_four_enter.png、11_four_scene.png、12_four_demo_a.png、13_four_demo_b.png、14_four_demo_p2.png、15_four_demo_c.png、16_four_demo_d.png、17_four_demo_e.png、18_four_demo_f.png、19_four_step1_state.png、four_demo_full.h264、four_demo_frames/、four_demo_contact.png、four_after_split1.png、four_rot90_split_during.png、four_rot90_split_after.png、four_cont_rot_before_split2.png、four_cont_rot_after_split2.png、four_cont_rot_released.png、four_perp_before_split.png、four_perp_after_split.png、four_perp_released.png、four_exact_after_split1.png、four_exact_after_split2.png、four_ccw_after_split1.png、four_ccw_after_split2.png、four_ccw_released.png、four_rd_after_split1.png、four_rd_after_split2.png、four_rd_released.png、four_after_stop.png、four_after_stop_later.png、four_finish_after.png、four_finish_later.png、four_round2_complete_contact.png、four_r2b_after_split1.png、four_r2b_after_split2.png、four_r2b_finish_after.png、four_slow_r1_after_split1.png、four_slow_r1_after_split2.png、four_slow_r1_finish_after.png、four_slow_r1_finish_later.png、four_slow_r2_after_split2.png、four_slow_r2_finish_after.png、four_slow_r2_finish_later.png、four_slow_r3_after_split1.png、four_slow_r3_after_split2.png、four_slow_r3_finish_after.png、four_slow_r3_finish_later.png、four_final_after_split1.png、four_final_after_split2.png、four_final_finish_after.png、four_final_finish_later.png；视频 four_split1_default.h264、four_split1_upright.h264、four_split2_rot90.h264、four_cont_rot.h264、four_perp_ne.h264、four_exact_angle.h264、four_ccw.h264、four_right_down.h264、four_finish.h264、four_round2_complete.h264、four_round2b.h264、four_slow_r1.h264、four_slow_r2.h264、four_slow_r3.h264、four_final_try.h264"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
 observed_failure_modes:
   - "训练计时约3分钟；超时显示‘训练失败’和目标0/3"
   - "非当前教学步骤的操作会显示‘请按教学指示操作！’并可能重置/忽略后续输入"
