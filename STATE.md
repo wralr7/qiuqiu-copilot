@@ -1,6 +1,6 @@
 # Project State
 
-- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 core training/knowledge merged; M4 in progress; active follow-ups: M3H four-part cooperative tutorials, M4C training device adapter, M4D voice stop/noise hardening.
+- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 training-camp/voice/vision core merged; M4 training smart-macro/voice pipeline merged with one live controlled training-camp regression passed; no active worker task — **M3 higher cooperative tutorials locked behind real-match ratings, M5/M6 not started (match/live control not authorized), E6 real microphone blocked by low default gain**.
 - **Version model:** base APK **19.6.0 (1960)**, signed `O=ztgame`; clean online runtime auto-hotfixes to **19.7.3(83001217)** — calibration profiles bind to the runtime version and record base APK separately.
 - **Target mode:** user "巨行星逃杀" = current client's official **巨星大逃杀** (2-player, start 1000 points; recommendation card inconsistently says 巨行星大逃杀). `巨行星`/`巨行星模式` is a separate mode; `团战巨行星` only appears in virtual-cursor settings and is not in the 15 playable modes.
 - **Branch:** `main`; public repo `https://github.com/wralr7/qiuqiu-copilot` (MIT).
@@ -36,24 +36,29 @@
 - **M3N classifier latency (`42bc8e6`):** exact uint8/int16 chunked feature extraction; on 237 real ignored 1920×1080 frames p50 319.542ms→49.747ms, p95 351.372ms→55.525ms (~6.4× faster), 237/237 exact observation/feature/page/confidence matches, 0 mismatches; all gates/API unchanged; full core 933 passed/2 skipped, ruff passed; still page-level smoke and ~50ms/frame >33ms frame interval, so latest-frame scheduling must be tested on real stream.
 - **M3H cooperative four-part tutorials (`deb6bf6`):** clean E0 training camp only; both `直线四分中合` and `四方四分中合` completed **3/3 + 训练完成** with verified multi-pointer recipes. Line: two independent right-offset starts with pointer2 split at (1827,973), hold/release timing, stop tap (320,880), then 8 split clicks (80ms down/up, 170ms gap). Four-way: right offset, settle, pointer1 hold ~1.2s, clockwise arc to (500,920), second split, stop tap, 8 split clicks; wrong directions/timing trigger explicit direction/angle errors. Locked higher cooperative tutorials were not entered yet.
 - **M3I unlock check (`63a063d`):** after M3H both four-part tutorials show E rating; higher cooperative tutorials remain locked by real-match rank conditions: 八分中合 needs 直线四分中合 C or Diamond I; 三角侧合 needs 四方四分中合 C or Diamond I; 旋转合球 needs 八分中合 C or Master I. No higher tutorial entered; no match/real-game input or unlock workaround.
+- **M3O latest-frame vision (`624f79c`):** post-M3N real 10s baseline accepted 158/281 (56.2%, 15.8Hz), frame_age p95 528ms; latest-frame scheduler decoded all 357 packets but skipped real classification of 196 older frames when newer socket data existed (`drained-older`→unknown_state), accepted 161 all lobby (13.4Hz), frame_age accepted p50/p95 26.8/46.1ms, decoded p50/p95 42.9/89.1ms, frame_stale/future_pts/errors 0; zero touch/control socket, all gates unchanged; read-only lobby only, page-level smoke no entities/HUD.
 
 ## Active cards
 
-- `docs/tasks/M3O-scrcpy-latest-frame.md` — device worker, clean emulator read-only video: post-M3N real scrcpy re-test + latest-frame/backlog control without relaxing gates.
+- None. Device/core/voice workers idle after merging M3O/M3N/M3M/M4I; all worktrees synced to `main`.
+- **Blocked on user-owned prerequisites:**
+  - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
+  - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
+  - M5 advanced techniques / M6 live 巨星大逃杀 require explicit match/live authorization and further validation; not implemented/verified.
 
 ## Lead-verified checks
 
-- On M4G commit `e2a613f`: full voice-worktree pytest 534 passed, 2 skipped; ruff passed; `tts_stop_bench.json` verified real_player.used=true, 5 trials, `real_microphone_verified=false`, `human_hearing_verified=false`.
-- On M3I commit `63a063d`: device profile YAML parsed; M4H card's higher tutorials are explicitly locked behind real-match rank conditions; device tests 101 passed per worker.
-- On M4E commit `2d7d261`: full voice-worktree pytest 513 passed, 2 skipped; ruff all checks passed; service bench JSON verified summary (stop preemption 8/8, late results dropped 8, post-stop dispatch 0).
-- Earlier M4C commit `f132828`: core full pytest 461 passed, 2 skipped; ruff passed; M4D commit `bc18e45`: voice full pytest 443 passed, 2 skipped; pipeline summary verified (intent 144/152, stop 28/28, high-risk 40/40 gated, 0 dispatched).
+- On final `main` after M3O merge (`c935dd1` + STATE update): full pytest **938 passed, 2 skipped**; `ruff check src tests tools` **All checks passed**; `validate_terms.py` OK (54 terms, 105/105, 28 cards); `validate_settings.py` OK (35 settings, 48/48, 7 start).
+- Real-device evidence verified from ignored JSON: M4H `tutorial_done=true`, macro `TUTORIAL_DONE`, 3 verify rounds, 33 paired touches, cleanup empty; M3O `status=ok`, 161 accepted lobby, 196 scheduler skips, 0 errors, clean session.
+- M4G `tts_stop_bench.json` real_player.used=true, 5 trials, `real_microphone_verified=false`, `human_hearing_verified=false`; M4I `acoustic_loopback.json` real hardware accessed, default-gain loopback verified=false, e6_status blocked; M3N bench 237 real frames, 0 mismatches, 6.42× p50 speedup.
 - Worktrees: device `feat/m2-device`, core `feat/m2-core`, voice `feat/m2-voice`; all merged work is fast-forwarded/synced before follow-ups.
 - No APK, raw screenshots/audio/models, personal UID/nickname/serial in tracked files; ignored artifacts only.
 
 ## Open risks
 
 - Dynamic stop/inertia, joystick deadzone/speed curve, input-to-visual latency, spit cost/rate, split/merge cooldown/cap: not yet calibrated.
-- Real microphone/noise/distance unchanged: synthetic loopback only; mic probe too weak and unverified.
-- Screen-state classifier only smoke, no in-game entity/HUD detection or live PTS→WorldSnapshot integration.
+- Cross-spit tutorial reached only action triggers (0/3 completion); higher cooperative tutorials are locked by real-match ratings.
+- Real microphone/noise/distance: physical default mic path captured only faint energy and 0/5 VAD segments at default gain; gain-assisted results unstable; system stereo-mix loopback is non-acoustic diagnostic only; E6 blocked.
+- Screen-state classifier remains page-level clean-E0 smoke (1920×1080/runtime-bound), no entity/HUD/UID/coordinates/mode; live scrcpy stream only read-only lobby; no control integration.
 - Advanced terms (钩球/勾球, 外包, 弓箭 etc.) remain community hypotheses with conflicting definitions; no tested high-level match macro.
-- M5 advanced moves and M6 live 巨星大逃杀 remain gated behind M4/controlled experiments.
+- M5 advanced moves and M6 live 巨星大逃杀 remain gated behind real-match authorization, higher-rating unlocks, and controlled experiments; no match/real-game input has been performed.
