@@ -20,6 +20,7 @@ Exceptions are fail-closed: VAD errors halt the pipeline after an emergency
 from __future__ import annotations
 
 import queue
+import threading
 import time
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -714,6 +715,8 @@ class VoicePipeline:
         self._failed = False
         self._last_error: str | None = None
         self._source_closed = False
+        self._state_lock = threading.RLock()
+        self._preempt_event = threading.Event()
 
     # -- read-only state ---------------------------------------------------
 
@@ -756,6 +759,8 @@ class VoicePipeline:
             raise VoicePipelineError(
                 f"pipeline is halted after fail-closed error: {self._last_error}"
             )
+        if self._preempt_event.is_set():
+            raise VoicePipelineError("pipeline is stopping")
 
     # -- feeding -----------------------------------------------------------
 
@@ -766,85 +771,129 @@ class VoicePipeline:
         now_ms: int,
     ) -> tuple[PipelineResult, ...]:
         """Feed an audio chunk; returns results for segments finalized now."""
-        self._ensure_running()
-        now = _validate_now(now_ms)
-        sr = _validate_positive_int(sample_rate, "sample_rate")
-        if self._last_now_ms is not None and now < self._last_now_ms:
-            raise ValueError("now_ms must be non-decreasing")
-        x = np.asarray(samples, dtype=np.float32).reshape(-1)
-        if x.size == 0:
-            return ()
-        if sr != SR:
-            x = resample(x, sr, SR)
-        start_sample = self._turn_samples
-        end_sample = start_sample + len(x)
-        self._timeline.add_block(start_sample, end_sample, float(now))
-        self._history.append(x)
-        self._turn_samples = end_sample
-        self._last_now_ms = now
-        try:
-            raw_segments = self._vad.push(x)
-        except Exception as exc:
-            self._emergency_stop(now)
-            self._last_error = f"vad: {type(exc).__name__}: {exc}"
-            self._failed = True
-            raise VoicePipelineError(self._last_error) from exc
-        self._pending.extend(raw_segments)
+        with self._state_lock:
+            self._ensure_running()
+            now = _validate_now(now_ms)
+            sr = _validate_positive_int(sample_rate, "sample_rate")
+            if self._last_now_ms is not None and now < self._last_now_ms:
+                raise ValueError("now_ms must be non-decreasing")
+            x = np.asarray(samples, dtype=np.float32).reshape(-1)
+            if x.size == 0:
+                return ()
+            if sr != SR:
+                x = resample(x, sr, SR)
+            start_sample = self._turn_samples
+            end_sample = start_sample + len(x)
+            self._timeline.add_block(start_sample, end_sample, float(now))
+            self._history.append(x)
+            self._turn_samples = end_sample
+            self._last_now_ms = now
+            try:
+                raw_segments = self._vad.push(x)
+            except Exception as exc:
+                self._emergency_stop(now)
+                self._last_error = f"vad: {type(exc).__name__}: {exc}"
+                self._failed = True
+                raise VoicePipelineError(self._last_error) from exc
+            self._pending.extend(raw_segments)
         return self._process_pending(now)
 
     def flush(self, now_ms: int | None = None) -> tuple[PipelineResult, ...]:
         """Flush remaining buffered audio/segments for the current turn."""
-        self._ensure_running()
-        if now_ms is not None:
-            _validate_now(now_ms)
-        if self._turn_samples == 0 and not self._pending:
-            return ()
-        now_ctx = self._last_now_ms if self._last_now_ms is not None else 0
-        try:
-            raw_segments = self._vad.flush()
-        except Exception as exc:
-            self._emergency_stop(now_ctx)
-            self._last_error = f"vad_flush: {type(exc).__name__}: {exc}"
-            self._failed = True
-            raise VoicePipelineError(self._last_error) from exc
-        self._pending.extend(raw_segments)
+        with self._state_lock:
+            self._ensure_running()
+            if now_ms is not None:
+                _validate_now(now_ms)
+            if self._turn_samples == 0 and not self._pending:
+                return ()
+            now_ctx = self._last_now_ms if self._last_now_ms is not None else 0
+            try:
+                raw_segments = self._vad.flush()
+            except Exception as exc:
+                self._emergency_stop(now_ctx)
+                self._last_error = f"vad_flush: {type(exc).__name__}: {exc}"
+                self._failed = True
+                raise VoicePipelineError(self._last_error) from exc
+            self._pending.extend(raw_segments)
         results = self._process_pending(now_ctx)
-        if not self._stopped:
-            self._timeline.reset()
-            self._history.reset()
-            self._turn_samples = 0
-            self._pending.clear()
+        with self._state_lock:
+            if not self._stopped and not self._preempt_event.is_set():
+                self._timeline.reset()
+                self._history.reset()
+                self._turn_samples = 0
+                self._pending.clear()
         return results
 
     def _process_pending(self, now_ctx: int) -> tuple[PipelineResult, ...]:
         results: list[PipelineResult] = []
-        while self._pending and not self._stopped and not self._failed:
-            segment = self._pending.popleft()
-            results.append(self._finalize_segment(segment, now_ctx))
+        while True:
+            with self._state_lock:
+                if (
+                    not self._pending
+                    or self._stopped
+                    or self._failed
+                    or self._preempt_event.is_set()
+                ):
+                    break
+                segment = self._pending.popleft()
+            result = self._finalize_segment(segment, now_ctx)
+            results.append(result)
+            if result.error is not None and self._failed:
+                break
         return tuple(results)
 
     def _finalize_segment(self, segment: RawSegment, now_ctx: int) -> PipelineResult:
-        self._segment_index += 1
-        index = self._segment_index
-        start_ms = float(segment.start_sample) / SR * 1000.0
-        end_ms = float(segment.end_sample) / SR * 1000.0
-        vad_ready_sample_ms = float(segment.ready_at_sample) / SR * 1000.0
-        segment_end_at_ms = self._timeline.timestamp_for_sample(segment.end_sample)
-        ready_at_ms = self._timeline.timestamp_for_sample(segment.ready_at_sample)
-        vad_lag_ms = max(0.0, ready_at_ms - segment_end_at_ms)
-        pad = self._segment_padding_samples
-        if pad > 0:
-            asr_start = max(0, segment.start_sample - pad)
-            asr_end = min(self._turn_samples, segment.end_sample + pad)
-            asr_samples = self._history.slice(asr_start, asr_end)
-            if asr_samples.size == 0:
+        with self._state_lock:
+            if self._stopped or self._failed or self._preempt_event.is_set():
+                start_ms = float(segment.start_sample) / SR * 1000.0
+                end_ms = float(segment.end_sample) / SR * 1000.0
+                ready_ms = float(segment.ready_at_sample) / SR * 1000.0
+                return PipelineResult(
+                    segment_index=self._segment_index,
+                    start_sample=segment.start_sample,
+                    end_sample=segment.end_sample,
+                    ready_at_sample=segment.ready_at_sample,
+                    asr_start_sample=segment.start_sample,
+                    asr_end_sample=segment.end_sample,
+                    segment_padding_ms=self._segment_padding_ms,
+                    start_ms=start_ms,
+                    end_ms=end_ms,
+                    vad_ready_sample_ms=ready_ms,
+                    ready_at_ms=ready_ms,
+                    segment_end_at_ms=end_ms,
+                    vad_lag_ms=0.0,
+                    asr_ms=0.0,
+                    decision_ms=0.0,
+                    e2e_latency_ms=0.0,
+                    asr_text=None,
+                    voice_result=None,
+                    error="stopped_before_decision",
+                )
+            self._segment_index += 1
+            index = self._segment_index
+            start_ms = float(segment.start_sample) / SR * 1000.0
+            end_ms = float(segment.end_sample) / SR * 1000.0
+            vad_ready_sample_ms = float(segment.ready_at_sample) / SR * 1000.0
+            segment_end_at_ms = self._timeline.timestamp_for_sample(
+                segment.end_sample
+            )
+            ready_at_ms = self._timeline.timestamp_for_sample(
+                segment.ready_at_sample
+            )
+            vad_lag_ms = max(0.0, ready_at_ms - segment_end_at_ms)
+            pad = self._segment_padding_samples
+            if pad > 0:
+                asr_start = max(0, segment.start_sample - pad)
+                asr_end = min(self._turn_samples, segment.end_sample + pad)
+                asr_samples = self._history.slice(asr_start, asr_end)
+                if asr_samples.size == 0:
+                    asr_start = segment.start_sample
+                    asr_end = segment.end_sample
+                    asr_samples = segment.samples
+            else:
                 asr_start = segment.start_sample
                 asr_end = segment.end_sample
                 asr_samples = segment.samples
-        else:
-            asr_start = segment.start_sample
-            asr_end = segment.end_sample
-            asr_samples = segment.samples
 
         asr_ms = 0.0
         decision_ms = 0.0
@@ -857,6 +906,8 @@ class VoicePipeline:
         voice_result: VoiceRuntimeResult | None = None
         error: str | None = None
 
+        # Slow ASR runs outside the pipeline state lock so concurrent stop()
+        # can immediately stop the runtime and clear buffers.
         try:
             t0 = time.perf_counter()
             asr_result = self._asr.recognize_samples(asr_samples, SR)
@@ -864,10 +915,11 @@ class VoicePipeline:
             primary_asr_text = asr_result.text
             asr_text = primary_asr_text
         except Exception as exc:  # noqa: BLE001 - fail-closed on ASR errors
-            error = f"asr: {type(exc).__name__}: {exc}"
-            voice_result = self._emergency_stop(now_ctx)
-            self._failed = True
-            self._last_error = error
+            with self._state_lock:
+                error = f"asr: {type(exc).__name__}: {exc}"
+                voice_result = self._emergency_stop(now_ctx)
+                self._failed = True
+                self._last_error = error
             return self._make_result(
                 index, segment, asr_start, asr_end, start_ms, end_ms,
                 vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
@@ -878,11 +930,23 @@ class VoicePipeline:
         primary_is_stop = bool(primary_asr_text) and self._stop_parser.parse(
             primary_asr_text
         ).is_stop
+        with self._state_lock:
+            stopping = self._stopped or self._preempt_event.is_set()
+        if stopping:
+            return self._make_result(
+                index, segment, asr_start, asr_end, start_ms, end_ms,
+                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
+                asr_ms, decision_ms, asr_text, None, "stopped_before_decision",
+                primary_asr_text=primary_asr_text,
+                stop_recheck_used=stop_recheck_used,
+                stop_recheck_text=stop_recheck_text,
+                stop_recheck_ms=stop_recheck_ms,
+            )
+
         if (
             self._enable_stop_recheck
             and not primary_is_stop
             and 1 <= len(primary_norm) <= self._stop_recheck_max_chars
-            and not self._stopped
         ):
             # Stop-only safety recheck: primary ASR uses padded audio; a short
             # non-stop/unknown transcript is rechecked on the raw VAD segment.
@@ -901,50 +965,55 @@ class VoicePipeline:
             except Exception:  # noqa: BLE001 - keep primary result on recheck error
                 stop_recheck_ms = (time.perf_counter() - t_recheck) * 1000.0
                 asr_ms += stop_recheck_ms
-
-        if self._stopped:
-            return self._make_result(
-                index, segment, asr_start, asr_end, start_ms, end_ms,
-                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
-                asr_ms, decision_ms, asr_text, None, "stopped_before_decision",
-                primary_asr_text=primary_asr_text,
-                stop_recheck_used=stop_recheck_used,
-                stop_recheck_text=stop_recheck_text,
-                stop_recheck_ms=stop_recheck_ms,
-            )
-
-        decision_now_ms = max(0, round(ready_at_ms + asr_ms))
-        try:
-            t1 = time.perf_counter()
-            voice_result = self._runtime.handle_transcript(
-                asr_text or "", decision_now_ms
-            )
-            if stop_recheck_hit and not voice_result.decision.is_stop:
-                # Keep stop semantics even if the runtime parser differs from
-                # the pipeline stop parser.
-                voice_result = self._runtime.handle_transcript(
-                    "停", decision_now_ms
+            with self._state_lock:
+                stopping = self._stopped or self._preempt_event.is_set()
+            if stopping:
+                return self._make_result(
+                    index, segment, asr_start, asr_end, start_ms, end_ms,
+                    vad_ready_sample_ms, ready_at_ms, segment_end_at_ms,
+                    vad_lag_ms, asr_ms, decision_ms, asr_text, None,
+                    "stopped_before_decision",
+                    primary_asr_text=primary_asr_text,
+                    stop_recheck_used=stop_recheck_used,
+                    stop_recheck_text=stop_recheck_text,
+                    stop_recheck_ms=stop_recheck_ms,
                 )
-            decision_ms = (time.perf_counter() - t1) * 1000.0
-        except Exception as exc:  # noqa: BLE001 - fail-closed on runtime errors
-            error = f"runtime: {type(exc).__name__}: {exc}"
-            voice_result = self._emergency_stop(now_ctx)
-            self._failed = True
-            self._last_error = error
-            return self._make_result(
-                index, segment, asr_start, asr_end, start_ms, end_ms,
-                vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
-                asr_ms, decision_ms, asr_text, voice_result, error,
-                primary_asr_text=primary_asr_text,
-                stop_recheck_used=stop_recheck_used,
-                stop_recheck_text=stop_recheck_text,
-                stop_recheck_ms=stop_recheck_ms,
-            )
+
+        with self._state_lock:
+            if self._stopped or self._preempt_event.is_set():
+                return self._make_result(
+                    index, segment, asr_start, asr_end, start_ms, end_ms,
+                    vad_ready_sample_ms, ready_at_ms, segment_end_at_ms,
+                    vad_lag_ms, asr_ms, decision_ms, asr_text, None,
+                    "stopped_before_decision",
+                    primary_asr_text=primary_asr_text,
+                    stop_recheck_used=stop_recheck_used,
+                    stop_recheck_text=stop_recheck_text,
+                    stop_recheck_ms=stop_recheck_ms,
+                )
+            decision_now_ms = max(0, round(ready_at_ms + asr_ms))
+            try:
+                t1 = time.perf_counter()
+                voice_result = self._runtime.handle_transcript(
+                    asr_text or "", decision_now_ms
+                )
+                if stop_recheck_hit and not voice_result.decision.is_stop:
+                    # Keep stop semantics even if the runtime parser differs
+                    # from the pipeline stop parser.
+                    voice_result = self._runtime.handle_transcript(
+                        "停", decision_now_ms
+                    )
+                decision_ms = (time.perf_counter() - t1) * 1000.0
+            except Exception as exc:  # noqa: BLE001 - fail-closed on runtime errors
+                error = f"runtime: {type(exc).__name__}: {exc}"
+                voice_result = self._emergency_stop(now_ctx)
+                self._failed = True
+                self._last_error = error
 
         return self._make_result(
             index, segment, asr_start, asr_end, start_ms, end_ms,
             vad_ready_sample_ms, ready_at_ms, segment_end_at_ms, vad_lag_ms,
-            asr_ms, decision_ms, asr_text, voice_result, None,
+            asr_ms, decision_ms, asr_text, voice_result, error,
             primary_asr_text=primary_asr_text,
             stop_recheck_used=stop_recheck_used,
             stop_recheck_text=stop_recheck_text,
@@ -1041,25 +1110,29 @@ class VoicePipeline:
         return True
 
     def _emergency_stop(self, now_ms: int) -> VoiceRuntimeResult | None:
-        self._pending.clear()
-        with suppress(Exception):
-            self._vad.reset()
-        result: VoiceRuntimeResult | None = None
-        try:
-            result = self._runtime.handle_transcript("停", max(0, now_ms))
-        except Exception as exc:  # noqa: BLE001 - report stop failure
-            self._last_error = f"emergency_stop: {type(exc).__name__}: {exc}"
-        try:
-            self._close_source()
-        except Exception as exc:  # noqa: BLE001 - report close failure
-            message = f"source.close: {type(exc).__name__}: {exc}"
-            self._last_error = (
-                f"{self._last_error}; {message}" if self._last_error else message
-            )
-        self._timeline.reset()
-        self._history.reset()
-        self._turn_samples = 0
-        return result
+        self._preempt_event.set()
+        with self._state_lock:
+            self._pending.clear()
+            with suppress(Exception):
+                self._vad.reset()
+            result: VoiceRuntimeResult | None = None
+            try:
+                result = self._runtime.handle_transcript("停", max(0, now_ms))
+            except Exception as exc:  # noqa: BLE001 - report stop failure
+                self._last_error = f"emergency_stop: {type(exc).__name__}: {exc}"
+            try:
+                self._close_source()
+            except Exception as exc:  # noqa: BLE001 - report close failure
+                message = f"source.close: {type(exc).__name__}: {exc}"
+                self._last_error = (
+                    f"{self._last_error}; {message}"
+                    if self._last_error
+                    else message
+                )
+            self._timeline.reset()
+            self._history.reset()
+            self._turn_samples = 0
+            return result
 
     def stop(self, now_ms: int | None = None) -> PipelineStopResult:
         """Synchronously stop sink/TTS, clear buffers and close audio source."""
@@ -1068,34 +1141,36 @@ class VoicePipeline:
             if now_ms is not None
             else (self._last_now_ms if self._last_now_ms is not None else 0)
         )
-        self._stopped = True
-        cleared_segments = len(self._pending)
-        self._pending.clear()
-        try:
-            cleared_audio = int(self._vad.pending_samples)
-        except Exception:  # noqa: BLE001 - reset must still run
-            cleared_audio = 0
-        with suppress(Exception):
-            self._vad.reset()
-        self._timeline.reset()
-        self._history.reset()
-        self._turn_samples = 0
+        self._preempt_event.set()
+        with self._state_lock:
+            self._stopped = True
+            cleared_segments = len(self._pending)
+            self._pending.clear()
+            try:
+                cleared_audio = int(self._vad.pending_samples)
+            except Exception:  # noqa: BLE001 - reset must still run
+                cleared_audio = 0
+            with suppress(Exception):
+                self._vad.reset()
+            self._timeline.reset()
+            self._history.reset()
+            self._turn_samples = 0
 
-        errors: list[str] = []
-        runtime_result: VoiceRuntimeResult | None = None
-        try:
-            runtime_result = self._runtime.handle_transcript("停", now)
-        except Exception as exc:  # noqa: BLE001 - close source regardless
-            errors.append(f"runtime.stop: {type(exc).__name__}: {exc}")
-        source_closed = False
-        try:
-            source_closed = self._close_source()
-        except Exception as exc:  # noqa: BLE001 - report source close failure
-            errors.append(f"source.close: {type(exc).__name__}: {exc}")
-        return PipelineStopResult(
-            runtime_result=runtime_result,
-            cleared_segments=cleared_segments,
-            cleared_audio_samples=cleared_audio,
-            source_closed=source_closed,
-            errors=tuple(errors),
-        )
+            errors: list[str] = []
+            runtime_result: VoiceRuntimeResult | None = None
+            try:
+                runtime_result = self._runtime.handle_transcript("停", now)
+            except Exception as exc:  # noqa: BLE001 - close source regardless
+                errors.append(f"runtime.stop: {type(exc).__name__}: {exc}")
+            source_closed = False
+            try:
+                source_closed = self._close_source()
+            except Exception as exc:  # noqa: BLE001 - report source close failure
+                errors.append(f"source.close: {type(exc).__name__}: {exc}")
+            return PipelineStopResult(
+                runtime_result=runtime_result,
+                cleared_segments=cleared_segments,
+                cleared_audio_samples=cleared_audio,
+                source_closed=source_closed,
+                errors=tuple(errors),
+            )

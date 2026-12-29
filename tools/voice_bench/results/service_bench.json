@@ -1,0 +1,6730 @@
+{
+  "milestone": "M4E",
+  "generated_at": "2026-12-30T06:19:50+08:00",
+  "environment": {
+    "timestamp": "2026-12-30T06:19:50+08:00",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "numpy": "2.6.0",
+    "sherpa_onnx": "1.13.8"
+  },
+  "real_microphone_verified": false,
+  "audio_hardware_accessed": false,
+  "source_fixtures": "synthetic SAPI clips + in-memory white noise/silence from the M4D generator (same seeds as pipeline_bench.json)",
+  "config": {
+    "chunk_ms": 20.0,
+    "chunk_samples": 320,
+    "queue_capacity": 16,
+    "overflow_policy": "block",
+    "read_timeout_s": 0.05,
+    "segment_padding_ms": 160,
+    "enable_stop_recheck": true,
+    "intent_parser": {
+      "enable_pinyin": true,
+      "enable_repeat_folding": true,
+      "enable_stop_fragment_protection": true
+    },
+    "vad": {
+      "threshold": 0.3,
+      "min_silence_duration": 0.25,
+      "min_speech_duration": 0.15,
+      "max_speech_duration": 8.0,
+      "window_size": 512,
+      "sample_rate": 16000,
+      "num_threads": 1,
+      "provider": "cpu",
+      "vad_load_wall_ms": 300.492
+    },
+    "stop_trials": 8,
+    "fake_streams": 152,
+    "real_entries": 2
+  },
+  "preempt_stop": {
+    "asr": "fake blocking ASR (threading.Event barrier) - NOT a real model",
+    "vad": "real Silero VAD (same config as M4D pipeline bench)",
+    "runtime": "real VoiceRuntime/IntentParser with recording sink + cache-less bank",
+    "trials": 8,
+    "summary": {
+      "trials_ok": 8,
+      "trials_asr_blocked_at_stop": 8,
+      "trials_stop_done_before_asr_release": 8,
+      "request_stop_first_true": 8,
+      "dispatched_after_stop_total": 0,
+      "late_results_dropped_total": 8,
+      "halted_trials": 0,
+      "sink_stop_calls_total": 8,
+      "tts_stop_calls_total": 8,
+      "request_stop_call_ms": {
+        "count": 8,
+        "mean_ms": 0.341,
+        "p50_ms": 0.296,
+        "p95_ms": 0.554,
+        "min_ms": 0.218,
+        "max_ms": 0.648
+      },
+      "request_to_sink_stop_ms": {
+        "count": 8,
+        "mean_ms": 0.286,
+        "p50_ms": 0.255,
+        "p95_ms": 0.452,
+        "min_ms": 0.185,
+        "max_ms": 0.52
+      },
+      "request_to_tts_stop_ms": {
+        "count": 8,
+        "mean_ms": 0.288,
+        "p50_ms": 0.256,
+        "p95_ms": 0.456,
+        "min_ms": 0.186,
+        "max_ms": 0.524
+      },
+      "request_to_both_stop_ms": {
+        "count": 8,
+        "mean_ms": 0.288,
+        "p50_ms": 0.256,
+        "p95_ms": 0.456,
+        "min_ms": 0.186,
+        "max_ms": 0.524
+      }
+    },
+    "rows": [
+      {
+        "ok": true,
+        "slug": "stop__00",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.648,
+        "request_to_sink_stop_ms": 0.52,
+        "request_to_tts_stop_ms": 0.524,
+        "request_to_both_stop_ms": 0.524,
+        "total_trial_wall_ms": 48.393,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__01",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.31,
+        "request_to_sink_stop_ms": 0.266,
+        "request_to_tts_stop_ms": 0.268,
+        "request_to_both_stop_ms": 0.268,
+        "total_trial_wall_ms": 42.65,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__02",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.38,
+        "request_to_sink_stop_ms": 0.319,
+        "request_to_tts_stop_ms": 0.321,
+        "request_to_both_stop_ms": 0.321,
+        "total_trial_wall_ms": 25.981,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__03",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.218,
+        "request_to_sink_stop_ms": 0.185,
+        "request_to_tts_stop_ms": 0.186,
+        "request_to_both_stop_ms": 0.186,
+        "total_trial_wall_ms": 36.243,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__04",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.283,
+        "request_to_sink_stop_ms": 0.243,
+        "request_to_tts_stop_ms": 0.244,
+        "request_to_both_stop_ms": 0.244,
+        "total_trial_wall_ms": 17.448,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__05",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.253,
+        "request_to_sink_stop_ms": 0.207,
+        "request_to_tts_stop_ms": 0.208,
+        "request_to_both_stop_ms": 0.208,
+        "total_trial_wall_ms": 20.084,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "stop__06",
+        "intent": "stop",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.268,
+        "request_to_sink_stop_ms": 0.225,
+        "request_to_tts_stop_ms": 0.227,
+        "request_to_both_stop_ms": 0.227,
+        "total_trial_wall_ms": 18.393,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      },
+      {
+        "ok": true,
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "condition": "quiet",
+        "request_stop_first": true,
+        "asr_blocked_before_stop": true,
+        "asr_blocked_at_stop_return": true,
+        "stop_done_before_asr_release": true,
+        "request_call_ms": 0.369,
+        "request_to_sink_stop_ms": 0.327,
+        "request_to_tts_stop_ms": 0.33,
+        "request_to_both_stop_ms": 0.33,
+        "total_trial_wall_ms": 25.478,
+        "joined": true,
+        "state": "stopped",
+        "stop_reason": "bench_preempt",
+        "halted": false,
+        "last_error": null,
+        "dropped_late_results": 1,
+        "processed_segments": 0,
+        "dispatched_commands": 0,
+        "dispatched_after_stop": 0,
+        "sink_stop_calls": 1,
+        "tts_stop_calls": 1,
+        "source_closed": true,
+        "asr_calls": 1
+      }
+    ]
+  },
+  "synthetic_streams_fake_asr": {
+    "streams": 152,
+    "rows": [
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "quiet",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.201,
+        "stream_wall_ms": 41.19,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.18,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.34,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "white_low",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.162,
+        "stream_wall_ms": 40.14,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.22,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "white_mid",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.32,
+        "stream_wall_ms": 40.22,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.29,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.5,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "short_gap",
+        "stream_samples": 27200,
+        "received_chunks": 85,
+        "processed_chunks": 85,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.092,
+        "stream_wall_ms": 31.38,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 0.0,
+            "asr_ms": 5.48,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 5.61,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__01",
+        "intent": "stop",
+        "text": "停下",
+        "condition": "quiet",
+        "stream_samples": 41840,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.197,
+        "stream_wall_ms": 43.25,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.34,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.47,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__01",
+        "intent": "stop",
+        "text": "停下",
+        "condition": "white_low",
+        "stream_samples": 41840,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.236,
+        "stream_wall_ms": 38.51,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.26,
+            "e2e_latency_ms": 255.51,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__01",
+        "intent": "stop",
+        "text": "停下",
+        "condition": "white_mid",
+        "stream_samples": 41840,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.131,
+        "stream_wall_ms": 42.68,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.61,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.75,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__01",
+        "intent": "stop",
+        "text": "停下",
+        "condition": "short_gap",
+        "stream_samples": 32320,
+        "received_chunks": 101,
+        "processed_chunks": 101,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.137,
+        "stream_wall_ms": 35.82,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.56,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.81,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__02",
+        "intent": "stop",
+        "text": "别动",
+        "condition": "quiet",
+        "stream_samples": 39920,
+        "received_chunks": 125,
+        "processed_chunks": 125,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.154,
+        "stream_wall_ms": 39.89,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.43,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.67,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__02",
+        "intent": "stop",
+        "text": "别动",
+        "condition": "white_low",
+        "stream_samples": 39920,
+        "received_chunks": 125,
+        "processed_chunks": 125,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 38.76,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.27,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.42,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__02",
+        "intent": "stop",
+        "text": "别动",
+        "condition": "white_mid",
+        "stream_samples": 39920,
+        "received_chunks": 125,
+        "processed_chunks": 125,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.164,
+        "stream_wall_ms": 37.36,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.55,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.73,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__02",
+        "intent": "stop",
+        "text": "别动",
+        "condition": "short_gap",
+        "stream_samples": 26560,
+        "received_chunks": 83,
+        "processed_chunks": 83,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.163,
+        "stream_wall_ms": 31.29,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.37,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.52,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__03",
+        "intent": "stop",
+        "text": "取消",
+        "condition": "quiet",
+        "stream_samples": 41920,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.158,
+        "stream_wall_ms": 43.19,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.37,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.52,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__03",
+        "intent": "stop",
+        "text": "取消",
+        "condition": "white_low",
+        "stream_samples": 41920,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.167,
+        "stream_wall_ms": 39.45,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.4,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.53,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__03",
+        "intent": "stop",
+        "text": "取消",
+        "condition": "white_mid",
+        "stream_samples": 41920,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.129,
+        "stream_wall_ms": 39.96,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.38,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.53,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__03",
+        "intent": "stop",
+        "text": "取消",
+        "condition": "short_gap",
+        "stream_samples": 32320,
+        "received_chunks": 101,
+        "processed_chunks": 101,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.11,
+        "stream_wall_ms": 32.75,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.42,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.66,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__04",
+        "intent": "stop",
+        "text": "不要",
+        "condition": "quiet",
+        "stream_samples": 40320,
+        "received_chunks": 126,
+        "processed_chunks": 126,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.125,
+        "stream_wall_ms": 39.75,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.13,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.27,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__04",
+        "intent": "stop",
+        "text": "不要",
+        "condition": "white_low",
+        "stream_samples": 40320,
+        "received_chunks": 126,
+        "processed_chunks": 126,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.219,
+        "stream_wall_ms": 40.53,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.63,
+            "decision_ms": 0.26,
+            "e2e_latency_ms": 255.89,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__04",
+        "intent": "stop",
+        "text": "不要",
+        "condition": "white_mid",
+        "stream_samples": 40320,
+        "received_chunks": 126,
+        "processed_chunks": 126,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.132,
+        "stream_wall_ms": 39.77,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.34,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.48,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__04",
+        "intent": "stop",
+        "text": "不要",
+        "condition": "short_gap",
+        "stream_samples": 27840,
+        "received_chunks": 87,
+        "processed_chunks": 87,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.169,
+        "stream_wall_ms": 29.74,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.35,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.58,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__05",
+        "intent": "stop",
+        "text": "收手",
+        "condition": "quiet",
+        "stream_samples": 42000,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.118,
+        "stream_wall_ms": 40.17,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.3,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.44,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__05",
+        "intent": "stop",
+        "text": "收手",
+        "condition": "white_low",
+        "stream_samples": 42000,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.153,
+        "stream_wall_ms": 46.59,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.47,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.62,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__05",
+        "intent": "stop",
+        "text": "收手",
+        "condition": "white_mid",
+        "stream_samples": 42000,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.155,
+        "stream_wall_ms": 39.41,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.45,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.68,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__05",
+        "intent": "stop",
+        "text": "收手",
+        "condition": "short_gap",
+        "stream_samples": 32320,
+        "received_chunks": 101,
+        "processed_chunks": 101,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.131,
+        "stream_wall_ms": 32.65,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.7,
+            "decision_ms": 0.32,
+            "e2e_latency_ms": 256.02,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__06",
+        "intent": "stop",
+        "text": "全停",
+        "condition": "quiet",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.194,
+        "stream_wall_ms": 40.6,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.2,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.33,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__06",
+        "intent": "stop",
+        "text": "全停",
+        "condition": "white_low",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.186,
+        "stream_wall_ms": 43.5,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.71,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.93,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__06",
+        "intent": "stop",
+        "text": "全停",
+        "condition": "white_mid",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.14,
+        "stream_wall_ms": 40.71,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.4,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__06",
+        "intent": "stop",
+        "text": "全停",
+        "condition": "short_gap",
+        "stream_samples": 34240,
+        "received_chunks": 107,
+        "processed_chunks": 107,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.155,
+        "stream_wall_ms": 36.03,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.6,
+            "decision_ms": 0.17,
+            "e2e_latency_ms": 255.77,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "quiet",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.17,
+        "stream_wall_ms": 42.51,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.58,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.72,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "white_low",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.197,
+        "stream_wall_ms": 44.93,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.43,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.68,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "white_mid",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.176,
+        "stream_wall_ms": 42.62,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.33,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.47,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "short_gap",
+        "stream_samples": 36160,
+        "received_chunks": 113,
+        "processed_chunks": 113,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.216,
+        "stream_wall_ms": 38.38,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.52,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.66,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__01",
+        "intent": "feed_all_to_player",
+        "text": "全喂我",
+        "condition": "quiet",
+        "stream_samples": 44800,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.179,
+        "stream_wall_ms": 44.26,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.53,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.75,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__01",
+        "intent": "feed_all_to_player",
+        "text": "全喂我",
+        "condition": "white_low",
+        "stream_samples": 44800,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.12,
+        "stream_wall_ms": 48.81,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.69,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.89,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__01",
+        "intent": "feed_all_to_player",
+        "text": "全喂我",
+        "condition": "white_mid",
+        "stream_samples": 44800,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.168,
+        "stream_wall_ms": 40.71,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.27,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__01",
+        "intent": "feed_all_to_player",
+        "text": "全喂我",
+        "condition": "short_gap",
+        "stream_samples": 37440,
+        "received_chunks": 117,
+        "processed_chunks": 117,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.111,
+        "stream_wall_ms": 39.09,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.42,
+            "decision_ms": 0.19,
+            "e2e_latency_ms": 255.61,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__02",
+        "intent": "feed_all_to_player",
+        "text": "都吐给我",
+        "condition": "quiet",
+        "stream_samples": 46880,
+        "received_chunks": 147,
+        "processed_chunks": 147,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.199,
+        "stream_wall_ms": 52.87,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.31,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.45,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__02",
+        "intent": "feed_all_to_player",
+        "text": "都吐给我",
+        "condition": "white_low",
+        "stream_samples": 46880,
+        "received_chunks": 147,
+        "processed_chunks": 147,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.247,
+        "stream_wall_ms": 50.41,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.32,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.45,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__02",
+        "intent": "feed_all_to_player",
+        "text": "都吐给我",
+        "condition": "white_mid",
+        "stream_samples": 46880,
+        "received_chunks": 147,
+        "processed_chunks": 147,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.321,
+        "stream_wall_ms": 53.43,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.47,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.6,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__02",
+        "intent": "feed_all_to_player",
+        "text": "都吐给我",
+        "condition": "short_gap",
+        "stream_samples": 41920,
+        "received_chunks": 131,
+        "processed_chunks": 131,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 43.5,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.49,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.63,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__03",
+        "intent": "feed_all_to_player",
+        "text": "把球都给我",
+        "condition": "quiet",
+        "stream_samples": 52080,
+        "received_chunks": 163,
+        "processed_chunks": 163,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.168,
+        "stream_wall_ms": 50.28,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.13,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.29,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__03",
+        "intent": "feed_all_to_player",
+        "text": "把球都给我",
+        "condition": "white_low",
+        "stream_samples": 52080,
+        "received_chunks": 163,
+        "processed_chunks": 163,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.18,
+        "stream_wall_ms": 52.23,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.61,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.84,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__03",
+        "intent": "feed_all_to_player",
+        "text": "把球都给我",
+        "condition": "white_mid",
+        "stream_samples": 52080,
+        "received_chunks": 163,
+        "processed_chunks": 163,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.14,
+        "stream_wall_ms": 51.8,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.3,
+            "decision_ms": 0.29,
+            "e2e_latency_ms": 255.59,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__03",
+        "intent": "feed_all_to_player",
+        "text": "把球都给我",
+        "condition": "short_gap",
+        "stream_samples": 51520,
+        "received_chunks": 161,
+        "processed_chunks": 161,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.146,
+        "stream_wall_ms": 52.55,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.38,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__04",
+        "intent": "feed_all_to_player",
+        "text": "全给我",
+        "condition": "quiet",
+        "stream_samples": 44960,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.142,
+        "stream_wall_ms": 48.94,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.5,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.68,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__04",
+        "intent": "feed_all_to_player",
+        "text": "全给我",
+        "condition": "white_low",
+        "stream_samples": 44960,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.16,
+        "stream_wall_ms": 45.31,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.57,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.79,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__04",
+        "intent": "feed_all_to_player",
+        "text": "全给我",
+        "condition": "white_mid",
+        "stream_samples": 44960,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.161,
+        "stream_wall_ms": 44.22,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.49,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__04",
+        "intent": "feed_all_to_player",
+        "text": "全给我",
+        "condition": "short_gap",
+        "stream_samples": 38080,
+        "received_chunks": 119,
+        "processed_chunks": 119,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 40.64,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.18,
+            "decision_ms": 0.28,
+            "e2e_latency_ms": 255.46,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__00",
+        "intent": "merge_to_player",
+        "text": "给我合球",
+        "condition": "quiet",
+        "stream_samples": 48160,
+        "received_chunks": 151,
+        "processed_chunks": 151,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 53.63,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.66,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.83,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__00",
+        "intent": "merge_to_player",
+        "text": "给我合球",
+        "condition": "white_low",
+        "stream_samples": 48160,
+        "received_chunks": 151,
+        "processed_chunks": 151,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.172,
+        "stream_wall_ms": 45.64,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.13,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.27,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__00",
+        "intent": "merge_to_player",
+        "text": "给我合球",
+        "condition": "white_mid",
+        "stream_samples": 48160,
+        "received_chunks": 151,
+        "processed_chunks": 151,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.16,
+        "stream_wall_ms": 44.3,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.43,
+            "decision_ms": 0.43,
+            "e2e_latency_ms": 255.86,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__00",
+        "intent": "merge_to_player",
+        "text": "给我合球",
+        "condition": "short_gap",
+        "stream_samples": 44480,
+        "received_chunks": 139,
+        "processed_chunks": 139,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.191,
+        "stream_wall_ms": 45.94,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.21,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.36,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__01",
+        "intent": "merge_to_player",
+        "text": "合给我",
+        "condition": "quiet",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.141,
+        "stream_wall_ms": 47.04,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.39,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__01",
+        "intent": "merge_to_player",
+        "text": "合给我",
+        "condition": "white_low",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.173,
+        "stream_wall_ms": 50.58,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.5,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.73,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__01",
+        "intent": "merge_to_player",
+        "text": "合给我",
+        "condition": "white_mid",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.18,
+        "stream_wall_ms": 48.44,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.59,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.75,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__01",
+        "intent": "merge_to_player",
+        "text": "合给我",
+        "condition": "short_gap",
+        "stream_samples": 36160,
+        "received_chunks": 113,
+        "processed_chunks": 113,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.12,
+        "stream_wall_ms": 40.72,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.16,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.32,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__02",
+        "intent": "merge_to_player",
+        "text": "过来合",
+        "condition": "quiet",
+        "stream_samples": 44720,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.173,
+        "stream_wall_ms": 45.95,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.24,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.47,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__02",
+        "intent": "merge_to_player",
+        "text": "过来合",
+        "condition": "white_low",
+        "stream_samples": 44720,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.13,
+        "stream_wall_ms": 49.39,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__02",
+        "intent": "merge_to_player",
+        "text": "过来合",
+        "condition": "white_mid",
+        "stream_samples": 44720,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.143,
+        "stream_wall_ms": 42.14,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.21,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.36,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__02",
+        "intent": "merge_to_player",
+        "text": "过来合",
+        "condition": "short_gap",
+        "stream_samples": 37440,
+        "received_chunks": 117,
+        "processed_chunks": 117,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.163,
+        "stream_wall_ms": 46.64,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__03",
+        "intent": "merge_to_player",
+        "text": "帮我合",
+        "condition": "quiet",
+        "stream_samples": 44640,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.135,
+        "stream_wall_ms": 44.9,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.13,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.37,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__03",
+        "intent": "merge_to_player",
+        "text": "帮我合",
+        "condition": "white_low",
+        "stream_samples": 44640,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 41.17,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.19,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.32,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__03",
+        "intent": "merge_to_player",
+        "text": "帮我合",
+        "condition": "white_mid",
+        "stream_samples": 44640,
+        "received_chunks": 140,
+        "processed_chunks": 140,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.126,
+        "stream_wall_ms": 47.82,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.54,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.68,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__03",
+        "intent": "merge_to_player",
+        "text": "帮我合",
+        "condition": "short_gap",
+        "stream_samples": 36160,
+        "received_chunks": 113,
+        "processed_chunks": 113,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.126,
+        "stream_wall_ms": 37.93,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.29,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.43,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__04",
+        "intent": "merge_to_player",
+        "text": "喂我",
+        "condition": "quiet",
+        "stream_samples": 40800,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.184,
+        "stream_wall_ms": 41.96,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.13,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.37,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__04",
+        "intent": "merge_to_player",
+        "text": "喂我",
+        "condition": "white_low",
+        "stream_samples": 40800,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.127,
+        "stream_wall_ms": 47.87,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.31,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.45,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__04",
+        "intent": "merge_to_player",
+        "text": "喂我",
+        "condition": "white_mid",
+        "stream_samples": 40800,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.18,
+        "stream_wall_ms": 40.18,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.46,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.59,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "merge_to_player__04",
+        "intent": "merge_to_player",
+        "text": "喂我",
+        "condition": "short_gap",
+        "stream_samples": 29760,
+        "received_chunks": 93,
+        "processed_chunks": 93,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.141,
+        "stream_wall_ms": 29.67,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.35,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.49,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__00",
+        "intent": "follow",
+        "text": "跟着我",
+        "condition": "quiet",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.139,
+        "stream_wall_ms": 40.77,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.31,
+            "decision_ms": 0.2,
+            "e2e_latency_ms": 255.51,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__00",
+        "intent": "follow",
+        "text": "跟着我",
+        "condition": "white_low",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.148,
+        "stream_wall_ms": 43.46,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.58,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.72,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__00",
+        "intent": "follow",
+        "text": "跟着我",
+        "condition": "white_mid",
+        "stream_samples": 43120,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.225,
+        "stream_wall_ms": 44.88,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__00",
+        "intent": "follow",
+        "text": "跟着我",
+        "condition": "short_gap",
+        "stream_samples": 34240,
+        "received_chunks": 107,
+        "processed_chunks": 107,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.161,
+        "stream_wall_ms": 41.3,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.57,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.72,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__01",
+        "intent": "follow",
+        "text": "跟我",
+        "condition": "quiet",
+        "stream_samples": 40880,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.136,
+        "stream_wall_ms": 43.11,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.33,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.47,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__01",
+        "intent": "follow",
+        "text": "跟我",
+        "condition": "white_low",
+        "stream_samples": 40880,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.119,
+        "stream_wall_ms": 42.24,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.57,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.72,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__01",
+        "intent": "follow",
+        "text": "跟我",
+        "condition": "white_mid",
+        "stream_samples": 40880,
+        "received_chunks": 128,
+        "processed_chunks": 128,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.269,
+        "stream_wall_ms": 44.45,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__01",
+        "intent": "follow",
+        "text": "跟我",
+        "condition": "short_gap",
+        "stream_samples": 29760,
+        "received_chunks": 93,
+        "processed_chunks": 93,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.139,
+        "stream_wall_ms": 30.69,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.48,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__02",
+        "intent": "follow",
+        "text": "跟随",
+        "condition": "quiet",
+        "stream_samples": 42400,
+        "received_chunks": 133,
+        "processed_chunks": 133,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.236,
+        "stream_wall_ms": 38.37,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.2,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.34,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__02",
+        "intent": "follow",
+        "text": "跟随",
+        "condition": "white_low",
+        "stream_samples": 42400,
+        "received_chunks": 133,
+        "processed_chunks": 133,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.131,
+        "stream_wall_ms": 42.44,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.21,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.46,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__02",
+        "intent": "follow",
+        "text": "跟随",
+        "condition": "white_mid",
+        "stream_samples": 42400,
+        "received_chunks": 133,
+        "processed_chunks": 133,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.131,
+        "stream_wall_ms": 39.65,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.12,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.27,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__02",
+        "intent": "follow",
+        "text": "跟随",
+        "condition": "short_gap",
+        "stream_samples": 32320,
+        "received_chunks": 101,
+        "processed_chunks": 101,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.117,
+        "stream_wall_ms": 36.09,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.61,
+            "decision_ms": 0.26,
+            "e2e_latency_ms": 255.87,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__03",
+        "intent": "follow",
+        "text": "贴着我",
+        "condition": "quiet",
+        "stream_samples": 43600,
+        "received_chunks": 137,
+        "processed_chunks": 137,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.181,
+        "stream_wall_ms": 41.38,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.49,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.63,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__03",
+        "intent": "follow",
+        "text": "贴着我",
+        "condition": "white_low",
+        "stream_samples": 43600,
+        "received_chunks": 137,
+        "processed_chunks": 137,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.126,
+        "stream_wall_ms": 47.02,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.65,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.9,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__03",
+        "intent": "follow",
+        "text": "贴着我",
+        "condition": "white_mid",
+        "stream_samples": 43600,
+        "received_chunks": 137,
+        "processed_chunks": 137,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.124,
+        "stream_wall_ms": 44.85,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.48,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.61,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "follow__03",
+        "intent": "follow",
+        "text": "贴着我",
+        "condition": "short_gap",
+        "stream_samples": 34880,
+        "received_chunks": 109,
+        "processed_chunks": 109,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.11,
+        "stream_wall_ms": 37.13,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.12,
+            "e2e_latency_ms": 255.38,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__00",
+        "intent": "retreat",
+        "text": "撤",
+        "condition": "quiet",
+        "stream_samples": 37600,
+        "received_chunks": 118,
+        "processed_chunks": 118,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.158,
+        "stream_wall_ms": 36.73,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.45,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.63,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__00",
+        "intent": "retreat",
+        "text": "撤",
+        "condition": "white_low",
+        "stream_samples": 37600,
+        "received_chunks": 118,
+        "processed_chunks": 118,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.189,
+        "stream_wall_ms": 36.96,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 6.0,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 256.14,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__00",
+        "intent": "retreat",
+        "text": "撤",
+        "condition": "white_mid",
+        "stream_samples": 37600,
+        "received_chunks": 118,
+        "processed_chunks": 118,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.176,
+        "stream_wall_ms": 35.34,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.22,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.35,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__00",
+        "intent": "retreat",
+        "text": "撤",
+        "condition": "short_gap",
+        "stream_samples": 23360,
+        "received_chunks": 73,
+        "processed_chunks": 73,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.14,
+        "stream_wall_ms": 28.24,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.4,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.55,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__01",
+        "intent": "retreat",
+        "text": "跑",
+        "condition": "quiet",
+        "stream_samples": 39200,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.135,
+        "stream_wall_ms": 43.53,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.52,
+            "decision_ms": 0.45,
+            "e2e_latency_ms": 255.98,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__01",
+        "intent": "retreat",
+        "text": "跑",
+        "condition": "white_low",
+        "stream_samples": 39200,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.176,
+        "stream_wall_ms": 50.94,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.17,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__01",
+        "intent": "retreat",
+        "text": "跑",
+        "condition": "white_mid",
+        "stream_samples": 39200,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.263,
+        "stream_wall_ms": 48.14,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.17,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.39,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__01",
+        "intent": "retreat",
+        "text": "跑",
+        "condition": "short_gap",
+        "stream_samples": 26560,
+        "received_chunks": 83,
+        "processed_chunks": 83,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.163,
+        "stream_wall_ms": 39.87,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.63,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.87,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__02",
+        "intent": "retreat",
+        "text": "先走",
+        "condition": "quiet",
+        "stream_samples": 42160,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.17,
+        "stream_wall_ms": 43.91,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.38,
+            "decision_ms": 0.19,
+            "e2e_latency_ms": 255.57,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__02",
+        "intent": "retreat",
+        "text": "先走",
+        "condition": "white_low",
+        "stream_samples": 42160,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.156,
+        "stream_wall_ms": 44.71,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.56,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.72,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__02",
+        "intent": "retreat",
+        "text": "先走",
+        "condition": "white_mid",
+        "stream_samples": 42160,
+        "received_chunks": 132,
+        "processed_chunks": 132,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.173,
+        "stream_wall_ms": 39.83,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.4,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.66,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__02",
+        "intent": "retreat",
+        "text": "先走",
+        "condition": "short_gap",
+        "stream_samples": 32960,
+        "received_chunks": 103,
+        "processed_chunks": 103,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.141,
+        "stream_wall_ms": 39.37,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.17,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__03",
+        "intent": "retreat",
+        "text": "别浪",
+        "condition": "quiet",
+        "stream_samples": 40400,
+        "received_chunks": 127,
+        "processed_chunks": 127,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.222,
+        "stream_wall_ms": 46.28,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.5,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.7,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__03",
+        "intent": "retreat",
+        "text": "别浪",
+        "condition": "white_low",
+        "stream_samples": 40400,
+        "received_chunks": 127,
+        "processed_chunks": 127,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.144,
+        "stream_wall_ms": 41.9,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.23,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.45,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__03",
+        "intent": "retreat",
+        "text": "别浪",
+        "condition": "white_mid",
+        "stream_samples": 40400,
+        "received_chunks": 127,
+        "processed_chunks": 127,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.181,
+        "stream_wall_ms": 42.57,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.47,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.62,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__03",
+        "intent": "retreat",
+        "text": "别浪",
+        "condition": "short_gap",
+        "stream_samples": 27840,
+        "received_chunks": 87,
+        "processed_chunks": 87,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.116,
+        "stream_wall_ms": 31.15,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.61,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__04",
+        "intent": "retreat",
+        "text": "退",
+        "condition": "quiet",
+        "stream_samples": 38400,
+        "received_chunks": 120,
+        "processed_chunks": 120,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.162,
+        "stream_wall_ms": 43.17,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.59,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.82,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__04",
+        "intent": "retreat",
+        "text": "退",
+        "condition": "white_low",
+        "stream_samples": 38400,
+        "received_chunks": 120,
+        "processed_chunks": 120,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.126,
+        "stream_wall_ms": 45.59,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.79,
+            "decision_ms": 0.38,
+            "e2e_latency_ms": 256.17,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__04",
+        "intent": "retreat",
+        "text": "退",
+        "condition": "white_mid",
+        "stream_samples": 38400,
+        "received_chunks": 120,
+        "processed_chunks": 120,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.124,
+        "stream_wall_ms": 36.93,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.23,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 255.45,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "retreat__04",
+        "intent": "retreat",
+        "text": "退",
+        "condition": "short_gap",
+        "stream_samples": 24000,
+        "received_chunks": 75,
+        "processed_chunks": 75,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.087,
+        "stream_wall_ms": 24.37,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.38,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.51,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__00",
+        "intent": "report_situation",
+        "text": "报点",
+        "condition": "quiet",
+        "stream_samples": 41120,
+        "received_chunks": 129,
+        "processed_chunks": 129,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.161,
+        "stream_wall_ms": 38.65,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.5,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__00",
+        "intent": "report_situation",
+        "text": "报点",
+        "condition": "white_low",
+        "stream_samples": 41120,
+        "received_chunks": 129,
+        "processed_chunks": 129,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.155,
+        "stream_wall_ms": 40.45,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.42,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__00",
+        "intent": "report_situation",
+        "text": "报点",
+        "condition": "white_mid",
+        "stream_samples": 41120,
+        "received_chunks": 129,
+        "processed_chunks": 129,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.124,
+        "stream_wall_ms": 39.88,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.39,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__00",
+        "intent": "report_situation",
+        "text": "报点",
+        "condition": "short_gap",
+        "stream_samples": 29120,
+        "received_chunks": 91,
+        "processed_chunks": 91,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.148,
+        "stream_wall_ms": 29.05,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.26,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.4,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__01",
+        "intent": "report_situation",
+        "text": "现在什么情况",
+        "condition": "quiet",
+        "stream_samples": 55600,
+        "received_chunks": 174,
+        "processed_chunks": 174,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.136,
+        "stream_wall_ms": 52.86,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.49,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.63,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__01",
+        "intent": "report_situation",
+        "text": "现在什么情况",
+        "condition": "white_low",
+        "stream_samples": 55600,
+        "received_chunks": 174,
+        "processed_chunks": 174,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.172,
+        "stream_wall_ms": 52.57,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.5,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.75,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__01",
+        "intent": "report_situation",
+        "text": "现在什么情况",
+        "condition": "white_mid",
+        "stream_samples": 55600,
+        "received_chunks": 174,
+        "processed_chunks": 174,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.171,
+        "stream_wall_ms": 54.35,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.54,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__01",
+        "intent": "report_situation",
+        "text": "现在什么情况",
+        "condition": "short_gap",
+        "stream_samples": 59200,
+        "received_chunks": 185,
+        "processed_chunks": 185,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.133,
+        "stream_wall_ms": 64.21,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.85,
+            "decision_ms": 0.39,
+            "e2e_latency_ms": 256.24,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__02",
+        "intent": "report_situation",
+        "text": "周围有人吗",
+        "condition": "quiet",
+        "stream_samples": 48400,
+        "received_chunks": 152,
+        "processed_chunks": 152,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.168,
+        "stream_wall_ms": 46.18,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.2,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.36,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__02",
+        "intent": "report_situation",
+        "text": "周围有人吗",
+        "condition": "white_low",
+        "stream_samples": 48400,
+        "received_chunks": 152,
+        "processed_chunks": 152,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.143,
+        "stream_wall_ms": 47.72,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.23,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.36,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__02",
+        "intent": "report_situation",
+        "text": "周围有人吗",
+        "condition": "white_mid",
+        "stream_samples": 48400,
+        "received_chunks": 152,
+        "processed_chunks": 152,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.124,
+        "stream_wall_ms": 48.44,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.45,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.6,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__02",
+        "intent": "report_situation",
+        "text": "周围有人吗",
+        "condition": "short_gap",
+        "stream_samples": 45120,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.095,
+        "stream_wall_ms": 46.8,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.51,
+            "decision_ms": 0.27,
+            "e2e_latency_ms": 255.78,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__03",
+        "intent": "report_situation",
+        "text": "报情况",
+        "condition": "quiet",
+        "stream_samples": 45040,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.171,
+        "stream_wall_ms": 67.15,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.22,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.43,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__03",
+        "intent": "report_situation",
+        "text": "报情况",
+        "condition": "white_low",
+        "stream_samples": 45040,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.169,
+        "stream_wall_ms": 58.86,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.42,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.66,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__03",
+        "intent": "report_situation",
+        "text": "报情况",
+        "condition": "white_mid",
+        "stream_samples": 45040,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.174,
+        "stream_wall_ms": 54.79,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.58,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.74,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "report_situation__03",
+        "intent": "report_situation",
+        "text": "报情况",
+        "condition": "short_gap",
+        "stream_samples": 36800,
+        "received_chunks": 115,
+        "processed_chunks": 115,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.115,
+        "stream_wall_ms": 47.57,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.6,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.74,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__00",
+        "intent": "switch_role_support",
+        "text": "你辅助",
+        "condition": "quiet",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.119,
+        "stream_wall_ms": 41.93,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.62,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__00",
+        "intent": "switch_role_support",
+        "text": "你辅助",
+        "condition": "white_low",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.158,
+        "stream_wall_ms": 43.55,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.56,
+            "decision_ms": 0.26,
+            "e2e_latency_ms": 255.82,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__00",
+        "intent": "switch_role_support",
+        "text": "你辅助",
+        "condition": "white_mid",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.17,
+        "stream_wall_ms": 40.79,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.55,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.69,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__00",
+        "intent": "switch_role_support",
+        "text": "你辅助",
+        "condition": "short_gap",
+        "stream_samples": 33600,
+        "received_chunks": 105,
+        "processed_chunks": 105,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.132,
+        "stream_wall_ms": 33.58,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.44,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.58,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__01",
+        "intent": "switch_role_support",
+        "text": "你来辅助",
+        "condition": "quiet",
+        "stream_samples": 45520,
+        "received_chunks": 143,
+        "processed_chunks": 143,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.232,
+        "stream_wall_ms": 40.65,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.23,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.41,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__01",
+        "intent": "switch_role_support",
+        "text": "你来辅助",
+        "condition": "white_low",
+        "stream_samples": 45520,
+        "received_chunks": 143,
+        "processed_chunks": 143,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.169,
+        "stream_wall_ms": 44.99,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.39,
+            "e2e_latency_ms": 255.78,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__01",
+        "intent": "switch_role_support",
+        "text": "你来辅助",
+        "condition": "white_mid",
+        "stream_samples": 45520,
+        "received_chunks": 143,
+        "processed_chunks": 143,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.158,
+        "stream_wall_ms": 42.47,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.5,
+            "decision_ms": 0.17,
+            "e2e_latency_ms": 255.67,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__01",
+        "intent": "switch_role_support",
+        "text": "你来辅助",
+        "condition": "short_gap",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.091,
+        "stream_wall_ms": 37.83,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.34,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.49,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__02",
+        "intent": "switch_role_support",
+        "text": "我指挥",
+        "condition": "quiet",
+        "stream_samples": 43520,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.14,
+        "stream_wall_ms": 40.43,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.68,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.82,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__02",
+        "intent": "switch_role_support",
+        "text": "我指挥",
+        "condition": "white_low",
+        "stream_samples": 43520,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.211,
+        "stream_wall_ms": 42.96,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.56,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.69,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__02",
+        "intent": "switch_role_support",
+        "text": "我指挥",
+        "condition": "white_mid",
+        "stream_samples": 43520,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.124,
+        "stream_wall_ms": 41.7,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.43,
+            "decision_ms": 0.24,
+            "e2e_latency_ms": 255.67,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__02",
+        "intent": "switch_role_support",
+        "text": "我指挥",
+        "condition": "short_gap",
+        "stream_samples": 35520,
+        "received_chunks": 111,
+        "processed_chunks": 111,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.089,
+        "stream_wall_ms": 35.8,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.59,
+            "decision_ms": 0.18,
+            "e2e_latency_ms": 255.77,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__03",
+        "intent": "switch_role_support",
+        "text": "你跟随",
+        "condition": "quiet",
+        "stream_samples": 45120,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.151,
+        "stream_wall_ms": 43.1,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.39,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.52,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__03",
+        "intent": "switch_role_support",
+        "text": "你跟随",
+        "condition": "white_low",
+        "stream_samples": 45120,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.137,
+        "stream_wall_ms": 43.27,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.52,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.73,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__03",
+        "intent": "switch_role_support",
+        "text": "你跟随",
+        "condition": "white_mid",
+        "stream_samples": 45120,
+        "received_chunks": 141,
+        "processed_chunks": 141,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.268,
+        "stream_wall_ms": 53.06,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.89,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 256.04,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_support__03",
+        "intent": "switch_role_support",
+        "text": "你跟随",
+        "condition": "short_gap",
+        "stream_samples": 38720,
+        "received_chunks": 121,
+        "processed_chunks": 121,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.111,
+        "stream_wall_ms": 43.11,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.58,
+            "decision_ms": 0.25,
+            "e2e_latency_ms": 255.83,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__00",
+        "intent": "switch_role_commander",
+        "text": "你指挥",
+        "condition": "quiet",
+        "stream_samples": 43360,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.172,
+        "stream_wall_ms": 42.95,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.32,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.46,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__00",
+        "intent": "switch_role_commander",
+        "text": "你指挥",
+        "condition": "white_low",
+        "stream_samples": 43360,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.176,
+        "stream_wall_ms": 56.1,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.54,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.77,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__00",
+        "intent": "switch_role_commander",
+        "text": "你指挥",
+        "condition": "white_mid",
+        "stream_samples": 43360,
+        "received_chunks": 136,
+        "processed_chunks": 136,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.123,
+        "stream_wall_ms": 63.17,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.92,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 256.13,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__00",
+        "intent": "switch_role_commander",
+        "text": "你指挥",
+        "condition": "short_gap",
+        "stream_samples": 36160,
+        "received_chunks": 113,
+        "processed_chunks": 113,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.122,
+        "stream_wall_ms": 37.95,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.46,
+            "decision_ms": 0.19,
+            "e2e_latency_ms": 255.65,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__01",
+        "intent": "switch_role_commander",
+        "text": "你来指挥",
+        "condition": "quiet",
+        "stream_samples": 46160,
+        "received_chunks": 145,
+        "processed_chunks": 145,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.257,
+        "stream_wall_ms": 48.63,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.38,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 255.6,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__01",
+        "intent": "switch_role_commander",
+        "text": "你来指挥",
+        "condition": "white_low",
+        "stream_samples": 46160,
+        "received_chunks": 145,
+        "processed_chunks": 145,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.25,
+        "stream_wall_ms": 48.81,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.25,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.38,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__01",
+        "intent": "switch_role_commander",
+        "text": "你来指挥",
+        "condition": "white_mid",
+        "stream_samples": 46160,
+        "received_chunks": 145,
+        "processed_chunks": 145,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.164,
+        "stream_wall_ms": 41.84,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.29,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 255.52,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__01",
+        "intent": "switch_role_commander",
+        "text": "你来指挥",
+        "condition": "short_gap",
+        "stream_samples": 41280,
+        "received_chunks": 129,
+        "processed_chunks": 129,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.167,
+        "stream_wall_ms": 50.79,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.64,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.78,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__02",
+        "intent": "switch_role_commander",
+        "text": "我辅助",
+        "condition": "quiet",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.236,
+        "stream_wall_ms": 53.53,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.36,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.51,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__02",
+        "intent": "switch_role_commander",
+        "text": "我辅助",
+        "condition": "white_low",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.135,
+        "stream_wall_ms": 45.95,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.23,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.37,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__02",
+        "intent": "switch_role_commander",
+        "text": "我辅助",
+        "condition": "white_mid",
+        "stream_samples": 42800,
+        "received_chunks": 134,
+        "processed_chunks": 134,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.211,
+        "stream_wall_ms": 48.26,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.34,
+            "decision_ms": 0.15,
+            "e2e_latency_ms": 255.49,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__02",
+        "intent": "switch_role_commander",
+        "text": "我辅助",
+        "condition": "short_gap",
+        "stream_samples": 33600,
+        "received_chunks": 105,
+        "processed_chunks": 105,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.253,
+        "stream_wall_ms": 37.81,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.22,
+            "decision_ms": 0.32,
+            "e2e_latency_ms": 255.53,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__03",
+        "intent": "switch_role_commander",
+        "text": "你带队",
+        "condition": "quiet",
+        "stream_samples": 42960,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.276,
+        "stream_wall_ms": 45.6,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.14,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.3,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__03",
+        "intent": "switch_role_commander",
+        "text": "你带队",
+        "condition": "white_low",
+        "stream_samples": 42960,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.171,
+        "stream_wall_ms": 57.82,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.46,
+            "decision_ms": 0.16,
+            "e2e_latency_ms": 255.62,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__03",
+        "intent": "switch_role_commander",
+        "text": "你带队",
+        "condition": "white_mid",
+        "stream_samples": 42960,
+        "received_chunks": 135,
+        "processed_chunks": 135,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.157,
+        "stream_wall_ms": 43.83,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.48,
+            "decision_ms": 0.14,
+            "e2e_latency_ms": 255.62,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "switch_role_commander__03",
+        "intent": "switch_role_commander",
+        "text": "你带队",
+        "condition": "short_gap",
+        "stream_samples": 33600,
+        "received_chunks": 105,
+        "processed_chunks": 105,
+        "processed_segments": 1,
+        "dispatched_commands": 1,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.164,
+        "stream_wall_ms": 41.89,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 1,
+        "sink_dispatched_intents": [
+          "switch_role_support"
+        ],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 5.38,
+            "decision_ms": 0.13,
+            "e2e_latency_ms": 255.51,
+            "asr_text": "你辅助",
+            "action": "dispatch",
+            "intent_id": "switch_role_support",
+            "executable": true,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "streams": 152,
+      "segments": 152,
+      "chunks_received": 19702,
+      "chunks_processed": 19702,
+      "queue_peak_max": 16,
+      "queue_peak_values": {
+        "count": 152,
+        "mean_ms": 16.0,
+        "p50_ms": 16.0,
+        "p95_ms": 16.0,
+        "min_ms": 16.0,
+        "max_ms": 16.0
+      },
+      "error_results": 0,
+      "halted_streams": 0,
+      "dispatched_commands_total": 152,
+      "sink_dispatches_total": 152,
+      "sink_dispatched_after_stop_total": 0,
+      "dropped_late_results_total": 0,
+      "stopped_in_time": 152,
+      "joined_all": 152,
+      "stop_reasons": {
+        "source_exhausted": 152
+      },
+      "intent_hits": 16,
+      "intent_hit_rate": 0.1053,
+      "stop_expected": 28,
+      "stop_detected": 0,
+      "high_risk_total": 40,
+      "high_risk_confirmation_gated": 0,
+      "high_risk_unsafe_or_dispatched": 40,
+      "e2e_latency_ms": {
+        "count": 152,
+        "mean_ms": 253.95,
+        "p50_ms": 255.573,
+        "p95_ms": 255.913,
+        "min_ms": 5.61,
+        "max_ms": 256.239
+      },
+      "vad_lag_ms": {
+        "count": 152,
+        "mean_ms": 248.355,
+        "p50_ms": 250.0,
+        "p95_ms": 250.0,
+        "min_ms": 0.0,
+        "max_ms": 250.0
+      },
+      "asr_ms": {
+        "count": 152,
+        "mean_ms": 5.408,
+        "p50_ms": 5.391,
+        "p95_ms": 5.685,
+        "min_ms": 5.121,
+        "max_ms": 6.003
+      },
+      "decision_ms": {
+        "count": 152,
+        "mean_ms": 0.187,
+        "p50_ms": 0.157,
+        "p95_ms": 0.28,
+        "min_ms": 0.125,
+        "max_ms": 0.452
+      },
+      "stream_wall_ms": {
+        "count": 152,
+        "mean_ms": 43.327,
+        "p50_ms": 42.816,
+        "p95_ms": 53.958,
+        "min_ms": 24.366,
+        "max_ms": 67.145
+      },
+      "stop_duration_ms": {
+        "count": 152,
+        "mean_ms": 0.161,
+        "p50_ms": 0.158,
+        "p95_ms": 0.251,
+        "min_ms": 0.087,
+        "max_ms": 0.321
+      }
+    },
+    "asr": "fake fixed-latency ASR (text='你辅助', delay=5ms) - service scheduling benchmark only; NOT real speech recognition",
+    "vad": "real Silero VAD (same config as M4D pipeline bench)"
+  },
+  "synthetic_streams_real_asr_subset": {
+    "streams": 8,
+    "rows": [
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "quiet",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.153,
+        "stream_wall_ms": 212.35,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 161.06,
+            "decision_ms": 0.05,
+            "e2e_latency_ms": 411.11,
+            "asr_text": "停。",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "white_low",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.182,
+        "stream_wall_ms": 208.05,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 172.51,
+            "decision_ms": 0.06,
+            "e2e_latency_ms": 422.57,
+            "asr_text": "停。",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "white_mid",
+        "stream_samples": 39360,
+        "received_chunks": 123,
+        "processed_chunks": 123,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.183,
+        "stream_wall_ms": 200.18,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 165.76,
+            "decision_ms": 0.06,
+            "e2e_latency_ms": 415.82,
+            "asr_text": "停。",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "stop__00",
+        "intent": "stop",
+        "text": "停",
+        "condition": "short_gap",
+        "stream_samples": 27200,
+        "received_chunks": 85,
+        "processed_chunks": 85,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.096,
+        "stream_wall_ms": 307.51,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 0.0,
+            "asr_ms": 278.82,
+            "decision_ms": 0.04,
+            "e2e_latency_ms": 278.86,
+            "asr_text": "停停。",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "quiet",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.176,
+        "stream_wall_ms": 247.32,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 203.03,
+            "decision_ms": 0.22,
+            "e2e_latency_ms": 453.25,
+            "asr_text": "顶给我。",
+            "action": "clarification",
+            "intent_id": "feed_all_to_player",
+            "executable": false,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "white_low",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.19,
+        "stream_wall_ms": 211.22,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 170.59,
+            "decision_ms": 0.21,
+            "e2e_latency_ms": 420.8,
+            "asr_text": "顶给我。",
+            "action": "clarification",
+            "intent_id": "feed_all_to_player",
+            "executable": false,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "white_mid",
+        "stream_samples": 44160,
+        "received_chunks": 138,
+        "processed_chunks": 138,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.197,
+        "stream_wall_ms": 477.14,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 419.6,
+            "decision_ms": 0.63,
+            "e2e_latency_ms": 670.24,
+            "asr_text": "给我。",
+            "action": "clarification",
+            "intent_id": null,
+            "executable": false,
+            "error": null
+          }
+        ]
+      },
+      {
+        "slug": "feed_all_to_player__00",
+        "intent": "feed_all_to_player",
+        "text": "顶给我",
+        "condition": "short_gap",
+        "stream_samples": 36160,
+        "received_chunks": 113,
+        "processed_chunks": 113,
+        "processed_segments": 1,
+        "dispatched_commands": 0,
+        "dropped_late_results": 0,
+        "queue_peak": 16,
+        "queue_capacity": 16,
+        "stop_reason": "source_exhausted",
+        "halted": false,
+        "last_error": null,
+        "source_closed": true,
+        "stop_duration_ms": 0.098,
+        "stream_wall_ms": 261.06,
+        "stopped_in_time": true,
+        "joined": true,
+        "sink_dispatches": 0,
+        "sink_dispatched_intents": [],
+        "results": [
+          {
+            "vad_lag_ms": 250.0,
+            "asr_ms": 223.94,
+            "decision_ms": 0.23,
+            "e2e_latency_ms": 474.16,
+            "asr_text": "顶给我顶给我。",
+            "action": "clarification",
+            "intent_id": "feed_all_to_player",
+            "executable": false,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "streams": 8,
+      "segments": 8,
+      "chunks_received": 981,
+      "chunks_processed": 981,
+      "queue_peak_max": 16,
+      "queue_peak_values": {
+        "count": 8,
+        "mean_ms": 16.0,
+        "p50_ms": 16.0,
+        "p95_ms": 16.0,
+        "min_ms": 16.0,
+        "max_ms": 16.0
+      },
+      "error_results": 0,
+      "halted_streams": 0,
+      "dispatched_commands_total": 0,
+      "sink_dispatches_total": 0,
+      "sink_dispatched_after_stop_total": 0,
+      "dropped_late_results_total": 0,
+      "stopped_in_time": 8,
+      "joined_all": 8,
+      "stop_reasons": {
+        "source_exhausted": 8
+      },
+      "intent_hits": 7,
+      "intent_hit_rate": 0.875,
+      "stop_expected": 4,
+      "stop_detected": 4,
+      "high_risk_total": 4,
+      "high_risk_confirmation_gated": 4,
+      "high_risk_unsafe_or_dispatched": 0,
+      "e2e_latency_ms": {
+        "count": 8,
+        "mean_ms": 443.353,
+        "p50_ms": 421.69,
+        "p95_ms": 601.612,
+        "min_ms": 278.863,
+        "max_ms": 670.238
+      },
+      "vad_lag_ms": {
+        "count": 8,
+        "mean_ms": 218.75,
+        "p50_ms": 250.0,
+        "p95_ms": 250.0,
+        "min_ms": 0.0,
+        "max_ms": 250.0
+      },
+      "asr_ms": {
+        "count": 8,
+        "mean_ms": 224.416,
+        "p50_ms": 187.773,
+        "p95_ms": 370.331,
+        "min_ms": 161.063,
+        "max_ms": 419.605
+      },
+      "decision_ms": {
+        "count": 8,
+        "mean_ms": 0.188,
+        "p50_ms": 0.137,
+        "p95_ms": 0.49,
+        "min_ms": 0.04,
+        "max_ms": 0.633
+      },
+      "stream_wall_ms": {
+        "count": 8,
+        "mean_ms": 265.603,
+        "p50_ms": 229.837,
+        "p95_ms": 417.769,
+        "min_ms": 200.177,
+        "max_ms": 477.14
+      },
+      "stop_duration_ms": {
+        "count": 8,
+        "mean_ms": 0.159,
+        "p50_ms": 0.179,
+        "p95_ms": 0.195,
+        "min_ms": 0.096,
+        "max_ms": 0.197
+      }
+    },
+    "asr": {
+      "enabled": true,
+      "model": "sherpa-onnx SenseVoiceSmall int8 (real LocalASREngine)",
+      "num_threads": 4,
+      "provider": "cpu",
+      "language": "zh",
+      "use_itn": true,
+      "entries_selected": 2,
+      "streams": 8,
+      "asr_load_wall_ms": 3617.998
+    },
+    "vad": "real Silero VAD (same config as M4D pipeline bench)"
+  }
+}
