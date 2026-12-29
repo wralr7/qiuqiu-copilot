@@ -22,12 +22,13 @@ import shutil
 import subprocess
 import threading
 import time
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Iterable, Optional, Protocol, Sequence, Union
+from typing import Any, Protocol
 
-from .audio_io import AudioData, TARGET_SAMPLE_RATE, load_audio, write_wav
+from .audio_io import TARGET_SAMPLE_RATE, AudioData, load_audio, write_wav
 
 
 class TTSError(RuntimeError):
@@ -50,7 +51,7 @@ class TTSResult:
     duration_s: float
     size_bytes: int
     latency_ms: float
-    raw_path: Optional[str] = None
+    raw_path: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -109,13 +110,13 @@ def _default_command_runner(
 
 def synthesize_sapi(
     text: str,
-    output_wav: Union[str, Path],
+    output_wav: str | Path,
     *,
     voice: str = VOICE_SAPI_ZH,
     rate: int = 0,
     volume: int = 100,
     timeout_s: float = 30.0,
-    command_runner: Optional[Callable[[Sequence[str], dict, float], Any]] = None,
+    command_runner: Callable[[Sequence[str], dict, float], Any] | None = None,
 ) -> TTSResult:
     """Synthesize a 16 kHz mono PCM16 WAV with Windows SAPI (Huihui)."""
     text = str(text).strip()
@@ -194,13 +195,13 @@ def _default_edge_synth(text: str, out_path: Path, voice: str, rate: str) -> Non
 
 def synthesize_edge_tts(
     text: str,
-    output_wav: Union[str, Path],
+    output_wav: str | Path,
     *,
     voice: str = VOICE_EDGE_ZH,
     rate: str = "+0%",
     timeout_s: float = 60.0,
-    synth_fn: Optional[Callable[[str, Path, str, str], None]] = None,
-    converter: Optional[Callable[[Path, Path], None]] = None,
+    synth_fn: Callable[[str, Path, str, str], None] | None = None,
+    converter: Callable[[Path, Path], None] | None = None,
 ) -> TTSResult:
     """Generate audio with edge-tts and convert it to a local 16 kHz WAV.
 
@@ -364,9 +365,9 @@ class CachedPhraseBank:
 
     def __init__(
         self,
-        cache_dir: Union[str, Path],
+        cache_dir: str | Path,
         *,
-        player: Optional[Player] = None,
+        player: Player | None = None,
     ) -> None:
         self.cache_dir = Path(cache_dir)
         self.manifest_path = self.cache_dir / self.MANIFEST_NAME
@@ -393,7 +394,7 @@ class CachedPhraseBank:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         payload = {
             "version": self.VERSION,
-            "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "phrases": self._entries,
         }
         tmp = self.manifest_path.with_suffix(".json.tmp")
@@ -416,7 +417,7 @@ class CachedPhraseBank:
         synthesizer: Callable[[str, Path], TTSResult],
         *,
         overwrite: bool = False,
-        progress: Optional[Callable[[str, bool], None]] = None,
+        progress: Callable[[str, bool], None] | None = None,
     ) -> CacheBuildReport:
         """Generate missing phrase WAVs and persist the manifest.
 
@@ -507,7 +508,7 @@ class CachedPhraseBank:
     def __contains__(self, phrase: str) -> bool:
         return self.get(phrase) is not None
 
-    def get(self, phrase: str) -> Optional[Path]:
+    def get(self, phrase: str) -> Path | None:
         entry = self._entries.get(phrase)
         if not isinstance(entry, dict):
             return None
@@ -517,7 +518,7 @@ class CachedPhraseBank:
         path = self.cache_dir / name
         return path if path.is_file() else None
 
-    def entry_meta(self, phrase: str) -> Optional[dict]:
+    def entry_meta(self, phrase: str) -> dict | None:
         entry = self._entries.get(phrase)
         return dict(entry) if isinstance(entry, dict) else None
 
@@ -546,7 +547,7 @@ class CachedPhraseBank:
         )
 
     def play_phrase(
-        self, phrase: str, player: Optional[Player] = None
+        self, phrase: str, player: Player | None = None
     ) -> PlaybackResult:
         """Prepare and start non-blocking playback; never synthesizes."""
         t0 = time.perf_counter()
@@ -573,7 +574,7 @@ class CachedPhraseBank:
             player=getattr(active, "name", type(active).__name__),
         )
 
-    def stop(self, player: Optional[Player] = None) -> float:
+    def stop(self, player: Player | None = None) -> float:
         """Stop current playback immediately (human 停/取消/别动 path)."""
         active = player or self.player
         if active is None:

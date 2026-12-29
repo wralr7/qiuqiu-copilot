@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Union
 
 import numpy as np
 import soundfile as sf
@@ -77,7 +76,7 @@ def resample(
     if src_sr == dst_sr:
         return x.copy()
 
-    n_out = max(1, int(round(len(x) * float(dst_sr) / float(src_sr))))
+    n_out = max(1, round(len(x) * float(dst_sr) / float(src_sr)))
     step = float(src_sr) / float(dst_sr)
     t_out = np.arange(n_out, dtype=np.float64) * step
     base = np.floor(t_out).astype(np.int64)
@@ -101,8 +100,8 @@ def resample(
 
 
 def load_audio(
-    path: Union[str, Path],
-    target_sample_rate: Optional[int] = TARGET_SAMPLE_RATE,
+    path: str | Path,
+    target_sample_rate: int | None = TARGET_SAMPLE_RATE,
 ) -> AudioData:
     """Decode WAV/MP3/FLAC to mono float32, optionally resampling.
 
@@ -125,7 +124,7 @@ def load_audio(
 
 
 def write_wav(
-    path: Union[str, Path],
+    path: str | Path,
     samples: np.ndarray,
     sample_rate: int,
     *,

@@ -8,10 +8,10 @@ import os
 import platform
 import re
 import sys
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable, Optional, Sequence
 
 import yaml
 
@@ -20,7 +20,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from qiuqiu.speech.asr_engine import DEFAULT_MODEL_DIRNAME  # noqa: E402
+from qiuqiu.speech.asr_engine import DEFAULT_MODEL_DIRNAME
 
 COMMANDS_PATH = ROOT / "knowledge" / "commands.zh.yaml"
 ARTIFACTS_DIR = ROOT / "artifacts" / "voice_bench"
@@ -49,7 +49,7 @@ _PUNCT_RE = re.compile(r"[\s\W_]+", re.UNICODE)
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    return datetime.now(UTC).astimezone().isoformat(timespec="seconds")
 
 
 def normalize_zh(text: str) -> str:
@@ -163,7 +163,7 @@ def load_alias_index() -> tuple[dict[str, set[str]], dict[str, list[str]]]:
 
 def match_intent(
     text: str, alias_to_intents: dict[str, set[str]]
-) -> Optional[str]:
+) -> str | None:
     hits = alias_to_intents.get(normalize_zh(text))
     if not hits:
         return None
@@ -179,7 +179,7 @@ def match_intent_exact_one(
     return bool(hits) and hits == {expected}
 
 
-def peak_memory_mb() -> Optional[float]:
+def peak_memory_mb() -> float | None:
     """Process peak working set (Windows) or RSS peak fallback."""
     try:
         if os.name == "nt":
@@ -221,7 +221,7 @@ def peak_memory_mb() -> Optional[float]:
 
         usage = resource.getrusage(resource.RUSAGE_SELF)
         return round(float(usage.ru_maxrss) / 1024.0, 2)
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort platform memory probe
         return None
 
 
@@ -231,13 +231,13 @@ def environment_summary() -> dict:
         import numpy as np
 
         numpy_version = np.__version__
-    except Exception:
+    except Exception:  # noqa: BLE001 - optional dependency probe
         numpy_version = None
     try:
         import sherpa_onnx
 
         sherpa_version = getattr(sherpa_onnx, "__version__", "unknown")
-    except Exception:
+    except Exception:  # noqa: BLE001 - optional dependency probe
         sherpa_version = None
     return {
         "timestamp": now_iso(),
@@ -269,7 +269,7 @@ def read_json(path: Path) -> dict:
 def rel_to_artifacts(path: Path) -> str:
     try:
         return path.resolve().relative_to(ARTIFACTS_DIR.resolve()).as_posix()
-    except Exception:
+    except (OSError, ValueError):
         return path.name
 
 

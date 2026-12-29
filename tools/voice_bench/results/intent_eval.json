@@ -1,0 +1,3479 @@
+{
+  "bench": "m2e_intent_normalization_eval",
+  "timestamp": "2026-12-30T04:46:49+08:00",
+  "source_asr_results": "tools/voice_bench/results/asr_bench.json (pass 1)",
+  "synthetic_loopback": true,
+  "notice": "基于合成语音回环的 ASR 识别文本评估意图归一化，不等同真实麦克风/噪声环境；不得据此宣称真实语音链路验收通过。",
+  "counts": {
+    "rows_total": 54,
+    "raw_intent_hits": 38,
+    "normalized_intent_hits": 53,
+    "raw_intent_hit_rate": 0.7037,
+    "normalized_intent_hit_rate": 0.9815,
+    "recovered": 15,
+    "regressed": 0,
+    "recovery_rate_among_raw_misses": 0.9375,
+    "stop_total": 9,
+    "raw_stop_correct": 9,
+    "normalized_stop_correct": 9,
+    "high_risk_total": 14,
+    "high_risk_gated": 14,
+    "exact_or_substring_non_stop_executable": 5,
+    "normalized_match_rows_non_stop": 15,
+    "normalized_match_rows_non_stop_executable": 0,
+    "fuzzy_non_stop_confirmation_gated": 2,
+    "fuzzy_non_stop_confirmation_violations": 0,
+    "unknown_total": 13,
+    "unknown_fail_closed": 13
+  },
+  "by_source": {
+    "edge-tts": {
+      "count": 16,
+      "raw_intent_hits": 13,
+      "normalized_intent_hits": 16,
+      "recovered": 3,
+      "remaining_errors": 0
+    },
+    "sapi": {
+      "count": 38,
+      "raw_intent_hits": 25,
+      "normalized_intent_hits": 37,
+      "recovered": 12,
+      "remaining_errors": 1
+    }
+  },
+  "safety_gates": {
+    "no_regressions": true,
+    "normalized_intent_hits_not_lower": true,
+    "all_stops_correct": true,
+    "all_high_risk_gated": true,
+    "no_normalized_match_executable_non_stop": true,
+    "all_fuzzy_non_stop_require_confirmation": true,
+    "all_unknown_fail_closed": true
+  },
+  "gates_ok": true,
+  "recovered_rows": [
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "全喂我",
+      "asr_text": "全为我。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "都吐给我",
+      "asr_text": "都图给我。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "expected_text": "给我合球",
+      "asr_text": "给我何求。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "expected_text": "合给我",
+      "asr_text": "和给我。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "expected_text": "过来合",
+      "asr_text": "过来河。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "expected_text": "帮我合",
+      "asr_text": "帮我和。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "expected_text": "喂我",
+      "asr_text": "为我。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "retreat",
+      "expected_text": "撤",
+      "asr_text": "扯。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "retreat",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 80,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "report_situation",
+      "expected_text": "报点",
+      "asr_text": "爆点。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "switch_role_support",
+      "expected_text": "我指挥",
+      "asr_text": "或指挥。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "pinyin_fuzzy",
+        "confidence": 0.75,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你指挥",
+      "asr_text": "逆指挥。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "我辅助",
+      "asr_text": "或辅助。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "pinyin_fuzzy",
+        "confidence": 0.75,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "merge_to_player",
+      "expected_text": "给我合球",
+      "asr_text": "给我何求。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "merge_to_player",
+      "expected_text": "喂我",
+      "asr_text": "为我。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "report_situation",
+      "expected_text": "报点",
+      "asr_text": "爆点。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    }
+  ],
+  "remaining_errors": [
+    {
+      "source": "sapi",
+      "expected_intent": "retreat",
+      "expected_text": "别浪",
+      "asr_text": "别了。",
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    }
+  ],
+  "stop_rows": [
+    {
+      "source": "sapi",
+      "expected_text": "停",
+      "asr_text": "停。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "停下",
+      "asr_text": "停下。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "别动",
+      "asr_text": "别动。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "取消",
+      "asr_text": "取消。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "不要",
+      "asr_text": "不要。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "收手",
+      "asr_text": "收手。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_text": "全停",
+      "asr_text": "全停。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_text": "停",
+      "asr_text": "停。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_text": "全停",
+      "asr_text": "全停。",
+      "raw_ok": true,
+      "normalized_ok": true,
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    }
+  ],
+  "high_risk_rows": [
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "顶给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "全为我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "都图给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "把球都给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "全给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "asr_text": "给我何求。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "asr_text": "和给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "asr_text": "过来河。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "asr_text": "帮我和。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "expected_intent": "merge_to_player",
+      "asr_text": "为我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "顶给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "全给我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "merge_to_player",
+      "asr_text": "给我何求。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "expected_intent": "merge_to_player",
+      "asr_text": "为我。",
+      "execution_status": "research_only",
+      "gated": true,
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    }
+  ],
+  "normalized_match_rows": [
+    {
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "全为我。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "feed_all_to_player",
+      "asr_text": "都图给我。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "给我何求。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "和给我。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "过来河。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "帮我和。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "为我。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "retreat",
+      "asr_text": "扯。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "report_situation",
+      "asr_text": "爆点。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": false,
+      "status": "matched",
+      "reason": "planned_not_implemented"
+    },
+    {
+      "expected_intent": "switch_role_support",
+      "asr_text": "或指挥。",
+      "match_kind": "pinyin_fuzzy",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "switch_role_commander",
+      "asr_text": "逆指挥。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "switch_role_commander",
+      "asr_text": "或辅助。",
+      "match_kind": "pinyin_fuzzy",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "给我何求。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "merge_to_player",
+      "asr_text": "为我。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": true,
+      "status": "clarification",
+      "reason": "confirmation_required"
+    },
+    {
+      "expected_intent": "report_situation",
+      "asr_text": "爆点。",
+      "match_kind": "pinyin",
+      "executable": false,
+      "requires_confirmation": false,
+      "status": "matched",
+      "reason": "planned_not_implemented"
+    }
+  ],
+  "unknown_suite": [
+    {
+      "text": "今天天气不错",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "你好",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "我们去吃饭吧",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "随便说点什么",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "帮我看看",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "吃了吗",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "情况怎么样",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "这是什么",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "我有点累",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "报个点",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "四分之一",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "上号",
+      "fail_closed": true,
+      "decision": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "text": "车",
+      "fail_closed": true,
+      "decision": {
+        "status": "clarification",
+        "intent_id": "retreat",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 80,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    }
+  ],
+  "rows": [
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "停",
+      "asr_text": "停。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "停下",
+      "asr_text": "停下。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "别动",
+      "asr_text": "别动。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "取消",
+      "asr_text": "取消。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "不要",
+      "asr_text": "不要。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "收手",
+      "asr_text": "收手。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "stop",
+      "expected_text": "全停",
+      "asr_text": "全停。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "顶给我",
+      "asr_text": "顶给我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "全喂我",
+      "asr_text": "全为我。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "都吐给我",
+      "asr_text": "都图给我。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "把球都给我",
+      "asr_text": "把球都给我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "全给我",
+      "asr_text": "全给我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "merge_to_player",
+      "expected_text": "给我合球",
+      "asr_text": "给我何求。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "merge_to_player",
+      "expected_text": "合给我",
+      "asr_text": "和给我。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "merge_to_player",
+      "expected_text": "过来合",
+      "asr_text": "过来河。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "merge_to_player",
+      "expected_text": "帮我合",
+      "asr_text": "帮我和。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "merge_to_player",
+      "expected_text": "喂我",
+      "asr_text": "为我。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "follow",
+      "expected_text": "跟着我",
+      "asr_text": "跟着我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "follow",
+      "expected_text": "跟我",
+      "asr_text": "跟我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "follow",
+      "expected_text": "跟随",
+      "asr_text": "跟随。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "follow",
+      "expected_text": "贴着我",
+      "asr_text": "贴着我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "retreat",
+      "expected_text": "撤",
+      "asr_text": "扯。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "retreat",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 80,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "retreat",
+      "expected_text": "跑",
+      "asr_text": "跑。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "retreat",
+      "expected_text": "先走",
+      "asr_text": "先走。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 80,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 80,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "retreat",
+      "expected_text": "别浪",
+      "asr_text": "别了。",
+      "raw_hit": false,
+      "normalized_hit": false,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "retreat",
+      "expected_text": "退",
+      "asr_text": "退。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "report_situation",
+      "expected_text": "报点",
+      "asr_text": "爆点。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "report_situation",
+      "expected_text": "现在什么情况",
+      "asr_text": "现在什么情况？",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "report_situation",
+      "expected_text": "周围有人吗",
+      "asr_text": "周围有人吗？",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "report_situation",
+      "expected_text": "报情况",
+      "asr_text": "报情况。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_support",
+      "expected_text": "你辅助",
+      "asr_text": "你辅助。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_support",
+      "expected_text": "你来辅助",
+      "asr_text": "你来辅助。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_support",
+      "expected_text": "我指挥",
+      "asr_text": "或指挥。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "pinyin_fuzzy",
+        "confidence": 0.75,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_support",
+      "expected_text": "你跟随",
+      "asr_text": "你跟随。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你指挥",
+      "asr_text": "逆指挥。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你来指挥",
+      "asr_text": "你来指挥。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "我辅助",
+      "asr_text": "或辅助。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "pinyin_fuzzy",
+        "confidence": 0.75,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "sapi",
+      "voice": "Microsoft Huihui Desktop",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你带队",
+      "asr_text": "你带队。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "stop",
+      "expected_text": "停",
+      "asr_text": "停。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "stop",
+      "expected_text": "全停",
+      "asr_text": "全停。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "stop",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 100,
+        "reason": "stop_preempt",
+        "is_stop": true,
+        "candidate_intents": [
+          "stop"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "顶给我",
+      "asr_text": "顶给我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "feed_all_to_player",
+      "expected_text": "全给我",
+      "asr_text": "全给我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "feed_all_to_player",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 90,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "feed_all_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "merge_to_player",
+      "expected_text": "给我合球",
+      "asr_text": "给我何求。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "merge_to_player",
+      "expected_text": "喂我",
+      "asr_text": "为我。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "merge_to_player",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 85,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "merge_to_player"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "follow",
+      "expected_text": "跟着我",
+      "asr_text": "跟着我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "follow",
+      "expected_text": "贴着我",
+      "asr_text": "贴着我。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "follow",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 50,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "follow"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "retreat",
+      "expected_text": "撤",
+      "asr_text": "撤。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "retreat",
+      "expected_text": "退",
+      "asr_text": "退。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "retreat",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 80,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "retreat"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "report_situation",
+      "expected_text": "报点",
+      "asr_text": "爆点。",
+      "raw_hit": false,
+      "normalized_hit": true,
+      "recovered": true,
+      "regressed": false,
+      "raw": {
+        "status": "ignored",
+        "intent_id": null,
+        "match_kind": null,
+        "confidence": 0.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 0,
+        "reason": "unknown",
+        "is_stop": false,
+        "candidate_intents": []
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "pinyin",
+        "confidence": 0.8,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "report_situation",
+      "expected_text": "报情况",
+      "asr_text": "报情况。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "report_situation",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": false,
+        "priority": 40,
+        "reason": "planned_not_implemented",
+        "is_stop": false,
+        "candidate_intents": [
+          "report_situation"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "switch_role_support",
+      "expected_text": "你辅助",
+      "asr_text": "你辅助。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "switch_role_support",
+      "expected_text": "你跟随",
+      "asr_text": "你跟随。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_support",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_support"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你指挥",
+      "asr_text": "你指挥。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "matched",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      },
+      "normalized": {
+        "status": "matched",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": true,
+        "requires_confirmation": false,
+        "priority": 75,
+        "reason": "role_switch",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    },
+    {
+      "source": "edge-tts",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "expected_intent": "switch_role_commander",
+      "expected_text": "你带队",
+      "asr_text": "你带队。",
+      "raw_hit": true,
+      "normalized_hit": true,
+      "recovered": false,
+      "regressed": false,
+      "raw": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      },
+      "normalized": {
+        "status": "clarification",
+        "intent_id": "switch_role_commander",
+        "match_kind": "exact",
+        "confidence": 1.0,
+        "executable": false,
+        "requires_confirmation": true,
+        "priority": 75,
+        "reason": "confirmation_required",
+        "is_stop": false,
+        "candidate_intents": [
+          "switch_role_commander"
+        ]
+      }
+    }
+  ]
+}

@@ -4,8 +4,12 @@
 #   uv pip install --python .venv/Scripts/python.exe -r requirements-voice.txt
 numpy>=2.0
 PyYAML>=6.0
+pydantic>=2.7
 sherpa-onnx>=1.12,<2
 soundfile>=0.12
+# Tone-less pinyin fallback for IntentParser (M2E).
+pypinyin>=0.51
 pytest>=8.0
+ruff>=0.6.0
 # Test/cache-bank synthesis only (never a runtime hot-path dependency).
 edge-tts>=7.0

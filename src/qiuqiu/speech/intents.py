@@ -7,16 +7,22 @@ utterance into an immutable ``IntentDecision``.
 Resolution order (first match wins):
 
 1. ``stop`` aliases anywhere in the normalized utterance (highest priority).
-2. Exact alias matches; any collision between intents is ambiguous.
-3. Longest substring match (aliases of at least two characters); a tie between
+2. Pinyin stop matches (exact syllable windows and whole-utterance 1-edit
+   near-homophones) preempt every non-stop match.
+3. Exact alias matches; any collision between intents is ambiguous.
+4. Longest substring match (aliases of at least two characters); a tie between
    different intents is ambiguous.
-4. Optional pinyin fallback when ``pypinyin`` is available (or a custom key
-   function is injected): tone-less syllable-string equality only.
+5. Optional pinyin fallback when ``pypinyin`` is available (or a custom key
+   function is injected): tone-less syllable-string equality, plus a
+   conservative whole-utterance 1-edit fuzzy match for multi-syllable aliases.
 
 Low confidence, unknown text and ambiguity never execute: they return
 ``ignored`` or ``clarification``. Research-only commands are reported as not
 verified unless a supplied ``TechniqueLibrary`` marks the mapped technique
-executable for the exact game version and mode.
+executable for the exact game version and mode. Non-stop pinyin/fuzzy matches
+never execute without explicit confirmation and cannot bypass the YAML
+``confirmation_required`` or ``research_only`` gates; single-character pinyin
+matches always require confirmation.
 """
 
 from __future__ import annotations
@@ -49,6 +55,81 @@ __all__ = [
 ]
 
 PinyinKeyFn = Callable[[str], str]
+
+
+def _edit_distance(left: str, right: str) -> int:
+    """Levenshtein distance between two short pinyin strings."""
+    if left == right:
+        return 0
+    if len(left) < len(right):
+        left, right = right, left
+    if not right:
+        return len(left)
+    previous = list(range(len(right) + 1))
+    for i, lc in enumerate(left, start=1):
+        current = [i]
+        for j, rc in enumerate(right, start=1):
+            current.append(
+                min(
+                    previous[j] + 1,
+                    current[j - 1] + 1,
+                    previous[j - 1] + (lc != rc),
+                )
+            )
+        previous = current
+    return previous[-1]
+
+
+def _pinyin_rime(syllable: str) -> str:
+    """Best-effort rime extraction for tone-less pinyin syllables.
+
+    Handles orthographic ``y``/``w`` glides (``wo`` -> ``uo``) so that
+    near-homophones like ``huo``/``wo`` share a rime, while unrelated endings
+    such as ``le``/``lang`` stay distinct.
+    """
+    s = syllable.lower()
+    if not s:
+        return ""
+    if s.startswith(("zh", "ch", "sh")):
+        return s[2:]
+    if s[0] == "w":
+        return "u" + s[1:]
+    if s[0] == "y":
+        rest = s[1:]
+        if not rest:
+            return "i"
+        if rest.startswith("u"):
+            return "ü" + rest[1:]
+        return "i" + rest
+    if s[0] in "bpmfdtnlgkhjqxrzcs":
+        return s[1:]
+    return s
+
+
+def _syllable_confusable(left: str, right: str) -> bool:
+    if left == right:
+        return True
+    if _edit_distance(left, right) <= 1:
+        return True
+    left_rime = _pinyin_rime(left)
+    right_rime = _pinyin_rime(right)
+    return bool(left_rime) and left_rime == right_rime
+
+
+def _fuzzy_pinyin_match(
+    left: tuple[str, ...], right: tuple[str, ...]
+) -> bool:
+    """Same syllable count, exactly one confusable differing syllable."""
+    if not left or len(left) != len(right):
+        return False
+    diffs = [(a, b) for a, b in zip(left, right) if a != b]
+    if len(diffs) != 1:
+        return False
+    return _syllable_confusable(*diffs[0])
+
+
+_PINYIN_CONFIDENCE = 0.8
+_PINYIN_FUZZY_CONFIDENCE = 0.75
 
 
 def normalize_command_text(text: str) -> str:
@@ -349,15 +430,21 @@ class IntentParser:
         else:
             self._pinyin_key = _load_pypinyin_key()
 
-        self._pinyin_index: dict[str, list[tuple[CommandIntentSpec, str, str]]] = {}
+        self._pinyin_index: dict[
+            str, list[tuple[CommandIntentSpec, str, str, str, tuple[str, ...]]]
+        ] = {}
+        self._pinyin_entries: list[
+            tuple[CommandIntentSpec, str, str, str, tuple[str, ...]]
+        ] = []
         if self._pinyin_key is not None:
             for spec, raw_alias, norm_alias in self._aliases:
-                if spec.id != "stop" and len(norm_alias) < 2:
-                    continue
                 key = self._safe_pinyin_key(norm_alias)
                 if key is None:
                     continue
-                self._pinyin_index.setdefault(key, []).append((spec, raw_alias, norm_alias))
+                syllables = tuple(token for token in key.split() if token)
+                entry = (spec, raw_alias, norm_alias, key, syllables)
+                self._pinyin_entries.append(entry)
+                self._pinyin_index.setdefault(key, []).append(entry)
 
     @property
     def catalog(self) -> CommandCatalog:
@@ -394,6 +481,50 @@ class IntentParser:
         )
         return matches[0]
 
+    def _match_stop_pinyin(
+        self, normalized: str
+    ) -> tuple[CommandIntentSpec, str, str, str, float] | None:
+        """Stop preempts on pinyin homophones / near-homophones anywhere.
+
+        Exact syllable windows catch e.g. ``听一下`` -> ``停``; the whole
+        utterance additionally allows one edit for near-homophones such as
+        ``定`` -> ``停``. Stopping is fail-safe, so this path bypasses the
+        confidence threshold like exact stop aliases do.
+        """
+        key = self._safe_pinyin_key(normalized)
+        if key is None:
+            return None
+        syllables = tuple(token for token in key.split() if token)
+        if not syllables:
+            return None
+        exact_hits: list[tuple[int, int, str, CommandIntentSpec, str]] = []
+        fuzzy_hits: list[tuple[int, int, str, CommandIntentSpec, str]] = []
+        for spec, raw_alias, norm_alias, _key, alias_syllables in self._pinyin_entries:
+            if spec.id != "stop" or not alias_syllables:
+                continue
+            target = "".join(alias_syllables)
+            width = len(alias_syllables)
+            if width <= len(syllables):
+                for start in range(len(syllables) - width + 1):
+                    window = "".join(syllables[start : start + width])
+                    if window == target:
+                        exact_hits.append(
+                            (0 if width == len(syllables) else 1, -width, raw_alias, spec, norm_alias)
+                        )
+            if width == len(syllables) and _fuzzy_pinyin_match(
+                syllables, alias_syllables
+            ):
+                fuzzy_hits.append((1, -width, raw_alias, spec, norm_alias))
+        if exact_hits:
+            exact_hits.sort(key=lambda item: (item[0], item[1], item[2]))
+            _, _, raw_alias, spec, norm_alias = exact_hits[0]
+            return spec, raw_alias, norm_alias, "pinyin", _PINYIN_CONFIDENCE
+        if fuzzy_hits:
+            fuzzy_hits.sort(key=lambda item: (item[0], item[1], item[2]))
+            _, _, raw_alias, spec, norm_alias = fuzzy_hits[0]
+            return spec, raw_alias, norm_alias, "pinyin_fuzzy", _PINYIN_FUZZY_CONFIDENCE
+        return None
+
     def _match_exact(self, normalized: str) -> list[tuple[CommandIntentSpec, str]]:
         return list(self._exact.get(normalized, {}).values())
 
@@ -417,16 +548,44 @@ class IntentParser:
         longest = max(entry[2] for entry in best.values())
         return [(spec, alias) for spec, alias, length in best.values() if length == longest]
 
-    def _match_pinyin(self, normalized: str) -> list[tuple[CommandIntentSpec, str]]:
-        key = self._safe_pinyin_key(normalized)
-        if key is None:
-            return []
+    def _collect_pinyin(
+        self,
+        entries: list[tuple[CommandIntentSpec, str, str, str, tuple[str, ...]]],
+    ) -> list[tuple[CommandIntentSpec, str]]:
         best: dict[str, tuple[CommandIntentSpec, str]] = {}
-        for spec, raw_alias, _ in self._pinyin_index.get(key, []):
+        for spec, raw_alias, _norm_alias, _key, _syllables in entries:
+            if spec.id == "stop":
+                continue
             current = best.get(spec.id)
             if current is None or raw_alias < current[1]:
                 best[spec.id] = (spec, raw_alias)
         return list(best.values())
+
+    def _match_pinyin(
+        self, normalized: str
+    ) -> tuple[list[tuple[CommandIntentSpec, str]], str]:
+        """Return non-stop pinyin matches and their match kind."""
+        key = self._safe_pinyin_key(normalized)
+        if key is None:
+            return [], ""
+        exact = self._collect_pinyin(self._pinyin_index.get(key, []))
+        if exact:
+            return exact, "pinyin"
+
+        syllables = tuple(token for token in key.split() if token)
+        if len(syllables) < 2:
+            return [], ""
+        fuzzy_entries = []
+        for entry in self._pinyin_entries:
+            spec, _raw_alias, _norm_alias, _key, alias_syllables = entry
+            if spec.id == "stop" or len(alias_syllables) < 2:
+                continue
+            if _fuzzy_pinyin_match(syllables, alias_syllables):
+                fuzzy_entries.append(entry)
+        fuzzy = self._collect_pinyin(fuzzy_entries)
+        if fuzzy:
+            return fuzzy, "pinyin_fuzzy"
+        return [], ""
 
     def _stop_decision(
         self,
@@ -608,6 +767,25 @@ class IntentParser:
                 spec.ambiguity or f"请确认口令“{spec.aliases[0]}”的目标与方式。"
             )
 
+        # Pinyin/fuzzy matches are never allowed to execute silently: they
+        # cannot bypass confirmation, research_only gates or role-switch
+        # confirmation. Single-character pinyin matches are inherently
+        # ambiguous and always require confirmation.
+        if match_kind not in ("exact", "substring"):
+            would_execute = policy_executable
+            policy_executable = False
+            if (
+                would_execute
+                or match_kind == "pinyin_fuzzy"
+                or len(normalized_text) <= 1
+            ):
+                requires_confirmation = True
+                if confirmation_prompt is None:
+                    confirmation_prompt = (
+                        f"语音归一化口令“{raw_text.strip() or raw_text}”匹配为"
+                        f"“{spec.aliases[0]}”（{spec.id}），请确认是否按该意图处理。"
+                    )
+
         if requires_confirmation:
             parts = [confirmation_prompt or f"请确认口令“{spec.aliases[0]}”的目标与方式。"]
             if policy_message is not None:
@@ -682,6 +860,17 @@ class IntentParser:
                 confidence=1.0,
             )
 
+        stop_pinyin = self._match_stop_pinyin(normalized)
+        if stop_pinyin is not None:
+            _spec, raw_alias, _norm_alias, stop_kind, stop_confidence = stop_pinyin
+            return self._stop_decision(
+                raw_text=raw_text,
+                normalized_text=normalized,
+                matched_alias=raw_alias,
+                match_kind=stop_kind,
+                confidence=stop_confidence,
+            )
+
         matches = self._match_exact(normalized)
         base_confidence = 1.0
         match_kind = "exact"
@@ -719,26 +908,17 @@ class IntentParser:
                 mode=mode,
             )
 
-        pinyin_matches = self._match_pinyin(normalized)
+        pinyin_matches, pinyin_kind = self._match_pinyin(normalized)
         if not pinyin_matches:
             return self._ignored(
                 raw_text=raw_text, normalized_text=normalized, reason="unknown"
             )
 
-        stop_hits = sorted(
-            (item for item in pinyin_matches if item[0].id == "stop"),
-            key=lambda item: item[1],
+        pinyin_confidence = (
+            _PINYIN_CONFIDENCE
+            if pinyin_kind == "pinyin"
+            else _PINYIN_FUZZY_CONFIDENCE
         )
-        if stop_hits:
-            return self._stop_decision(
-                raw_text=raw_text,
-                normalized_text=normalized,
-                matched_alias=stop_hits[0][1],
-                match_kind="pinyin",
-                confidence=0.8,
-            )
-
-        pinyin_confidence = 0.8
         if pinyin_confidence < self._min_confidence:
             return self._ignored(
                 raw_text=raw_text,
@@ -753,7 +933,7 @@ class IntentParser:
                 normalized_text=normalized,
                 matches=pinyin_matches,
                 base_confidence=pinyin_confidence,
-                match_kind="pinyin",
+                match_kind=pinyin_kind,
             )
         spec, raw_alias = pinyin_matches[0]
         return self._unique_decision(
@@ -761,7 +941,7 @@ class IntentParser:
             normalized_text=normalized,
             spec=spec,
             matched_alias=raw_alias,
-            match_kind="pinyin",
+            match_kind=pinyin_kind,
             base_confidence=pinyin_confidence,
             techniques=techniques,
             game_version=game_version,

@@ -152,3 +152,72 @@ $env:PYTHONPATH = "src"
 3. 增加真实麦克风采集 + VAD 的 PC bench（安静/噪声/距离/多人声），统计漏停率、误唤醒与端到端延迟。
 4. 评估 Intel iGPU（OpenVINO/DirectML）推理与线程数调优（当前 4 线程），测 RTF/内存/功耗。
 5. 接入运行时后验证：`停/取消/别动` 立即清空 TTS 队列并调用 `stop()`；播报队列冷却/去重；真实扬声器试听验收。
+
+## 8. M2E — 真实 ASR 同音误识回归与口令归一化
+
+- **范围：** 仍为 PC 端语音链路；**未访问手机/ADB/游戏**，未改共享文件。仅修改/新增 `src/qiuqiu/speech/intents.py`、`tools/voice_bench/eval_intents.py`、`tests/speech/test_voice_normalization.py`、`requirements-voice.txt` 与本文件。
+- **依赖：** 在语音 `.venv` 安装 `pypinyin 0.56.0`（写入 `requirements-voice.txt`，未动共享 `pyproject.toml`）；同时补齐运行 `intents.py` 所需的 `pydantic 2.14.4` 与 `ruff 0.17.8`。
+- **评估输入：** `tools/voice_bench/results/asr_bench.json` 第 1 轮 **54 条真实 ASR 识别文本**（SAPI 38 条 + edge-tts 16 条）。仍是**合成语音回环**，不是真实麦克风/噪声验收。
+- **评估脚本：** `tools/voice_bench/eval_intents.py`，输出脱敏 `tools/voice_bench/results/intent_eval.json`。
+
+### 8.1 归一化前后指标
+
+| 指标 | 原始文本（`enable_pinyin=False`） | 拼音归一化后（`enable_pinyin=True`） |
+|---|---:|---:|
+| 意图命中（54 条） | 38（70.4%） | **53（98.1%）** |
+| SAPI 38 条命中 | 25（65.8%） | 37（97.4%） |
+| edge 16 条命中 | 13（81.2%） | 16（100%） |
+| 恢复条数 / 原始漏检恢复率 | — | 15 条 / 16 条（93.8%） |
+| 回退（regressed） | — | **0** |
+| `stop` 正确（优先级 100、可执行、无需确认） | 9/9 | **9/9** |
+| 高风险 `feed_all_to_player` / `merge_to_player` 门禁 | 14/14 | **14/14**（全部 `clarification` + `requires_confirmation=true` + `executable=false` + `research_only`） |
+| 非 stop 的拼音/近音匹配行 | — | 15 行，`executable=true` 为 **0** |
+| 近音（`pinyin_fuzzy`）非 stop 行 | — | 2 行，全部需确认且不可执行 |
+| 未知/非口令套件 fail-closed | — | **13/13**（12 条 `ignored`，1 条 `clarification`，均不可执行、非 stop） |
+| 安全门禁 `gates_ok` | — | **True** |
+
+- 15 条恢复行含 12 组不重复的“意图+ASR 文本”（edge 与 SAPI 有 3 组重复样本）。
+- 5 条 `executable=true` 的非 stop 行全部是**精确**角色切换口令（`你辅助/你来辅助/你指挥/你来指挥/你指挥`，M2B 既有本地角色切换行为，未改变）；任何拼音/近音匹配都不可执行。
+
+### 8.2 恢复与剩余错误
+
+| 类别 | 样本（期望 → ASR） | 归一化结果 |
+|---|---|---|
+| 精确拼音同音（高风险） | 全喂我→全为我；都吐给我→都图给我；给我合球→给我何求；合给我→和给我；过来合→过来河；帮我合→帮我和；喂我→为我 | 命中 `feed_all_to_player` / `merge_to_player`；`clarification`、需确认、不可执行、`research_only` |
+| 精确拼音同音（报告） | 报点→爆点 | 命中 `report_situation`；`matched`、不可执行（`planned_not_implemented`） |
+| 精确拼音同音（单字/角色） | 撤→扯；你指挥→逆指挥；你辅助→逆辅助 | 命中 `retreat` / `switch_role_commander` / `switch_role_support`；`clarification`、需确认、不可执行（单字/角色近音不静默执行） |
+| 近音（1 个可混淆音节） | 我指挥→或指挥；我辅助→或辅助 | `pinyin_fuzzy` 命中 `switch_role_support` / `switch_role_commander`；`clarification`、需确认、不可执行 |
+| **仍失败（刻意不硬凑）** | 别浪→别了（SAPI） | `ignored` / `unknown`；`bie le` vs `bie lang` 非同音（第二音节韵母 e vs ang、编辑距离 3），不可靠，保持忽略 |
+
+### 8.3 归一化规则与安全约束（`intents.py`）
+
+1. **停止最高优先级：** 原始 `stop` 精确/子串匹配后立即检查拼音 `stop`：精确音节窗口（如 `听一下`→`停`）与整句 1 个可混淆音节的近音（如 `定`→`停`）都直接返回 `stop`（`priority=100`、`executable=true`、无需确认）；`听/定/听一下/别洞/全厅` 均有测试覆盖。
+2. **拼音索引包含单字别名：** `扯→撤` 可命中，但任何单字别名的拼音匹配一律强制确认、不可执行（`clarification`），避免静默执行。
+3. **非 stop 拼音/近音永不执行：** 拼音/近音匹配若原本会可执行（角色切换、已验证技巧等），强制降级为 `clarification` + `requires_confirmation=true` + `executable=false`；YAML 的 `confirmation_required`、`research_only` 不被绕过。`逆指挥` 经拼音匹配不再直接切换角色，`RoleSession` 不会应用；精确 `你指挥` 仍按 M2B 契约执行。
+4. **保守近音：** 仅对 ≥2 音节别名、整句同音节数、且**恰好 1 个音节**“编辑距离≤1 或韵母相同（处理 y/w 介音）”才做 1 次近音匹配；不做近音子串匹配，降低长句误命中。
+5. **既有契约保持：** 不装 `pypinyin` 或 `enable_pinyin=False` 时行为不变；精确拼音匹配的 `planned` 计划类口令（如 `报典→报点`）仍保持 `matched` + `executable=false`；`pytest` 中 M2B 的 161 项测试全部继续通过。
+
+### 8.4 新增测试与验证
+
+- 新增 `tests/speech/test_voice_normalization.py`（55 项）：覆盖 `asr_bench.json` 全部 16 条识别错误 / 54 条结果、stop 拼音与近音抢占、非 stop 拼音/近音需确认不可执行、角色切换回归、已验证技巧不能被拼音绕过、未知句/假阳性 fail-closed、评估脚本门禁与计数。
+- 全量 `pytest`：**277 passed**（161 M2B + 30 M2A + 31 M2C + 55 M2E）。
+- `ruff check src/qiuqiu/speech tests/speech tools/voice_bench`：**All checks passed**。
+- 全仓 `ruff check .` 仍有 **17 项既有告警，全部位于 M2A 设备文件**（`src/qiuqiu/device/*`、`tests/device/*`、`tools/device_probe/*`），按并行工作流边界未修改，请 lead 在设备分支清理。
+
+复现：
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -r requirements-voice.txt
+$env:PYTHONPATH = "src"
+.venv\Scripts\python.exe tools\voice_bench\eval_intents.py
+.venv\Scripts\python.exe -m pytest
+.venv\Scripts\ruff.exe check src/qiuqiu/speech tests/speech tools/voice_bench
+```
+
+### 8.5 风险与下一步（真实麦克风/VAD）
+
+- **仍为合成回环：** 归一化只基于 54 条合成 TTS 的 ASR 文本，不代表真实麦克风、噪声、距离、口音或 VAD 切分效果；真实录音下同音/插入/漏字形态可能不同。
+- **剩余错误：** `别了→别浪` 非同音，保持忽略；多音节错误、漏字/插入、非同音近形词尚未覆盖，不能用硬编码别名表掩盖。
+- **单字/短句误触发：** `车→撤` 会进入 `clarification`（需确认、不可执行），不会执行；stop 拼音窗口对含 `ting/ding` 近音的短句可能保守停手（安全但可能误停），需真实麦克风统计误停率。
+- **多音字歧义：** `pypinyin.lazy_pinyin` 对多音字只取默认读音，未做上下文消歧；后续可评估带词组的拼音转换与混淆集统计。
+- **下一步：** 接真实麦克风 + VAD（安静/噪声/距离/多人声）复测归一化前后命中率、漏停率、误停率与端到端延迟；将 `IntentDecision` 的 `clarification` 确认流接入运行时，并保持 `stop` 立即清空 TTS 队列。

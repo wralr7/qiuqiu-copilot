@@ -39,7 +39,7 @@ except ImportError:
         write_json,
     )
 
-from qiuqiu.speech.tts_engine import (  # noqa: E402
+from qiuqiu.speech.tts_engine import (
     VOICE_EDGE_ZH,
     VOICE_SAPI_ZH,
     CachedPhraseBank,

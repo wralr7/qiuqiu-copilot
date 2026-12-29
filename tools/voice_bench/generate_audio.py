@@ -38,10 +38,9 @@ except ImportError:
         write_json,
     )
 
-from qiuqiu.speech.tts_engine import (  # noqa: E402
+from qiuqiu.speech.tts_engine import (
     VOICE_EDGE_ZH,
     VOICE_SAPI_ZH,
-    TTSError,
     synthesize_edge_tts,
     synthesize_sapi,
 )
@@ -82,7 +81,7 @@ def generate(source: str = "all", *, force: bool = False, edge_all: bool = False
             return
         try:
             result = synth_fn(case.text, out_path)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - collect per-phrase synth errors
             errors.append({
                 "intent": case.intent,
                 "text": case.text,

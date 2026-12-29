@@ -43,7 +43,7 @@ except ImportError:
         write_json,
     )
 
-from qiuqiu.speech.asr_engine import ASRConfig, LocalASREngine  # noqa: E402
+from qiuqiu.speech.asr_engine import ASRConfig, LocalASREngine
 
 
 def summarize(rows: list[dict]) -> dict:
@@ -190,8 +190,7 @@ def run(
     print(f"ASR bench: model_load={load_total_wall_ms:.1f}ms "
           f"(verify={engine.verify_ms:.1f}, construct={engine.load_ms:.1f}), "
           f"peak_mem={peak_after}MB")
-    for key in summary:
-        s = summary[key]
+    for key, s in summary.items():
         if not s.get("count"):
             continue
         print(

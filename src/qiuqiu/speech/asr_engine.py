@@ -11,9 +11,10 @@ import hashlib
 import os
 import re
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Sequence, Union
+from typing import Any
 
 import numpy as np
 
@@ -45,7 +46,7 @@ PINNED_SHA256: Mapping[str, str] = {
 _TAG_RE = re.compile(r"<\|[^|]*\|>")
 
 
-def sha256_file(path: Union[str, Path]) -> str:
+def sha256_file(path: str | Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -63,10 +64,10 @@ def clean_asr_text(text: str) -> str:
 
 
 def verify_model_files(
-    model_dir: Union[str, Path] = DEFAULT_MODEL_DIR,
+    model_dir: str | Path = DEFAULT_MODEL_DIR,
     *,
     verify_hash: bool = True,
-    expected_sha256: Optional[Mapping[str, str]] = None,
+    expected_sha256: Mapping[str, str] | None = None,
 ) -> dict:
     """Check model files exist and (optionally) match pinned SHA-256.
 
@@ -174,24 +175,24 @@ class LocalASREngine:
 
     def __init__(
         self,
-        config: Optional[ASRConfig] = None,
+        config: ASRConfig | None = None,
         *,
-        recognizer_factory: Optional[RecognizerFactory] = None,
-        model_report: Optional[dict] = None,
+        recognizer_factory: RecognizerFactory | None = None,
+        model_report: dict | None = None,
     ) -> None:
         self.config = config or ASRConfig()
         self._factory = recognizer_factory or _default_recognizer_factory
         self._recognizer: Any = None
-        self._model_report: Optional[dict] = model_report
-        self.verify_ms: Optional[float] = None
-        self.load_ms: Optional[float] = None
+        self._model_report: dict | None = model_report
+        self.verify_ms: float | None = None
+        self.load_ms: float | None = None
 
     @property
     def is_loaded(self) -> bool:
         return self._recognizer is not None
 
     @property
-    def model_info(self) -> Optional[dict]:
+    def model_info(self) -> dict | None:
         return self._model_report
 
     def load(self) -> float:
@@ -226,7 +227,7 @@ class LocalASREngine:
 
     def recognize_samples(
         self,
-        samples: Union[np.ndarray, Sequence[float]],
+        samples: np.ndarray | Sequence[float],
         sample_rate: int = TARGET_SAMPLE_RATE,
     ) -> ASRResult:
         """Recognize mono PCM samples; non-16 kHz input is resampled first."""
@@ -260,7 +261,7 @@ class LocalASREngine:
 
     def recognize_file(
         self,
-        path: Union[str, Path],
+        path: str | Path,
         *,
         target_sample_rate: int = TARGET_SAMPLE_RATE,
     ) -> ASRResult:
