@@ -4,7 +4,7 @@
 - **Game version:** 19.6.0 on connected Android phone; historical evidence may be from older versions.
 - **Branch:** `main`
 - **Last update:** 2026-12-30
-- **Last local commit:** assigned during M0 handoff
+- **Last local commit:** c47fab2 (M0 bootstrap)
 
 ## Current milestone
 
@@ -25,4 +25,3 @@ M1 — Game mechanics and technique research. See `docs/tasks/M1-research.md`.
 ## Next step
 
 Read `docs/tasks/M1-research.md`, produce the source ledger and research cards, update `knowledge/*.yaml` and `STATE.md`, commit locally, then message the monitor.
-
