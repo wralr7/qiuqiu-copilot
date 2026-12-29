@@ -1,0 +1,17 @@
+version: 1
+notes:
+  - "复制为本地 ops/local/accounts.yaml 使用，真实 UID/昵称不要提交。"
+profiles:
+  - name: "ai_account_example"
+    entity_uid: "UID_AI"
+    season_no: null
+    inner_spit: null
+    preferred_role: "support"
+    verified_for_version: []
+  - name: "human_account_example"
+    entity_uid: "UID_HUMAN"
+    season_no: null
+    inner_spit: null
+    preferred_role: "commander"
+    verified_for_version: []
+

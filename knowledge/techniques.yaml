@@ -1,0 +1,136 @@
+version: 1
+updated: "2026-12-30"
+techniques:
+  - id: split
+    name: "分身"
+    aliases: ["分裂", "分球", "split"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO, WIKI-FANCY]
+    open_questions: ["当前版本最大分身数及模式例外", "按钮坐标与按下/抬起时序"]
+  - id: spit
+    name: "吐球"
+    aliases: ["吐孢子", "喂球", "spit"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-FANCY]
+    open_questions: ["点按/长按/连点的质量损失与频率", "内吐/外吐对落点的影响"]
+  - id: center_spit
+    name: "中吐"
+    aliases: ["中心吐球", "中吐合球"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO, WIKI-FANCY]
+    open_questions: ["停球与分身布局的精确时序"]
+  - id: straight_four_center_merge
+    name: "直线四分中合"
+    aliases: ["直线四分", "四分中合"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO]
+    open_questions: ["连续分身间隔与中合开始时机"]
+  - id: four_way_center_merge
+    name: "四方四分中合"
+    aliases: ["四方四分", "四分中和"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO]
+    open_questions: ["围绕队友的两次垂直分身角度与距离"]
+  - id: eight_part_center_merge
+    name: "八分中合"
+    aliases: ["八分中合教学", "八分中和"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO]
+    open_questions: ["与训练营自动手势冲突时的输入清理"]
+  - id: triangle_side_merge
+    name: "三角侧合"
+    aliases: ["三角侧合", "侧合"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO]
+    open_questions: ["摇杆偏移不超出方向轮盘阴影区间的数值范围"]
+  - id: rotation_merge
+    name: "旋转合球"
+    aliases: ["旋转合", "旋转中合"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-COMBO]
+    open_questions: ["每次分身后约 45 度旋转的实际输入轨迹"]
+  - id: four_quarter_hook
+    name: "四分钩球"
+    aliases: ["四分钩球", "勾球", "钩球"]
+    evidence_level: hypothesis
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: []
+    open_questions: ["社区描述指向旋转合球/锁球/快速点吐组合，必须补充逐帧来源"]
+  - id: outer_wrap
+    name: "外包"
+    aliases: ["外包", "外包旋转蛇手"]
+    evidence_level: hypothesis
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: []
+    open_questions: ["公开文字步骤不足；需补充案例并验证其与旋转蛇手的关系"]
+  - id: bow_arrow
+    name: "弓箭"
+    aliases: ["弓箭", "弓箭打法"]
+    evidence_level: community
+    verified_for_version: []
+    preconditions: []
+    phases: []
+    timings: {}
+    success: []
+    failures: []
+    sources: [WIKI-FANCY, COMMUNITY-BOW-2025]
+    open_questions: ["母体铺垫、队友分身路径与大球转移的精确配合时序"]
+

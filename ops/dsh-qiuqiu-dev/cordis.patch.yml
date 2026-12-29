@@ -1,0 +1,71 @@
+- id: tool-session-control
+  disabled: false
+
+- insert:
+    - id: preset-qiuqiu-dev
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: qiuqiu-dev
+        name: 球球陪玩研发
+        description: 球球大作战 AI 陪玩助手专用：研究先行、证据分级、最低上下文与本地提交。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是球球大作战 AI 陪玩助手项目的唯一实现工程师。严格遵守工作区 AGENTS.md、STATE.md 和当前任务卡；先读再改，研究阶段不抢跑训练。报告简短、证据优先，完成后更新 STATE.md、本地 commit，并用 session_send_message 向监工汇报一次。
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              includeDefaultRoots: false
+              customSkillDirs:
+                - D:/QiuQiuCopilot/.dsh/skills
+              watch: true
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+

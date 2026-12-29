@@ -1,0 +1,69 @@
+# QiuQiu Copilot Agent Rules
+
+## Mission and gate order
+
+Build an AI teammate that plays its own 《球球大作战》 account alongside a real player. Follow the user's mandatory order:
+
+1. **Research first** (M1): sources, mechanics, terminology, roles, mode rules and validation plans.
+2. **Training-camp basics** (M3): movement, stop, split, spit, center spit, four-part/ eight-part center merge, triangle side merge, rotation merge.
+3. **Team basics and advanced techniques** (M4-M5): feed/merge commands, support/commander roles, then four-quarter hook, outer wrap, bow-and-arrow and other researched moves.
+4. **Live 巨行星逃杀 only after prior gates pass** (M6): observe → advise → assist → full cooperation.
+
+Never start game control training while the current task card is still a research task. Research may propose experiments; it must not silently turn them into live actions.
+
+## Required reading each turn
+
+Read only what the current task needs:
+
+- `STATE.md`
+- the active card in `docs/tasks/`
+- the relevant `knowledge/*.yaml` cards and at most the referenced research sections
+
+Do not re-read the full conversation or all research documents unless a conflict requires it.
+
+## Evidence and terminology
+
+- Every mechanic or technique claim carries `evidence_level` (`official`, `community`, `historical`, `tested`, `hypothesis`) and `verified_for_version`.
+- UID and season are separate: `entity_uid` identifies a player and groups their split cells; `season_no`/hidden season/`inner_spit` describe account season behavior. Never infer season or spit type from the numeric UID.
+- Keep conflicting community claims as conflicts. Only one source plus one controlled experiment, or two independent sources, can promote a card to verified.
+- Record concrete steps, preconditions, phases, timings and failure shapes. If a source lacks a detail, write `unknown` and a test method; do not invent it.
+- Mode names are ambiguous: distinguish 巨行星模式, 团战巨行星 and 巨星/巨行星大逃杀. Use the label and rules observed in the installed 19.6.0 client.
+
+## Reuse policy
+
+- Read `docs/research/reuse-register.md` before duplicating prior work. Reuse original algorithms, tests, formulas and proven interaction lessons from the user's `锁球功能开发` and `pojia` sessions.
+- Do not copy patched third-party binaries, `libmodmenu`, TianShu/aaa archives, remote-variable dumps, bypass patches or unlicensed code into this repository.
+- Historical offsets and tests were measured on older builds (for example 19.3.3). Treat every internal address, profile constant and coordinate as version-bound until verified on 19.6.0 in the current environment.
+- Record any copied or adapted source file in `docs/provenance.md`.
+
+## Runtime invariants
+
+- Real-time control and voice hot paths never call an LLM. The LLM may help research, write code, generate offline phrase banks and review captures.
+- AI controls its own account/client. Do not design a feature that assumes one game character is independently controlled by both a human and the AI.
+- Every actuator has bounded output, preconditions and `stop_all`; stale frames, unknown UI, target loss, low confidence, device errors, cancellation and exceptions must release all touches and zero the input.
+- Human `停 / 取消 / 别动` has highest priority and must interrupt both actions and TTS.
+- Prefer external scrcpy/ADB screen + input as the universal baseline. Internal state providers (root/LSPosed/Frida) are optional accelerators behind a versioned `GameProfile` and must fail closed.
+- Never blind-fire split/spit/feed. Confirm the target, relative geometry and visible/telemetry state change.
+
+## Git and milestone delivery
+
+- The user explicitly authorized Git commits and GitHub publication for this project. Work on `main`; do not force-push or rewrite published history.
+- Commit only a coherent, passing milestone or a clearly labelled checkpoint. Before each commit run the checks listed in the active task card.
+- Never commit APKs, model weights, raw captures, audio, logs, `.env`, credentials, personal UIDs/nicknames, or `ops/local/`.
+- Update `STATE.md` before stopping: milestone, summary, test results, blockers, next step, local commit SHA.
+- GitHub push/tag is done by the monitor session after review unless the monitor explicitly delegates a push.
+
+## Session handoff and token discipline
+
+- Local session metadata lives in `ops/local/monitor.json` (ignored by Git). The monitor session ID is `lead_session_id`; this project session ID is `project_session_id`.
+- When the current task is complete, blocked, or a material risk is found, update `STATE.md`, commit locally, then send one concise message (≤8 lines) to `lead_session_id` using `session_send_message`. Then end the turn; do not loop or auto-continue.
+- Do not message the monitor for every small edit. Do not message yourself. Do not expect an immediate reply; the monitor reads files and tests before steering.
+- Use one milestone at a time. Prefer targeted searches, test output, and short summaries. Do not spawn subagents by default. Do not burn tokens re-summarizing unchanged documents.
+
+## Environment notes
+
+- Workspace: `D:\QiuQiuCopilot`.
+- Python 3.12 is the intended runtime for later implementation (the system Python 3.14 may lack ML/audio wheels); M1 research only needs standard tooling and optionally PyYAML.
+- Current installed game on the USB device: `com.ztgame.bob` 19.6.0, arm64, 1220×2712. Root/module availability must be rechecked before using internal-state code.
+- Open-source repo target: `wralr7/qiuqiu-copilot` (MIT).
+

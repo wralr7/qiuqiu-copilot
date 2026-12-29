@@ -1,0 +1,13 @@
+{
+  "name": "@local/dsh-qiuqiu-dev",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QiuQiu Copilot lean agent preset and cross-session monitoring tool",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
+

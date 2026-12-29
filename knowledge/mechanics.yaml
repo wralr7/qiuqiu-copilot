@@ -1,0 +1,31 @@
+version: 1
+updated: "2026-12-30"
+rules:
+  - id: entity_uid_identity
+    statement: "同一实体的稳定 UID 用于识别玩家，并把同一玩家的多个分身归为一组。"
+    evidence_level: historical
+    verified_for_version: []
+    status: accepted_for_design
+    sources: [SESSION-LOCK, USER-2026-12-30]
+    notes: "UID 是身份字段，不等同于赛季号、排行榜名次或内吐/外吐能力。"
+  - id: max_cells_16
+    statement: "一般玩法一个玩家最多 16 个分身，部分特殊模式例外。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_game_check
+    sources: [WIKI-COMBO]
+    notes: "以当前 19.6.0 和具体模式为准。"
+  - id: inner_spit_low_season
+    statement: "社区资料称低赛季账号通常有内吐，更容易把球喂到位于分身中间的队友；高赛季通常为外吐。"
+    evidence_level: hypothesis
+    verified_for_version: []
+    status: needs_controlled_experiment
+    sources: [WIKI-FANCY]
+    notes: "不能从 UID 数值推断；赛季如何计算及当前版本是否仍生效待验证。"
+  - id: mode_names
+    statement: "巨行星模式、团战巨行星与巨星/巨行星大逃杀是不同模式，不能合并规则。"
+    evidence_level: community
+    verified_for_version: []
+    status: needs_current_client_check
+    sources: [WIKI-PLANET, WIKI-PLANET-TEAM, OFFICIAL-2025-06, COMMUNITY-BOW-2025]
+

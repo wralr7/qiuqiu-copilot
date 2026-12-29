@@ -1,0 +1,62 @@
+version: 1
+updated: "2026-12-30"
+notes:
+  - "热路径只做本地确定性解析；低置信度先确认，不随机执行。"
+  - "“停/取消/别动”拥有最高优先级，可打断动作和播报。"
+intents:
+  - id: stop
+    priority: 100
+    aliases: ["停", "停下", "别动", "取消", "不要", "收手"]
+    description: "立即释放所有输入并清空播报队列。"
+  - id: feed_all_to_player
+    priority: 90
+    aliases: ["顶给我", "全喂我", "都吐给我", "把球都给我", "全给我"]
+    target: human_player
+    description: "用户指定语义：向真人分裂并把所有球合给真人；执行前需确认目标和范围。"
+  - id: merge_to_player
+    priority: 85
+    aliases: ["给我合球", "合给我", "过来合", "帮我合"]
+    target: human_player
+    description: "按已验证的合球/喂球状态机帮助真人合球，不盲目自爆。"
+  - id: follow
+    priority: 50
+    aliases: ["跟着我", "跟我", "跟随", "贴着我"]
+    target: human_player
+  - id: retreat
+    priority: 80
+    aliases: ["撤", "跑", "先走", "别浪", "退"]
+  - id: report_situation
+    priority: 40
+    aliases: ["报点", "现在什么情况", "周围有人吗", "报情况"]
+  - id: split_attack
+    priority: 70
+    aliases: ["分身", "分它", "吃它", "上"]
+    description: "高风险动作，必须结合明确目标和视野/安全条件，不能只凭关键词就无条件分身。"
+  - id: center_spit
+    priority: 60
+    aliases: ["中吐", "中心吐"]
+  - id: cross_spit
+    priority: 60
+    aliases: ["交叉吐", "交叉吐球"]
+  - id: four_quarter_center_merge
+    priority: 60
+    aliases: ["四分中合", "四方四分中合", "四分中和"]
+  - id: four_quarter_hook
+    priority: 55
+    aliases: ["四分钩球", "钩球", "勾球"]
+    description: "研究完成并实机标定后才允许作为自动技能启用。"
+  - id: outer_wrap
+    priority: 55
+    aliases: ["外包", "外包一下"]
+    description: "研究完成并实机标定后才允许作为自动技能启用。"
+  - id: bow_arrow
+    priority: 55
+    aliases: ["弓箭", "打弓箭", "放弓箭"]
+    description: "研究完成并实机标定后才允许作为自动技能启用。"
+  - id: switch_role_support
+    priority: 75
+    aliases: ["你辅助", "你来辅助", "我指挥"]
+  - id: switch_role_commander
+    priority: 75
+    aliases: ["你指挥", "你来指挥", "我辅助"]
+

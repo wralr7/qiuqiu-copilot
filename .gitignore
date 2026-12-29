@@ -1,0 +1,55 @@
+# Local DSH/session configuration
+ops/local/
+
+# Secrets and personal data
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# Builds and binaries
+dist/
+build/
+*.apk
+*.aab
+*.apk.*
+*.so
+*.dll
+*.exe
+*.bin
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.safetensors
+
+# Local runtime data
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Captures, logs, datasets and reports that may contain personal data
+artifacts/
+captures/
+logs/
+recordings/
+raw_recordings/
+datasets/
+*.log
+*.csv
+*.mp4
+*.mkv
+*.wav
+*.pcm
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
