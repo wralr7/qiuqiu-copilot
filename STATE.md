@@ -24,17 +24,17 @@
 - **M4B streaming voice (`8f3e5c5`):** streaming audio→VAD→ASR→VoiceRuntime pipeline; 152 synthetic streams (38 SAPI×4 conditions) segmented 152/152 consistently with offline; intent 123/152 (80.9%); feed/merge high-risk 40/40 fail-closed; dispatch 17 real envelopes all role switches; stop 27/28 (10dB white noise `取消→交。` missed), false stop 0; e2e reference-end→decision p50 690.7/p95 892.6ms. Real microphone and real TTS/speaker still unverified; E6 gate not passed.
 - **M4C training adapter (`f132828`):** `ScrcpyTrainingBackend` adapts M4A macro to injected touch controller protocol with 1920×1080/0-rotation identity mapping only, guard before every touch, active-pointer tracking, fail-closed cleanup/LIFO `stop_all`, fake-controller 55 tests; full 3-round 33-touch integration via fakes; no real device code path.
 - **M4D voice hardening (`bc18e45`):** 160ms VAD padding, ≤2-char stop recheck on original segment (only accept stop), exact whole-utterance repetition folding (non-stop repeats force confirmation), single-char stop-final-syllable protection. Synthetic 152 streams: intent 144/152 (94.7%), stop 28/28, false stops 0, high-risk 40/40 fail-closed (0 dispatched), VAD segmentation 152/152 unchanged; ASR p50 199.7ms, e2e reference p50 735.2/p95 939.9ms; real microphone still unverified.
+- **M4E voice stream service (`2d7d261`):** `VoiceStreamService` with producer/worker daemon threads, bounded queue (block backpressure or emergency-stop overflow), thread-safe snapshots/context manager, and external `request_stop()` that stops sink/TTS/clears buffers/closes source even while slow ASR is blocked; late ASR results are discarded without dispatch. Benchmark service-level preempt stop p50 0.296ms (real VAD + fake blocking ASR + memory doubles); synthetic 152 streams with fake ASR scheduling validated 0 errors; real-ASR 8-stream subset stop 4/4/high-risk 4/4 gated/no dispatch; real microphone and real TTS playback still unverified.
 
 ## Active cards
 
 - `docs/tasks/M3H-four-part-tutorials.md` — device worker, clean emulator only: 直线四分中合 / 四方四分中合 tutorials.
-- `docs/tasks/M4C-training-device-adapter.md` — core worker, offline: `ScrcpyTrainingBackend` adapter with guard/cleanup and fake-controller tests.
-- `docs/tasks/M4D-stop-hardening.md` — voice worker, PC only: fix noisy stop miss (`取消→交`), improve short-command streaming without relaxing high-risk gates.
-- `docs/tasks/M4E-voice-stream-service.md` — voice worker, PC only: background capture thread, bounded queue, external preemptive stop with late-ASR discard.
+- Core and voice workers idle after merging M4C/M4E; next tasks will be assigned from M3H results.
 
 ## Lead-verified checks
 
-- On `1a5251e` (post-M3G/M4A/M4B merges): lead re-ran full pytest (green, 2 skipped), ruff all checks passed, both knowledge validators OK (54 terms/105-of-105; 35 settings/48-of-48); worker runs reported 394 passed/1 skipped (core M4A), 377 passed/2 skipped (voice M4B), device 46 passed.
+- On M4E commit `2d7d261`: full voice-worktree pytest 513 passed, 2 skipped; ruff all checks passed; service bench JSON verified summary (stop preemption 8/8, late results dropped 8, post-stop dispatch 0).
+- Earlier M4C commit `f132828`: core full pytest 461 passed, 2 skipped; ruff passed; M4D commit `bc18e45`: voice full pytest 443 passed, 2 skipped; pipeline summary verified (intent 144/152, stop 28/28, high-risk 40/40 gated, 0 dispatched).
 - Worktrees: device `feat/m2-device`, core `feat/m2-core`, voice `feat/m2-voice`; all merged work is fast-forwarded/synced before follow-ups.
 - No APK, raw screenshots/audio/models, personal UID/nickname/serial in tracked files; ignored artifacts only.
 
