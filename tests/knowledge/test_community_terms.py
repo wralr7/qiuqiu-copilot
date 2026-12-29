@@ -219,7 +219,7 @@ def test_conflicting_terms_and_ambiguities_are_explicit(terms_doc: dict) -> None
 
 def test_source_register_records_user_oral_source(source_register_text: str) -> None:
     assert SOURCE_ID in source_register_text
-    assert "来源数量为 **32**" in source_register_text
+    assert "来源数量为 **33**" in source_register_text
     assert "user-oral-notes-2026-12-30.md" in source_register_text
     assert "不是官方术语表" in source_register_text
     assert "未逐项实测" in source_register_text

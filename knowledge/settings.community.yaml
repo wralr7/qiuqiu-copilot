@@ -1,0 +1,800 @@
+version: 1
+updated: "2026-12-30"
+source_id: USER-ORAL-SETTINGS-2026-12-30
+source_path: docs/research/user-settings-notes-2026-12-30.md
+source_type: "用户整理的社区/经验性设置说明（非官方设置文档，也未按当前版本逐项实测）"
+evidence_note: "全部条目 evidence_level=community、verified_for_version=[]、source=USER-ORAL-SETTINGS-2026-12-30。作用原理/好处/注意点/竞技起点都是社区经验，不是官方推荐，也不是因果已证实的结论；不得据此自动修改任何游戏/账号设置。client_observation 只引用 docs/research/e0-client-19.6-clean.md §5 与 knowledge/profiles/e0-candidates.yaml 的 clean_emulator_baseline（APK 19.6.0，热更运行态 19.7.3(83001217)）实际可见的默认值；未观察到的条目保持 not_observed/device_specific。"
+categories: [control, display, audio, social, recommendation]
+category_labels:
+  control: "操作设置"
+  display: "画面与性能"
+  audio: "声音设置"
+  social: "游戏与社交"
+  recommendation: "竞技玩家常用起点（社区总结）"
+e0_reference:
+  base_apk_version: "19.6.0 (1960)"
+  runtime_version: "19.7.3(83001217)"
+  source_doc: docs/research/e0-client-19.6-clean.md
+  profile_doc: knowledge/profiles/e0-candidates.yaml
+  clean_environment: "LDPlayer 9.1.40 QiuQiuCleanE0, 1080x1920 portrait / game landscape, clean guest data clear"
+  note: "E0 defaults are observed defaults only, not official recommendations and not a prescription for competitive settings."
+competitive_start_caution: "不要直接照搬主播数值，尤其是摇杆大小。主播手长、平板尺寸和你不同，先用大摇杆练稳，再逐步缩小。"
+competitive_start:
+  - source_label: "摇杆区域"
+    setting_ids: [joystick_area]
+    suggested_value: "左半屏"
+  - source_label: "分身触发"
+    setting_ids: [split_trigger]
+    suggested_value: "抬起"
+  - source_label: "摇杆响应、灵敏度"
+    setting_ids: [joystick_response_speed, joystick_sensitivity]
+    suggested_value: "偏高或拉满"
+  - source_label: "分身阻尼"
+    setting_ids: [split_damping]
+    suggested_value: "关闭或很低"
+  - source_label: "合球动画"
+    setting_ids: [merge_animation]
+    suggested_value: "降低"
+  - source_label: "帧率"
+    setting_ids: [frame_rate]
+    suggested_value: "拉到设备稳定支持的最高档"
+  - source_label: "球主题和多余特效"
+    setting_ids: [ball_theme_effects]
+    suggested_value: "降低或关闭"
+
+settings:
+  # ---------- 操作设置 control ----------
+  - id: joystick_area
+    canonical_name: "摇杆区域"
+    aliases: ["左半屏", "全屏", "右半屏", "左半屏摇杆", "全屏摇杆", "右半屏摇杆"]
+    category: control
+    claimed_effect: "决定从哪块屏幕呼出摇杆。"
+    claimed_benefits:
+      - "左半屏适合左手控方向、右手负责吐球和分身，减少误触（社区经验）。"
+    cautions:
+      - "右半屏容易和分身键冲突，出现断触（社区经验，未实测）。"
+    competitive_suggestion: "左半屏"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "摇杆区域"
+      e0_default: "全屏摇杆"
+      e0_options: ["全屏摇杆", "左半屏摇杆", "右半屏摇杆"]
+      notes: "E0 干净热更运行态默认勾选‘全屏摇杆’；口述竞技起点‘左半屏’是社区建议，不是默认值。"
+    ambiguities:
+      - "口述用‘左半屏/全屏/右半屏’，E0 实际选项名为‘左半屏摇杆/全屏摇杆/右半屏摇杆’；是否左半屏减少误触、右半屏断触均未受控实测。"
+      - "左半屏是社区常用起点，不是官方默认或唯一正确选择。"
+
+  - id: joystick_size
+    canonical_name: "摇杆大小"
+    aliases: ["大摇杆", "小摇杆"]
+    category: control
+    claimed_effect: "控制摇杆有效操控范围。"
+    claimed_benefits:
+      - "大摇杆：好上手、锁球稳、适合蛇手和微距（社区经验）。"
+      - "小摇杆：拉动快、上限高、适合连屏和极限合球（社区经验）。"
+    cautions:
+      - "新手先用偏大的，熟练后慢慢缩小。"
+      - "不要直接照搬主播数值：主播手长、平板尺寸和你不同，先用大摇杆练稳，再逐步缩小。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5 未出现‘摇杆大小’独立设置项；可能与设备尺寸/版本/触控实现有关，未观察，不能假设存在。"
+    ambiguities:
+      - "‘摇杆大小’与 E0 可见的‘摇杆区域/灵敏度/响应速度’哪一项对应未确认；口述大/小摇杆的收益属于个人/主播经验，不是受控结论。"
+      - "竞技起点明确警告不要照搬主播数值，因此不给出统一推荐值。"
+
+  - id: joystick_sensitivity
+    canonical_name: "摇杆灵敏度"
+    aliases: ["灵敏度"]
+    category: control
+    claimed_effect: "手指移动转换为球移动的倍率。"
+    claimed_benefits:
+      - "调高后微调更灵敏，侧涨、母体反应更快（社区经验）。"
+    cautions:
+      - "太高容易拉过头、合球偏移。"
+    competitive_suggestion: "偏高或拉满"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "摇杆灵敏度"
+      e0_default: "0%"
+      notes: "E0 干净热更运行态默认 0%；口述竞技起点建议偏高或拉满，属于社区建议而非默认。"
+    ambiguities:
+      - "E0 只记录默认值 0%，滑条可选档位/步长及不同档位的实际输入映射未标定；灵敏度与视觉/合球偏差的关系仍需 E3/E4。"
+
+  - id: joystick_response_speed
+    canonical_name: "摇杆响应速度"
+    aliases: ["摇杆响应"]
+    category: control
+    claimed_effect: "手指动作到游戏内转向的延迟。"
+    claimed_benefits:
+      - "拉满可减少迟滞，花式连招衔接更顺（社区经验）。"
+    cautions:
+      - "设备差时可能不稳定。"
+    competitive_suggestion: "偏高或拉满"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "摇杆响应速度"
+      e0_default: "0%"
+      notes: "E0 干净热更运行态默认 0%；口述建议偏高或拉满，属于社区建议。"
+    ambiguities:
+      - "实际延迟毫秒、不同设备/帧率下的稳定性没有实测；不能把 E0 的 0% 或口述拉满直接当输入时间常量。"
+
+  - id: joystick_anti_mistouch
+    canonical_name: "摇杆防误触"
+    aliases: ["开启摇杆防误触"]
+    category: control
+    claimed_effect: "过滤手掌、非操控手指的误碰。"
+    claimed_benefits:
+      - "可避免意外转向；但高手常关闭，以免快速连屏时被过滤。"
+    cautions:
+      - "不是必开，看手型。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "摇杆防误触"
+      e0_default: "未勾选"
+      e0_options: ["开启摇杆防误触"]
+      notes: "E0 干净热更运行态‘开启摇杆防误触’未勾选（默认关闭）。"
+    ambiguities:
+      - "误触过滤的触发区域、手掌检测算法和是否影响多指操作均未实测；口述‘高手常关闭’只是经验。"
+
+  - id: split_trigger
+    canonical_name: "分身触发类型"
+    aliases: ["分身触发", "按下", "抬起", "按下分身", "抬起分身"]
+    category: control
+    claimed_effect: "决定按下瞬间还是松手时分身。"
+    claimed_benefits:
+      - "选‘抬起’可先对准再分身，减少误分和提前暴露（社区经验）。"
+    cautions:
+      - "急打时可能多一个抬手动作。"
+    competitive_suggestion: "抬起"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "分身触发类型"
+      e0_default: "抬起分身"
+      e0_options: ["抬起分身", "按下分身"]
+      notes: "E0 干净热更运行态默认勾选‘抬起分身’。"
+    ambiguities:
+      - "不同设置的触发帧延迟、误触率未实测；口述‘抬起减少提前暴露’是经验，具体差几帧 unknown。"
+
+  - id: split_damping
+    canonical_name: "分身阻尼"
+    aliases: ["分身阻力", "开启分身阻尼"]
+    category: control
+    claimed_effect: "给连续分身增加缓冲或阻力。"
+    claimed_benefits:
+      - "新手可开一点，防止乱按；花式玩家通常关闭，避免四分、十六分卡顿（社区经验）。"
+    cautions:
+      - "关太低容易失控乱分（口述原话）。"
+    competitive_suggestion: "关闭或很低"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "分身阻尼"
+      e0_default: "开启分身阻尼（已勾选）"
+      e0_options: ["开启分身阻尼"]
+      notes: "E0 干净热更运行态默认勾选‘开启分身阻尼’；口述竞技起点建议关闭或很低，二者不同，建议不是默认。"
+    ambiguities:
+      - "口述前句称‘给连续分身增加缓冲/阻力’，注意点又写‘关太低容易失控乱分’，其强弱方向/具体机制表述不完全一致；需以客户端实测为准。"
+      - "阻尼对连续点击间隔、合球冷却或分身上限队列的影响未验证。"
+
+  - id: quick_tips
+    canonical_name: "快捷技巧功能"
+    aliases: ["快捷技巧", "开启快捷技巧功能"]
+    category: control
+    claimed_effect: "开放游戏内快捷连招或辅助操作。"
+    claimed_benefits:
+      - "降低部分花式操作门槛，练习更方便。"
+    cautions:
+      - "不代表自动锁敌，仍要自己对准。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "快捷技巧"
+      e0_default: "开启快捷技巧功能（已勾选）"
+      e0_options: ["开启快捷技巧功能"]
+      notes: "E0 干净热更运行态默认勾选‘开启快捷技巧功能’。"
+    ambiguities:
+      - "快捷技巧具体包含哪些连招/辅助、是否改变输入序列与冷却均未列出；不能把‘快捷技巧’当作自动瞄准/自动锁敌。"
+
+  - id: merge_animation
+    canonical_name: "合球动画"
+    aliases: ["动画速度"]
+    category: control
+    claimed_effect: "控制球体合并的视觉动画。"
+    claimed_benefits:
+      - "调低或关闭可减少视觉拖影，看起来更干脆，也可能让操作反馈更及时（社区经验）。"
+    cautions:
+      - "部分版本只是视觉变化，不能当成绝对无敌。"
+    competitive_suggestion: "降低"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "合球动画"
+      e0_default: 0
+      notes: "E0 干净热更运行态‘合球动画’值为 0；独立‘动画速度’项未在 E0 操作设置列表中出现，可能是别名/不同版本项。"
+    ambiguities:
+      - "合球动画是否纯视觉、是否影响实际合并判定/合球冷却均未证实；口述已提示‘部分版本只是视觉变化/不能当绝对无敌’。"
+      - "E0 默认已是 0，口述竞技起点仍写‘降低’，说明口述与当前 E0 默认值可能不一致，不能假设用户当前值。"
+
+  - id: virtual_cursor
+    canonical_name: "虚拟游标"
+    aliases: ["开启测试版虚拟游标(所有模式)"]
+    category: control
+    claimed_effect: "显示摇杆虚拟控制点。"
+    claimed_benefits:
+      - "能看清当前控制方向，新手合球更准（社区经验）。"
+    cautions:
+      - "手搓熟练后作用下降。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "虚拟游标"
+      e0_default: "开启测试版虚拟游标(所有模式)（已勾选；所有模式复选列表均勾选）"
+      notes: "E0 干净热更运行态已勾选‘开启测试版虚拟游标(所有模式)’，并列出极速团战/团战模式/极限大逃杀/双冠模式/自由模式/花式巅峰赛/生存道具赛/巨行星/团战巨行星/喷射大乱斗/喷射大逃杀/其他模式共 12 项全勾选。"
+    ambiguities:
+      - "虚拟游标是否改变实际输入/吸附，还是仅显示控制点，未验证；‘测试版’标签可能随版本变化。"
+      - "E0 模式列表中的‘团战巨行星’只是该设置列表标签，不代表当前可玩入口。"
+
+  - id: custom_key_layout
+    canonical_name: "自定义键位"
+    aliases: ["位置", "大小", "透明度"]
+    category: control
+    claimed_effect: "调整分身、吐球等按键的位置、大小、透明度。"
+    claimed_benefits:
+      - "贴合二指、三指、四指习惯，减少按空（社区经验）。"
+    cautions:
+      - "不要太小，否则高速时容易点不到。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "自定义键位"
+      e0_default: null
+      notes: "E0 在‘方案选择与设置’中看到‘自定义键位’按钮及方案选项（自定义方案1 勾选）；位置/大小/透明度子项未进入、未记录默认值。"
+    ambiguities:
+      - "E0 只观察到自定义键位入口，没有按键坐标/大小/透明度实测数据；不能据此设定按钮默认坐标或盲点。"
+
+  - id: tablet_fov
+    canonical_name: "iPad/平板视野适配"
+    aliases: ["iPad", "平板视野适配", "平板视野", "iPad视野", "iPad 视野适配"]
+    category: control
+    claimed_effect: "扩大大屏设备的有效视野。"
+    claimed_benefits:
+      - "看得更远，提前发现侧涨、炸刺和埋伏（社区经验）。"
+    cautions:
+      - "手机端通常没有同样选项。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: device_specific
+      e0_label: null
+      e0_default: null
+      notes: "E0 干净模拟器/手机式环境未见该选项；属于平板/iPad 设备专属候选，需按具体设备与运行版本验证。"
+    ambiguities:
+      - "当前 19.7.3 运行态在平板上是否存在、入口名称、视野倍率和是否影响公平匹配均未观察；不能假定手机/模拟器有该设置。"
+      - "视野扩大对视觉检测阈值、坐标系和设备 profile 的影响需单独标定。"
+
+  # ---------- 画面与性能 display ----------
+  - id: frame_rate
+    canonical_name: "帧率"
+    aliases: ["帧率设置"]
+    category: display
+    claimed_effect: "决定每秒画面刷新次数。"
+    claimed_benefits:
+      - "能开极高就开极高，直接影响跟手度（社区经验）。"
+    cautions:
+      - "应限制在设备稳定支持的档位，避免发热/掉帧；竞技起点表述为‘设备稳定支持的最高档’。"
+    competitive_suggestion: "拉到设备稳定支持的最高档"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 clean §5.2 游戏设置主要可见项中未出现‘帧率’设置；E0 的 scrcpy/录屏帧率是采集指标，不是游戏设置值。"
+    ambiguities:
+      - "当前热更运行态是否有独立帧率档位、档位名称/数值（高/极高/60/90/120 等）均未观察；不能把录屏 29.5 FPS 或解码 30 当成客户端帧率设置。"
+
+  - id: graphics_quality
+    canonical_name: "画面品质"
+    aliases: ["画质"]
+    category: display
+    claimed_effect: "控制贴图、特效和渲染清晰度。"
+    claimed_benefits:
+      - "旗舰机开高（社区建议）。"
+    cautions:
+      - "卡顿就降分辨率，优先保帧率。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "画面品质"
+      e0_default: "高"
+      e0_options: ["超低", "低", "中", "高", "超高"]
+      notes: "E0 干净热更运行态默认‘高’（选项：超低/低/中/高/超高）。"
+    ambiguities:
+      - "画面品质与帧率/分辨率的相互影响、是否影响球体视觉大小和特效遮挡，未实测。"
+
+  - id: resolution
+    canonical_name: "分辨率"
+    aliases: []
+    category: display
+    claimed_effect: "控制贴图、特效和渲染清晰度（与画面品质同段口述）。"
+    claimed_benefits:
+      - "旗舰机开高；卡顿就降分辨率，优先保帧率（社区建议）。"
+    cautions:
+      - "分辨率变化会改变视觉尺寸和检测阈值，不能跨设置套坐标。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "分辨率"
+      e0_default: "标准"
+      e0_options: ["性能", "标准", "高清"]
+      notes: "E0 干净热更运行态默认‘标准’（选项：性能/标准/高清）。"
+    ambiguities:
+      - "口述把‘画面品质/分辨率’合并描述，E0 是两项独立设置；性能/标准/高清对渲染分辨率、视野和坐标映射的影响未实测，需纳入 GameProfile。"
+
+  - id: antialiasing
+    canonical_name: "抗锯齿"
+    aliases: []
+    category: display
+    claimed_effect: "减少球体和边缘锯齿。"
+    claimed_benefits:
+      - "开高后边缘更清楚；发热严重可降档（社区建议）。"
+    cautions:
+      - "更高抗锯齿可能增加发热/性能负担。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: matches
+      e0_label: "抗锯齿"
+      e0_default: "关闭"
+      e0_options: ["关闭", "2倍抗锯齿", "4倍抗锯齿"]
+      notes: "E0 干净热更运行态默认‘关闭’（选项：关闭/2倍抗锯齿/4倍抗锯齿）。"
+    ambiguities:
+      - "‘边缘更清楚’是否提高视觉检测/球体跟踪精度没有实测；口述同时建议发热时降档，不能一律建议开高。"
+
+  - id: ball_theme_effects
+    canonical_name: "球主题/皮肤特效"
+    aliases: ["球主题", "皮肤特效", "球主题和多余特效", "多余特效"]
+    category: display
+    claimed_effect: "控制分身、合球等特效显示。"
+    claimed_benefits:
+      - "打竞技可降低或关闭，减少遮挡和干扰（社区建议）。"
+    cautions:
+      - "特效/皮肤可能影响视觉识别，但不应据此推断游戏判定或公平性机制。"
+    competitive_suggestion: "降低或关闭"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 clean §5.2 游戏设置主要可见项中未出现‘球主题/皮肤特效’独立项；可能属于外观/装扮或未展开页面。"
+    ambiguities:
+      - "该项是否作为设置开关存在、默认值及是否影响视觉检测未见 E0 证据；不能把口述建议当默认。"
+
+  - id: watch_count_other_info
+    canonical_name: "显示观战人数/其他玩家信息"
+    aliases: ["显示观战人数", "其他玩家信息"]
+    category: display
+    claimed_effect: "显示当前观战或对局信息。"
+    claimed_benefits:
+      - "想减少干扰可隐藏，需要判断热度时保留（社区经验）。"
+    cautions:
+      - "可能涉及隐私/信息遮挡。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 见到‘允许观战留言’‘隐藏他人观战你的提醒’‘弹幕设置’‘操作播报’等，但没有同名的‘显示观战人数/其他玩家信息’项。"
+    ambiguities:
+      - "可能由多个 E0 可见项（观战提醒/弹幕/局内信号等）组合实现，未证实；不应与‘允许观战’设置混为一个开关。"
+
+  - id: high_graphics_small_look
+    canonical_name: "高画质“显小”类效果"
+    aliases: ["高画质显小", "显小效果", "高画质显小类效果"]
+    category: display
+    claimed_effect: "影响小分身的视觉尺寸。"
+    claimed_benefits:
+      - "老玩家会利用视觉差（口述声称，未实测）。"
+    cautions:
+      - "高画质下效果可能变化，不能当固定技巧。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5 未记录‘显小’类设置或对应效果；它是口述观察/经验，不是已观察设置项。"
+    ambiguities:
+      - "高画质是否真的让小球/分身的视觉尺寸‘显小’、是渲染缩放还是错觉、是否影响可吃判定均完全未证实；不得当成固定技巧或自动判定阈值。"
+
+  # ---------- 声音设置 audio ----------
+  - id: game_music
+    canonical_name: "游戏音乐"
+    aliases: []
+    category: audio
+    claimed_effect: "营造氛围。"
+    claimed_benefits:
+      - "认真打可降低或关闭（口述建议）。"
+    cautions:
+      - "音乐可能掩盖对局音效/语音；实际影响未测。"
+    competitive_suggestion: "降低或关闭"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 仅记录语音设置/允许播放魔灵语音，未展开/记录‘游戏音乐’项；当前版本是否存在该开关未观察。"
+    ambiguities:
+      - "口述说认真打可降低或关闭，但 E0 未记录开关；不能据此自动改声音设置。"
+
+  - id: game_sfx
+    canonical_name: "游戏音效"
+    aliases: []
+    category: audio
+    claimed_effect: "吃球、分身、炸刺等反馈。"
+    claimed_benefits:
+      - "保留有助于判断（社区经验）。"
+    cautions:
+      - "音量过大可能干扰语音/听指令。"
+    competitive_suggestion: "保留（有助于判断）"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 未记录‘游戏音效’开关或默认值。"
+    ambiguities:
+      - "音效是否可可靠反映吃球/分身/炸刺判定（延迟、可听辨性）未实测；不能作为实时状态检测的唯一依据。"
+
+  - id: operation_sfx
+    canonical_name: "操作音效/按键音"
+    aliases: ["操作音效", "按键音"]
+    category: audio
+    claimed_effect: "确认分身、吐球是否触发。"
+    claimed_benefits:
+      - "适合练节奏（社区经验）。"
+    cautions:
+      - "声音反馈不等于游戏内判定已成功；仍需看画面/状态变化。"
+    competitive_suggestion: "练习时保留"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 有‘长按孢子键连续喷射孢子’‘操作播报’等不同项，未见‘操作音效/按键音’原名。"
+    ambiguities:
+      - "与 E0 ‘操作播报’‘长按孢子键连续喷射孢子’是否相关或同名异义未确认。"
+
+  - id: magic_voice
+    canonical_name: "魔灵语音"
+    aliases: ["允许游戏中播放魔灵语音"]
+    category: audio
+    claimed_effect: "游戏内魔灵语音交流/播放。"
+    claimed_benefits:
+      - "用于交流；太吵可关闭魔灵语音（口述）。"
+    cautions:
+      - "语音/音效可能互相干扰；关闭项在 E0 中属于语音/音频设置。"
+    competitive_suggestion: "太吵可关闭"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "允许游戏中播放魔灵语音"
+      e0_default: true
+      notes: "E0 干净热更运行态：语音设置=开启，‘允许游戏中播放魔灵语音’已勾选；口述简称‘魔灵语音’。"
+    ambiguities:
+      - "口述‘魔灵语音’与 E0 完整开关名‘允许游戏中播放魔灵语音’是否完全同义；默认开启不代表应该开启。"
+
+  - id: in_game_voice
+    canonical_name: "局内语音"
+    aliases: ["语音设置"]
+    category: audio
+    claimed_effect: "局内语音交流。"
+    claimed_benefits:
+      - "用于交流；太吵可关闭魔灵语音（口述）。"
+    cautions:
+      - "语音沟通可能被环境噪声干扰；实时语音热路径需本地/离线处理。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "语音设置"
+      e0_default: "开启"
+      notes: "E0 干净热更运行态‘语音设置：开启’；E0 未给出独立的‘局内语音’开关，是否等同待确认。"
+    ambiguities:
+      - "E0 的‘语音设置’可能是总开关，口述‘局内语音’可能指语音聊天/听筒；不能简单合并为同一布尔项。"
+
+  # ---------- 游戏与社交 social ----------
+  - id: auto_network_optimization
+    canonical_name: "自动网络优化"
+    aliases: ["网络优化"]
+    category: social
+    claimed_effect: "切换网络时尽量保持连接。"
+    claimed_benefits:
+      - "建议开（社区建议）。"
+    cautions:
+      - "实际断线重连/延迟收益未测；不要把它当作网络稳定性保证。"
+    competitive_suggestion: "建议开"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "是否开启双网络通道"
+      e0_default: false
+      notes: "E0 干净热更运行态‘是否开启双网络通道’未勾选；口述‘自动网络优化’与 E0‘双网络通道’是否同一功能未证实。"
+    ambiguities:
+      - "‘自动网络优化’与 E0‘双网络通道’名称/机制可能不同；未做网络切换实测，不能把口述建议当官方默认。"
+
+  - id: allow_spectate
+    canonical_name: "允许观战"
+    aliases: ["允许观战/展示战绩"]
+    category: social
+    claimed_effect: "允许朋友观战/进入。"
+    claimed_benefits:
+      - "方便朋友进入或查看；介意隐私可关（口述）。"
+    cautions:
+      - "可能涉及隐私；本项目不自动改社交/隐私设置。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "允许观战留言"
+      e0_default: false
+      notes: "E0 干净热更运行态‘允许观战留言’为开启未勾选（默认关），另有‘隐藏他人观战你的提醒’未勾选；与‘允许观战/展示战绩’不同名、未必同一开关。"
+    ambiguities:
+      - "口述把‘允许观战/展示战绩’并列；E0 看到的是‘允许观战留言’‘隐藏他人观战你的提醒’等不同项，映射不确定；隐私相关，不自动改。"
+
+  - id: show_stats
+    canonical_name: "展示战绩"
+    aliases: []
+    category: social
+    claimed_effect: "展示战绩给朋友查看。"
+    claimed_benefits:
+      - "方便朋友查看；介意隐私可关（口述）。"
+    cautions:
+      - "隐私相关；不自动改。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 可见列表中未记录‘展示战绩’项；可能在账号/隐私子页未展开，未观察。"
+    ambiguities:
+      - "当前版本是否存在独立‘展示战绩’开关未知；不得与观战/留言设置混为一项。"
+
+  - id: cooperative_signals
+    canonical_name: "合作信号"
+    aliases: []
+    category: social
+    claimed_effect: "无语音沟通信号。"
+    claimed_benefits:
+      - "便于无语音沟通，建议保留（社区建议）。"
+    cautions:
+      - "信号可能被刷屏/误读；未实测。"
+    competitive_suggestion: "建议保留"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 未见‘合作信号’同名项；现有快捷聊天/局内信号不等于合作信号。"
+    ambiguities:
+      - "合作信号的客户端入口与是否独立开关未观察；不能自动发送信号。"
+
+  - id: quick_messages
+    canonical_name: "快捷消息"
+    aliases: ["快捷聊天"]
+    category: social
+    claimed_effect: "快捷消息/快捷聊天沟通。"
+    claimed_benefits:
+      - "便于无语音沟通，建议保留（社区建议）。"
+    cautions:
+      - "弹幕/消息可能造成干扰；注意关闭不需要的提示。"
+    competitive_suggestion: "建议保留"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "接收来自摇一摇及同局比赛人的快捷聊天"
+      e0_default: true
+      notes: "E0 干净热更运行态‘接收来自摇一摇及同局比赛人的快捷聊天’已勾选（默认开）；另有‘开启弹幕’已勾选。"
+    ambiguities:
+      - "口述‘快捷消息’更宽泛；E0 是接收来自摇一摇及同局比赛人的快捷聊天，是否完全等同未确认。"
+
+  - id: team_invites
+    canonical_name: "组队邀请"
+    aliases: ["屏蔽组队邀请"]
+    category: social
+    claimed_effect: "组队邀请的可见/屏蔽。"
+    claimed_benefits:
+      - "可限制，减少骚扰（口述）。"
+    cautions:
+      - "过度屏蔽可能错过队友邀请；社交设置不自动改。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "正在比赛时屏蔽组队邀请"
+      e0_default: false
+      notes: "E0 干净热更运行态：正在比赛时屏蔽组队邀请/屏蔽附近的人邀请/屏蔽推荐队友邀请均未勾选（默认不屏蔽）。"
+    ambiguities:
+      - "口述只说‘组队邀请可限制’，E0 细分为三个邀请屏蔽项，具体应关/开哪一项取决于用户偏好，无统一推荐。"
+
+  - id: stranger_messages
+    canonical_name: "陌生人消息"
+    aliases: ["私聊权限"]
+    category: social
+    claimed_effect: "陌生人消息/私聊权限。"
+    claimed_benefits:
+      - "可限制，减少骚扰（口述）。"
+    cautions:
+      - "可能影响与队友/朋友的沟通；隐私相关不自动改。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: name_differs
+      e0_label: "只接收互相关注的人私聊"
+      e0_default: true
+      notes: "E0 干净热更运行态：‘只接收互相关注的人私聊’已勾选，‘接收所有人私聊’未勾选（默认限制）。"
+    ambiguities:
+      - "口述‘陌生人消息可限制’与 E0 私聊权限两个选项的关系需要按实际用户偏好选择；禁止自动修改。"
+
+  - id: new_device_verification
+    canonical_name: "新设备验证"
+    aliases: []
+    category: social
+    claimed_effect: "提高账号安全。"
+    claimed_benefits:
+      - "建议开启（口述安全建议）。"
+    cautions:
+      - "账号安全项，不代为修改；开启可能增加登录步骤。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 仅看到隐私设置（允许通过此手机号找到我/隐私权限管理），未读取账号安全子页；未见同名项。"
+    ambiguities:
+      - "当前版本入口、默认值、是否已有开启状态均未观察；不自动改账号安全设置。"
+
+  - id: device_management
+    canonical_name: "设备管理"
+    aliases: []
+    category: social
+    claimed_effect: "管理已登录/受信设备以提高账号安全。"
+    claimed_benefits:
+      - "建议开启/管理（口述安全建议）。"
+    cautions:
+      - "账号安全项，不代为修改；移除设备可能影响登录。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5 未记录设备管理页面/开关；未观察。"
+    ambiguities:
+      - "当前版本是否存在、具体功能与默认状态均未知；不自动改。"
+
+  - id: voice_secondary_password
+    canonical_name: "语音二级密码"
+    aliases: []
+    category: social
+    claimed_effect: "提高账号/语音相关安全。"
+    claimed_benefits:
+      - "建议开启（口述安全建议）。"
+    cautions:
+      - "账号安全/凭据项，绝不自动设置或读取；可能增加语音/登录操作步骤。"
+    competitive_suggestion: null
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 §5.2 未见‘语音二级密码’；E0 的‘二级密码’出现在游戏设置子页标签（截图 51–59）但未展开读取，不能假定等同。"
+    ambiguities:
+      - "E0 游戏设置子页有‘二级密码’标签，但未进入/未读取；‘语音二级密码’是否即该标签或独立项未确认；不自动操作账号安全。"
+
+  # ---------- 竞技玩家常用起点 recommendation ----------
+  - id: competitive_player_start
+    canonical_name: "竞技玩家常用起点"
+    aliases: []
+    category: recommendation
+    claimed_effect: "口述总结的竞技向设置起点，用于把 7 条社区建议对应到具体设置项。"
+    claimed_benefits:
+      - "列出摇杆区域、分身触发、摇杆响应/灵敏度、分身阻尼、合球动画、帧率、球主题/多余特效的社区常用起点。"
+    cautions:
+      - "不是官方推荐，也不是默认值；不要直接照搬主播数值，尤其是摇杆大小。主播手长、平板尺寸和你不同，先用大摇杆练稳，再逐步缩小。"
+    competitive_suggestion: "左半屏/抬起/偏高或拉满/关闭或很低/降低/最高稳定支持档/降低或关闭（仅社区起点，用户自行选择）"
+    evidence_level: community
+    verified_for_version: []
+    source: USER-ORAL-SETTINGS-2026-12-30
+    client_observation:
+      status: not_observed
+      e0_label: null
+      e0_default: null
+      notes: "E0 客户端没有‘竞技玩家常用起点’页面；这是社区经验总结，需与 E0 默认值逐项区分。"
+    ambiguities:
+      - "该条目是社区建议集合而非游戏设置项；每条收益/数值均未受控验证，AI 只记录和解释，不自动应用。"
