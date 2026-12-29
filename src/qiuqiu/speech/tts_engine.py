@@ -296,6 +296,20 @@ class WinsoundPlayer:
             winsound_module = winsound
         self._winsound = winsound_module
         self._lock = threading.Lock()
+        self._playing = False
+        self._last_path: Path | None = None
+        self.play_calls = 0
+        self.stop_calls = 0
+
+    @property
+    def is_playing(self) -> bool:
+        with self._lock:
+            return self._playing
+
+    @property
+    def last_path(self) -> Path | None:
+        with self._lock:
+            return self._last_path
 
     def play(self, path: Path) -> None:
         p = Path(path)
@@ -307,11 +321,101 @@ class WinsoundPlayer:
             | self._winsound.SND_NODEFAULT
         )
         with self._lock:
-            self._winsound.PlaySound(str(p), flags)
+            try:
+                self._winsound.PlaySound(str(p), flags)
+            except Exception as exc:  # fail closed on device errors
+                self._playing = False
+                raise TTSError(f"winsound playback failed: {exc}") from exc
+            self._playing = True
+            self._last_path = p
+            self.play_calls += 1
 
     def stop(self) -> None:
         with self._lock:
-            self._winsound.PlaySound(None, 0)
+            self.stop_calls += 1
+            try:
+                self._winsound.PlaySound(None, 0)
+            except Exception as exc:  # report device stop failure
+                raise TTSError(f"winsound stop failed: {exc}") from exc
+            finally:
+                # Never claim playback when the device stop failed.
+                self._playing = False
+
+
+class OptInPlayer:
+    """Explicit opt-in gate around a real audio-output player.
+
+    Hardware playback is refused until ``start()`` is called. ``stop()`` always
+    delegates to the inner player (safe before start and idempotent) so a
+    human stop can always attempt to silence output. ``shutdown()`` stops
+    playback and disarms the gate so later playback attempts fail closed.
+    """
+
+    def __init__(self, inner: Player) -> None:
+        if inner is None:
+            raise TTSError("OptInPlayer requires an inner player")
+        self._inner = inner
+        self._lock = threading.Lock()
+        self._armed = False
+        self.start_calls = 0
+        self.play_calls = 0
+        self.stop_calls = 0
+        self.rejected_play_calls = 0
+        self.last_play_call_ms: float | None = None
+        self.last_stop_call_ms: float | None = None
+
+    @property
+    def name(self) -> str:
+        inner_name = getattr(self._inner, "name", type(self._inner).__name__)
+        return f"optin:{inner_name}"
+
+    @property
+    def armed(self) -> bool:
+        with self._lock:
+            return self._armed
+
+    @property
+    def is_playing(self) -> bool:
+        return bool(getattr(self._inner, "is_playing", False))
+
+    def start(self) -> None:
+        """Explicitly opt in to hardware output (idempotent)."""
+        with self._lock:
+            self.start_calls += 1
+            self._armed = True
+
+    def play(self, path: Path) -> None:
+        with self._lock:
+            if not self._armed:
+                self.rejected_play_calls += 1
+                raise TTSError(
+                    "player is not started; call start() to opt in to audio output"
+                )
+            t0 = time.perf_counter()
+            try:
+                self._inner.play(path)
+            finally:
+                self.last_play_call_ms = round(
+                    (time.perf_counter() - t0) * 1000.0, 4
+                )
+            self.play_calls += 1
+
+    def stop(self) -> None:
+        with self._lock:
+            self.stop_calls += 1
+            t0 = time.perf_counter()
+            try:
+                self._inner.stop()
+            finally:
+                self.last_stop_call_ms = round(
+                    (time.perf_counter() - t0) * 1000.0, 4
+                )
+
+    def shutdown(self) -> None:
+        """Stop any playback and disarm the gate (safe to call repeatedly)."""
+        with self._lock:
+            self._armed = False
+            self._inner.stop()
 
 
 # ---------------------------------------------------------------------------
@@ -372,6 +476,8 @@ class CachedPhraseBank:
         self.cache_dir = Path(cache_dir)
         self.manifest_path = self.cache_dir / self.MANIFEST_NAME
         self.player = player
+        self._lock = threading.RLock()
+        self._stop_calls = 0
         self._entries: dict[str, dict] = {}
         self._decoded: dict[str, AudioData] = {}
         self._load_manifest()
@@ -379,30 +485,32 @@ class CachedPhraseBank:
     # -- persistence -------------------------------------------------------
 
     def _load_manifest(self) -> None:
-        if not self.manifest_path.is_file():
-            self._entries = {}
-            return
-        try:
-            raw = json.loads(self.manifest_path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            raise TTSError(f"invalid phrase-bank manifest: {exc}") from exc
-        if not isinstance(raw, dict) or not isinstance(raw.get("phrases"), dict):
-            raise TTSError("invalid phrase-bank manifest structure")
-        self._entries = dict(raw["phrases"])
+        with self._lock:
+            if not self.manifest_path.is_file():
+                self._entries = {}
+                return
+            try:
+                raw = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise TTSError(f"invalid phrase-bank manifest: {exc}") from exc
+            if not isinstance(raw, dict) or not isinstance(raw.get("phrases"), dict):
+                raise TTSError("invalid phrase-bank manifest structure")
+            self._entries = dict(raw["phrases"])
 
     def _save_manifest(self) -> None:
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        payload = {
-            "version": self.VERSION,
-            "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "phrases": self._entries,
-        }
-        tmp = self.manifest_path.with_suffix(".json.tmp")
-        tmp.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        os.replace(tmp, self.manifest_path)
+        with self._lock:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "version": self.VERSION,
+                "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+                "phrases": self._entries,
+            }
+            tmp = self.manifest_path.with_suffix(".json.tmp")
+            tmp.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True),
+                encoding="utf-8",
+            )
+            os.replace(tmp, self.manifest_path)
 
     @staticmethod
     def filename_for(phrase: str) -> str:
@@ -440,7 +548,7 @@ class CachedPhraseBank:
         dirty = False
         try:
             for text in ordered:
-                existing = self._entries.get(text)
+                existing = self.entry_meta(text)
                 existing_path = self.get(text)
                 if (
                     not overwrite
@@ -470,16 +578,17 @@ class CachedPhraseBank:
                         except OSError:
                             pass
                     raise
-                self._entries[text] = {
-                    "file": final_path.name,
-                    "engine": getattr(result, "engine", "unknown"),
-                    "voice": getattr(result, "voice", ""),
-                    "sample_rate": audio.sample_rate,
-                    "duration_s": round(audio.duration_s, 4),
-                    "size_bytes": final_path.stat().st_size,
-                    "sha256": hashlib.sha256(final_path.read_bytes()).hexdigest(),
-                }
-                self._decoded.pop(text, None)
+                with self._lock:
+                    self._entries[text] = {
+                        "file": final_path.name,
+                        "engine": getattr(result, "engine", "unknown"),
+                        "voice": getattr(result, "voice", ""),
+                        "sample_rate": audio.sample_rate,
+                        "duration_s": round(audio.duration_s, 4),
+                        "size_bytes": final_path.stat().st_size,
+                        "sha256": hashlib.sha256(final_path.read_bytes()).hexdigest(),
+                    }
+                    self._decoded.pop(text, None)
                 synth_latency_ms += float(getattr(result, "latency_ms", 0.0) or 0.0)
                 misses += 1
                 dirty = True
@@ -503,82 +612,95 @@ class CachedPhraseBank:
 
     @property
     def phrases(self) -> tuple[str, ...]:
-        return tuple(self._entries.keys())
+        with self._lock:
+            return tuple(self._entries.keys())
 
     def __contains__(self, phrase: str) -> bool:
         return self.get(phrase) is not None
 
     def get(self, phrase: str) -> Path | None:
-        entry = self._entries.get(phrase)
-        if not isinstance(entry, dict):
-            return None
-        name = entry.get("file")
-        if not isinstance(name, str) or not name:
-            return None
-        path = self.cache_dir / name
-        return path if path.is_file() else None
+        with self._lock:
+            entry = self._entries.get(phrase)
+            if not isinstance(entry, dict):
+                return None
+            name = entry.get("file")
+            if not isinstance(name, str) or not name:
+                return None
+            path = self.cache_dir / name
+            return path if path.is_file() else None
 
     def entry_meta(self, phrase: str) -> dict | None:
-        entry = self._entries.get(phrase)
-        return dict(entry) if isinstance(entry, dict) else None
+        with self._lock:
+            entry = self._entries.get(phrase)
+            return dict(entry) if isinstance(entry, dict) else None
+
+    @property
+    def stop_calls(self) -> int:
+        """Number of bank-level stop attempts (including failed ones)."""
+        with self._lock:
+            return self._stop_calls
 
     def prepare_playback(self, phrase: str) -> PreparedPhrase:
         """Resolve a cached phrase and decode it into memory (no synthesis)."""
-        t0 = time.perf_counter()
-        path = self.get(phrase)
-        if path is None:
-            raise TTSError(
-                f"phrase not cached: {phrase!r}; hot path refuses synthesis"
+        with self._lock:
+            t0 = time.perf_counter()
+            path = self.get(phrase)
+            if path is None:
+                raise TTSError(
+                    f"phrase not cached: {phrase!r}; hot path refuses synthesis"
+                )
+            audio = self._decoded.get(phrase)
+            decoded_hit = audio is not None
+            if audio is None:
+                audio = load_audio(path, target_sample_rate=None)
+                self._decoded[phrase] = audio
+            prepare_ms = (time.perf_counter() - t0) * 1000.0
+            return PreparedPhrase(
+                phrase=phrase,
+                path=path,
+                audio=audio,
+                sample_rate=audio.sample_rate,
+                duration_s=audio.duration_s,
+                decoded_hit=decoded_hit,
+                prepare_ms=round(prepare_ms, 4),
             )
-        audio = self._decoded.get(phrase)
-        decoded_hit = audio is not None
-        if audio is None:
-            audio = load_audio(path, target_sample_rate=None)
-            self._decoded[phrase] = audio
-        prepare_ms = (time.perf_counter() - t0) * 1000.0
-        return PreparedPhrase(
-            phrase=phrase,
-            path=path,
-            audio=audio,
-            sample_rate=audio.sample_rate,
-            duration_s=audio.duration_s,
-            decoded_hit=decoded_hit,
-            prepare_ms=round(prepare_ms, 4),
-        )
 
     def play_phrase(
         self, phrase: str, player: Player | None = None
     ) -> PlaybackResult:
         """Prepare and start non-blocking playback; never synthesizes."""
-        t0 = time.perf_counter()
-        prepared = self.prepare_playback(phrase)
-        t1 = time.perf_counter()
-        active = player or self.player
-        if active is None:
-            raise TTSError("no playback player configured")
-        try:
-            active.play(prepared.path)
-        except Exception as exc:
-            if isinstance(exc, TTSError):
-                raise
-            raise TTSError(f"playback failed: {exc}") from exc
-        t2 = time.perf_counter()
-        return PlaybackResult(
-            phrase=phrase,
-            path=str(prepared.path),
-            decoded_hit=prepared.decoded_hit,
-            prepare_ms=round((t1 - t0) * 1000.0, 4),
-            play_call_ms=round((t2 - t1) * 1000.0, 4),
-            total_ms=round((t2 - t0) * 1000.0, 4),
-            duration_s=round(prepared.duration_s, 4),
-            player=getattr(active, "name", type(active).__name__),
-        )
+        with self._lock:
+            t0 = time.perf_counter()
+            prepared = self.prepare_playback(phrase)
+            t1 = time.perf_counter()
+            active = player or self.player
+            if active is None:
+                raise TTSError("no playback player configured")
+            try:
+                active.play(prepared.path)
+            except Exception as exc:
+                if isinstance(exc, TTSError):
+                    raise
+                raise TTSError(f"playback failed: {exc}") from exc
+            t2 = time.perf_counter()
+            return PlaybackResult(
+                phrase=phrase,
+                path=str(prepared.path),
+                decoded_hit=prepared.decoded_hit,
+                prepare_ms=round((t1 - t0) * 1000.0, 4),
+                play_call_ms=round((t2 - t1) * 1000.0, 4),
+                total_ms=round((t2 - t0) * 1000.0, 4),
+                duration_s=round(prepared.duration_s, 4),
+                player=getattr(active, "name", type(active).__name__),
+            )
 
     def stop(self, player: Player | None = None) -> float:
         """Stop current playback immediately (human 停/取消/别动 path)."""
-        active = player or self.player
-        if active is None:
-            return 0.0
-        t0 = time.perf_counter()
-        active.stop()
-        return round((time.perf_counter() - t0) * 1000.0, 4)
+        with self._lock:
+            self._stop_calls += 1
+            active = player or self.player
+            if active is None:
+                return 0.0
+            t0 = time.perf_counter()
+            active.stop()
+            return round((time.perf_counter() - t0) * 1000.0, 4)

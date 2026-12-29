@@ -1,0 +1,304 @@
+{
+  "bench": "m4g_tts_playback_stop",
+  "milestone": "M4G",
+  "generated_at": "2026-12-30T06:30:09+08:00",
+  "environment": {
+    "timestamp": "2026-12-30T06:30:09+08:00",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "numpy": "2.6.0",
+    "sherpa_onnx": "1.13.8"
+  },
+  "real_microphone_verified": false,
+  "human_hearing_verified": false,
+  "notice": "Synthetic SAPI/tone phrases; fake-player section uses an in-memory player, real-player section is opt-in and reports only PlaySound API call wall times (not physical silence or human hearing). Real microphone remains unverified.",
+  "config": {
+    "phrases": [
+      "干得漂亮",
+      "请确认口令",
+      "当前只识别不执行",
+      "这是一段用于测量停止延迟的较长语音提示，请忽略具体内容。"
+    ],
+    "volume": 60,
+    "real_audio_requested": true,
+    "real_audio_trials": 5,
+    "stop_while_playing_delay_ms": 150.0
+  },
+  "probe": {
+    "winsound_available": true,
+    "sounddevice_available": true,
+    "output_device_count": 13,
+    "default_output_name": "扬声器 (Realtek(R) Audio)",
+    "default_output_index": 4,
+    "sapi_available": true,
+    "sapi_error": null,
+    "real_audio_requested": true,
+    "real_audio_attempted": true,
+    "real_audio_used": true,
+    "real_audio_error": null
+  },
+  "tts_cache": {
+    "engine": "sapi",
+    "phrases": [
+      "干得漂亮",
+      "请确认口令",
+      "当前只识别不执行",
+      "这是一段用于测量停止延迟的较长语音提示，请忽略具体内容。"
+    ],
+    "build": {
+      "hits": 0,
+      "misses": 4,
+      "wall_ms": 3846.323,
+      "synth_latency_ms": 3784.462
+    },
+    "synthesis_ms": {
+      "count": 4,
+      "mean_ms": 946.115,
+      "p50_ms": 944.881,
+      "p95_ms": 977.058,
+      "min_ms": 912.547,
+      "max_ms": 982.152
+    },
+    "manifest_reload_ms": 13.319,
+    "prepare_cold_ms": {
+      "count": 4,
+      "mean_ms": 1.122,
+      "p50_ms": 1.022,
+      "p95_ms": 1.507,
+      "min_ms": 0.851,
+      "max_ms": 1.593
+    },
+    "prepare_warm_ms": {
+      "count": 4,
+      "mean_ms": 0.083,
+      "p50_ms": 0.068,
+      "p95_ms": 0.126,
+      "min_ms": 0.059,
+      "max_ms": 0.136
+    }
+  },
+  "fake_player": {
+    "single_play_then_stop": {
+      "announcement_status": "played",
+      "played": true,
+      "player_playing_before_stop": true,
+      "stop_action": "stop",
+      "sink_stopped": true,
+      "tts_stopped": true,
+      "errors": [],
+      "player_stop_calls": 1,
+      "player_playing_after_stop": false,
+      "play_calls_at_stop": 1,
+      "play_calls_after_stop": 1,
+      "flush_after_stop_count": 0,
+      "play_calls_after_flush": 1,
+      "runtime_stop_path_ms": 0.1145,
+      "pending_after_stop": 0
+    },
+    "queued_two_then_stop": {
+      "enqueue_statuses": [
+        "queued",
+        "queued"
+      ],
+      "queued_before_stop": 2,
+      "queue_cleared": 2,
+      "pending_after_stop": 0,
+      "tts_stopped": true,
+      "sink_stopped": true,
+      "player_stop_calls": 2,
+      "play_calls_before_stop": 1,
+      "play_calls_after_stop": 1,
+      "play_calls_delta": 0,
+      "flush_after_stop_count": 0,
+      "play_calls_after_flush": 1,
+      "runtime_stop_path_ms": 0.0438
+    },
+    "cache_miss": {
+      "announcement_status": "cache_miss",
+      "cache_hit": false,
+      "played": false,
+      "queued": false,
+      "player_play_calls_delta": 0,
+      "bank_direct_error": "phrase not cached: '未缓存的提示音__m4g__'; hot path refuses synthesis",
+      "fail_closed": true
+    },
+    "playback_error": {
+      "announcement_status": "playback_error",
+      "played": false,
+      "error": "playback failed: fake player play failure",
+      "player_play_calls": 0,
+      "player_play_attempts": 1,
+      "stop_after_error_ok": true
+    },
+    "stop_error": {
+      "action": "stop",
+      "sink_stopped": true,
+      "tts_stopped": false,
+      "errors": [
+        "tts_bank.stop: RuntimeError: fake player stop failure"
+      ],
+      "pending_after_stop": 0,
+      "fail_closed": true
+    },
+    "repeated_stop": {
+      "actions": [
+        "stop",
+        "stop"
+      ],
+      "tts_stopped": [
+        true,
+        true
+      ],
+      "sink_stopped": [
+        true,
+        true
+      ],
+      "stop_calls_after": 4,
+      "play_calls_after": 1,
+      "play_calls_delta": 0
+    }
+  },
+  "real_player": {
+    "used": true,
+    "player": "OptInPlayer(WinsoundPlayer)",
+    "error": null,
+    "unarmed_fail_closed": {
+      "status": "playback_error",
+      "played": false,
+      "inner_play_calls": 0,
+      "rejected_by_gate": 1,
+      "ok": true
+    },
+    "short_phrase_play": {
+      "phrase": "干得漂亮",
+      "prepare_ms": 0.1259,
+      "play_call_ms": 8.5386,
+      "player_playing_after_play": true,
+      "bank_stop_ms": 187.41,
+      "winsound_stop_api_ms": 187.3926,
+      "player_playing_after_stop": false
+    },
+    "trials": [
+      {
+        "trial": 1,
+        "play_call_ms": 0.1825,
+        "player_playing_before_stop": true,
+        "runtime_stop_path_ms": 34.7709,
+        "winsound_stop_api_ms": 34.658,
+        "tts_stopped": true,
+        "sink_stopped": true,
+        "queue_cleared": 0,
+        "player_playing_after_stop": false,
+        "play_calls_during_stop": 0,
+        "pending_after_stop": 0
+      },
+      {
+        "trial": 2,
+        "play_call_ms": 0.1806,
+        "player_playing_before_stop": true,
+        "runtime_stop_path_ms": 32.0664,
+        "winsound_stop_api_ms": 31.9638,
+        "tts_stopped": true,
+        "sink_stopped": true,
+        "queue_cleared": 0,
+        "player_playing_after_stop": false,
+        "play_calls_during_stop": 0,
+        "pending_after_stop": 0
+      },
+      {
+        "trial": 3,
+        "play_call_ms": 0.1962,
+        "player_playing_before_stop": true,
+        "runtime_stop_path_ms": 34.9001,
+        "winsound_stop_api_ms": 34.8065,
+        "tts_stopped": true,
+        "sink_stopped": true,
+        "queue_cleared": 0,
+        "player_playing_after_stop": false,
+        "play_calls_during_stop": 0,
+        "pending_after_stop": 0
+      },
+      {
+        "trial": 4,
+        "play_call_ms": 0.1713,
+        "player_playing_before_stop": true,
+        "runtime_stop_path_ms": 35.2685,
+        "winsound_stop_api_ms": 35.1421,
+        "tts_stopped": true,
+        "sink_stopped": true,
+        "queue_cleared": 0,
+        "player_playing_after_stop": false,
+        "play_calls_during_stop": 0,
+        "pending_after_stop": 0
+      },
+      {
+        "trial": 5,
+        "play_call_ms": 0.1941,
+        "player_playing_before_stop": true,
+        "runtime_stop_path_ms": 32.3712,
+        "winsound_stop_api_ms": 32.2787,
+        "tts_stopped": true,
+        "sink_stopped": true,
+        "queue_cleared": 0,
+        "player_playing_after_stop": false,
+        "play_calls_during_stop": 0,
+        "pending_after_stop": 0
+      }
+    ],
+    "stop_while_playing": {
+      "trials": 5,
+      "trials_stopped": 5,
+      "winsound_stop_api_ms": {
+        "count": 5,
+        "mean_ms": 33.77,
+        "p50_ms": 34.658,
+        "p95_ms": 35.075,
+        "min_ms": 31.964,
+        "max_ms": 35.142
+      },
+      "runtime_stop_path_ms": {
+        "count": 5,
+        "mean_ms": 33.875,
+        "p50_ms": 34.771,
+        "p95_ms": 35.195,
+        "min_ms": 32.066,
+        "max_ms": 35.269
+      },
+      "play_call_ms": {
+        "count": 5,
+        "mean_ms": 0.185,
+        "p50_ms": 0.182,
+        "p95_ms": 0.196,
+        "min_ms": 0.171,
+        "max_ms": 0.196
+      },
+      "all_playing_false_after_stop": true,
+      "play_calls_during_stop_total": 0,
+      "queue_residue_after_stop": 0
+    },
+    "queued_two_then_stop": {
+      "enqueue_statuses": [
+        "queued",
+        "queued"
+      ],
+      "flushed_first_status": "played",
+      "playing_before_stop": true,
+      "queue_cleared": 1,
+      "pending_after_stop": 0,
+      "tts_stopped": true,
+      "player_playing_after_stop": false,
+      "flush_after_stop_count": 0,
+      "play_calls_after_stop": 0
+    },
+    "shutdown": {
+      "armed_after": false,
+      "playing_after": false,
+      "inner_stop_calls": 8
+    },
+    "silence_restored": true,
+    "post_shutdown_play_blocked": true
+  }
+}
