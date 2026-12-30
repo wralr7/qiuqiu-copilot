@@ -40,11 +40,11 @@
 - **M5A replay annotation toolkit (`cac4657`):** offline E5/E7 stage model (`PREP/S1/S2/S3/FEED/MERGE/RESULT/ABORT`), strict sensitive-field rejection, explicit-PTS event alignment, template/validate/compare CLI, two-annotator agreement (≤2-frame boundaries, ≥80% stage sequence, integer exact) and fail-closed invalid/unsafe inputs; 153 tests, full core 1091 passed/2 skipped, ruff passed; no device/network/actions, does not verify any technique.
 - **M5B situation reporter (`00caafc`):** offline deterministic Chinese report from fresh `WorldSnapshot` only; stale/future/unknown/low-confidence fail-closed without entity claims; counts visible entities only (`>=` confidence), ignores low-confidence/no-cell/unknown kind; eight-direction/distance only when explicit position space+dims, no UID/nickname leak, no LLM/device/network/actions; 27 tests, full core 1125 passed/2 skipped, ruff passed.
 - **M3Q live WorldSnapshot probe (`363ceb0`):** real read-only clean E0 12s latest-frame stream → `VisionSnapshotAdapter`; 357 expected/snapshots (0 missing), 158 accepted lobby (all entities empty, provider vision, unverified, mode unknown, stale false), 199 scheduler-skipped → UNKNOWN+stale fail-closed, all 199 after accepted fail-closed, 0 violations/errors, snapshot generation p95 0.122ms; zero touch/control socket/match, one 12s run, no entity/HUD/mode/profile/downstream control.
+- **M5C voice situation report (`9f3b316`):** `VoiceRuntime` optional `situation_provider/config`; `report_situation` stays planned/non-executable, returns M5B deterministic text for fresh snapshot or M5B fail-closed stale/unknown/low-confidence text; missing/None/raising/invalid provider returns fixed safe unavailable text; no dispatch/LLM/network/device, `announcement=None` (dynamic text not TTS-played), no old generic phrase; stop still preempts without calling provider; 20 tests, voice full 1147 passed, ruff passed.
 
 ## Active cards
 
-- `docs/tasks/M5C-voice-situation-report.md` — voice worker, PC only: wire `report_situation` to M5B reporter as read-only info; fail-closed provider/stale, no actions/LLM/network.
-- Core and device workers idle after merging M5B/M3Q/M5A.
+- None. Device/core/voice workers idle after merging M5C/M5B/M5A/M3Q; all worktrees synced to `main`.
 - **Blocked on user-owned prerequisites:**
   - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
   - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
@@ -53,7 +53,7 @@
 ## Lead-verified checks
 
 - On final `main` after M3O merge (`c935dd1` + STATE update): full pytest **938 passed, 2 skipped**; `ruff check src tests tools` **All checks passed**; `validate_terms.py` OK (54 terms, 105/105, 28 cards); `validate_settings.py` OK (35 settings, 48/48, 7 start).
-- On final `main` after M5A/M3Q merges: full pytest **1098 passed, 2 skipped**; ruff **All checks passed**; CLI `template/validate/compare` present. On M5A commit `cac4657`: core full pytest 1091 passed/2 skipped; on M3Q `363ceb0`: device tests 144 passed, vision tests 219 passed; ignored M3Q JSON verified status ok, counts 357 snapshots / 158 accepted / 199 rejected / 0 missing / 0 violations, entities_nonempty_count 0.
+- On final `main` after M5C/M5B/M5A/M3Q merges: full pytest **1145 passed, 2 skipped**; ruff **All checks passed**; M5A CLI `template/validate/compare` present; M5B 27 tests; M5C 20 tests; ignored M3Q JSON verified status ok, counts 357 snapshots / 158 accepted / 199 rejected / 0 missing / 0 violations, entities_nonempty_count 0.
 - Real-device evidence verified from ignored JSON: M4H `tutorial_done=true`, macro `TUTORIAL_DONE`, 3 verify rounds, 33 paired touches, cleanup empty; M3O `status=ok`, 161 accepted lobby, 196 scheduler skips, 0 errors, clean session.
 - M4G `tts_stop_bench.json` real_player.used=true, 5 trials, `real_microphone_verified=false`, `human_hearing_verified=false`; M4I `acoustic_loopback.json` real hardware accessed, default-gain loopback verified=false, e6_status blocked; M3N bench 237 real frames, 0 mismatches, 6.42× p50 speedup.
 - Worktrees: device `feat/m2-device`, core `feat/m2-core`, voice `feat/m2-voice`; all merged work is fast-forwarded/synced before follow-ups.
@@ -65,5 +65,6 @@
 - Cross-spit tutorial reached only action triggers (0/3 completion); higher cooperative tutorials are locked by real-match ratings.
 - Real microphone/noise/distance: physical default mic path captured only faint energy and 0/5 VAD segments at default gain; gain-assisted results unstable; system stereo-mix loopback is non-acoustic diagnostic only; E6 blocked.
 - Screen-state classifier remains page-level clean-E0 smoke (1920×1080/runtime-bound), no entity/HUD/UID/coordinates/mode; live scrcpy stream only read-only lobby; no control integration.
+- M5B/M5C situation reporting currently receives no production entity/mode provider; `WorldSnapshot` from real read-only probe has `entities=[]`/`mode=unknown`, dynamic report text is not TTS-played.
 - Advanced terms (钩球/勾球, 外包, 弓箭 etc.) remain community hypotheses with conflicting definitions; no tested high-level match macro.
 - M5 advanced moves and M6 live 巨星大逃杀 remain gated behind real-match authorization, higher-rating unlocks, and controlled experiments; no match/real-game input has been performed.
