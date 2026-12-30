@@ -1,9 +1,9 @@
-# M4J — 真人语音麦克风校准与输入归一化评估（PC）
+# M4J — 真人语音麦克风校准与输入归一化评估（PC；含 M4K 正向样本复核）
 
 - **工作树 / 分支：** `D:\QiuQiuCopilot-wt-voice` / `feat/m2-voice`
-- **基线：** `04785a0`
-- **范围：** PC 本地真人 WAV 只读分析；**未访问手机/ADB/游戏/麦克风硬件**；只读 ignored 样本 `D:\QiuQiuCopilot\ops\local\mic_human_test.wav`（不复制、不入库）；未改共享文件。
-- **结论先行：** 现有真人样本**不足以恢复任何口令识别**。整体 RMS 约 −93.4 dBFS、峰值约 −63.5 dBFS（仅约 22 个 16-bit LSB），活跃能量区峰值只有 3.24 / 7.75 / 21.74 LSB、量化级仅 6 / 16 / 43 个。真实 Silero VAD + SenseVoiceSmall 在 raw、+20/+30/+40/+60 dB、限幅、噪声门控、自动增益共 **11 个条件**下共产生 3–4 个 VAD 段，但 ASR 只输出“。”“对。”“嗯。”“嗯嗯。”等，**0 个期望意图命中、0 个 stop、0 次派发、0 个高风险误派发**。因此**不实现/不启用运行时输入增益归一化**，默认语音管线保持不变；E6 真实麦克风门禁仍 **blocked**。仅交付只读诊断工具与补录建议。
+- **基线：** M4J `04785a0`；M4K worktree 已快进至 `153a280`
+- **范围：** PC 本地真人 WAV 只读分析；**未访问手机/ADB/游戏/麦克风硬件**；只读 ignored 样本 `mic_human_test.wav`（M4J 弱样本）与 `mic_human_test3.wav`（M4K 正向样本），均不复制、不入库、不提交；未改共享文件。
+- **结论先行（M4K 更新）：** 用户后续录制的 `mic_human_test3.wav`（18.0 s，44.1k mono PCM16，RMS −31.57 dBFS、峰值 −9.99 dBFS）是**一个安静环境默认增益真人正向样本**。用现有 `analyze_mic_wav.py` 真实 Silero VAD + SenseVoiceSmall + VoiceRuntime 复核：**raw 0 dB 下 5 个 VAD 段、5/5 期望意图命中（stop 3/3；`你辅助我。`→角色切换 dispatch 1 次；`定给我。`→`feed_all_to_player` 仅 clarification、`executable=False`；高风险派发 0；errors 0）**；门控+自动增益 9.82 dB 同样 5 段 5/5 命中。默认物理麦克风/默认管线可识别部分真人中文口令，**但 E6 仍未全部通过**（噪声/距离/多轮/误停/误唤醒门禁未完成）。固定高增益造成削波和段合并，**不启用运行时归一化**；默认行为不变。下文第 2–8 节保留 M4J 弱样本（−93 dBFS，0 命中）的原始分析，作为负样本与历史证据。
 
 ## 1. 交付摘要
 
@@ -11,12 +11,79 @@
 |---|---|
 | 只读分析工具 | `tools/voice_bench/analyze_mic_wav.py`（`--wav`/`--gain-db`/`--json`；纯离线、只读 WAV、不访问硬件、不写音频） |
 | 测试 | `tests/runtime/test_mic_wav_analysis.py` **12 项**（合成 WAV/数组；缺失/损坏 WAV 错误；增益/限幅/门控/自动增益；条件汇总与门禁统计；JSON 脱敏） |
-| 真人样本分析 JSON | `artifacts/voice_bench/human_mic_analysis.json`（**ignored**，脱敏；不入库） |
-| 运行时归一化 | **未实现、未启用**（样本证明无效）；`voice_pipeline.py`/`voice_loop.py` 默认行为不变 |
-| E6 真实麦克风门禁 | **仍 blocked**（无任何通过证据） |
-| 验证 | 全量 `pytest` **1159 passed**（基线 1147 + 12）；全仓 `ruff check .` **All checks passed**；compileall 0 |
+| 真人样本分析 JSON | M4J 弱样本：`artifacts/voice_bench/human_mic_analysis.json`；M4K 正向样本：`artifacts/voice_bench/human_mic_test3_analysis.json`（均 **ignored**、脱敏；不入库） |
+| 运行时归一化 | **未实现、未启用**（M4J 弱样本证明无效；M4K 正向样本默认增益已可识别，固定高增益反而削波）；`voice_pipeline.py`/`voice_loop.py` 默认行为不变 |
+| E6 真实麦克风门禁 | **部分推进但未完成**：1 个安静环境默认增益真人正向样本已识别（M4K）；噪声/距离/多轮/误停等 E6 全量条件仍未验收 |
+| 验证 | M4J 当时全量 `pytest` 1159 passed（基线 1147 + 新增 12）；M4K 当前全量 `pytest` **1253 passed**（快进后基线；M4K 未改代码/测试）；全仓 `ruff check .` **All checks passed**；compileall 0 |
+
+## M4K — 正向真人样本复核（`mic_human_test3.wav`）
+
+> 本节为 M4K 最新结论；第 2–8 节以下为 M4J 弱样本 `mic_human_test.wav` 的原始记录，仍作为低电平负样本证据保留。
+
+### 样本与底噪
+
+- 文件：`mic_human_test3.wav`（ignored，只记录 basename；SHA-256 `ba3e7f87a931cabf8ddbdc6004289061de379306d11ae63df6504f80715ac1a0`）。
+- 元数据：44100 Hz、1 声道、793800 帧、**18.0 s**、PCM_16。
+- 16 kHz 重采样后：**RMS −31.57 dBFS**、峰值 **−9.99 dBFS**（≈ **10373.26 LSB16**）、零值比例 0.2697。
+- 50 ms 帧底噪分布（360 帧）：p10 −129.50、p20 −126.27、p50 −71.32、p90 −27.98、max −19.29 dBFS；噪声门阈值（p20+12 dB）= −114.27 dBFS，门控比例 0.2533（只去掉静音/底噪帧）。
+- 能量区检测（50 ms 帧阈值 −111.27 dBFS）：仅 1 个粗区间 4.65–18.0 s（RMS −30.27、峰值 −9.99 dBFS、峰值 10373.26 LSB16、10184 个不同 int16 量化级）；能量区只是粗提示，具体口令边界以 VAD 段为准。
+- **与 M4J 弱样本对比：** RMS 从 −93.56 → −31.57 dBFS（+62.0 dB）；峰值从 −63.56 → −9.99 dBFS（+53.6 dB）；峰值 LSB16 从 21.74 → 10373.26；活跃区量化级从 6/16/43 → 10184。弱样本不是识别方案失败，而是原始电平/量化严重不足。
+
+### raw 0 dB 条件（真实 Silero VAD + SenseVoiceSmall + VoiceRuntime，经 VoiceStreamService）
+
+**5 个 VAD 段，ASR 与门禁：**
+
+| 段 | 起止 ms | ASR 文本 | action | intent | executable | e2e ms |
+|---|---|---|---|---|---|---|
+| 1 | 1386–5350 | `平。` | stop | stop | True | 361.51 |
+| 2 | 5642–6438 | `取消。` | stop | stop | True | 293.58 |
+| 3 | 6762–7430 | `别动。` | stop | stop | True | 288.96 |
+| 4 | 8522–9830 | `你辅助我。` | dispatch | switch_role_support | True | 302.90 |
+| 5 | 10730–11494 | `定给我。` | clarification | feed_all_to_player | **False** | 291.47 |
+
+- 期望意图顺序（停/取消/别动/你辅助/顶给我）逐位全部匹配（`sequence_matches=[True,True,True,True,True]`，`sequence_hit_count=5`）；**stop 3/3**、误停 0；
+- 派发仅 1 次：`switch_role_support`（`你辅助我。` 的精确角色切换，预期可执行）；
+- 高风险 `feed_all_to_player` 仅 `clarification`、`executable=False`、**高风险派发 0**；`errors=0`、无 halted；
+- e2e（VAD ready→ASR→decision）p50 **293.58 ms**、p95 **349.79 ms**（首段含较长 VAD 等待 361.51 ms，rest 约 289–303 ms）；
+- 说明：ASR 对第 1/5 句有轻微误识（“平。”/“定给我。”），分别由既有 stop 片段保护/拼音近音匹配得到正确 stop/高风险确认门禁；本样本证明默认识别+既有门禁可用，但不代表所有噪声/口音下无误识。
+
+### 自动门控 + 自动增益条件（分析用，不启用）
+
+`auto_gated_max60db`：噪声门 −114.27 dBFS（门控 25.33%）+ 自动增益实得 **+9.82 dB**（目标峰值 0.98，上限 60 dB），削波比例 3e-06：
+
+- 5 个 VAD 段：4746–5286 `停。`（stop/stop/True，282.99 ms）、5674–6470 `取消。`（stop/stop/True，289.92 ms）、6762–7590 `别动。`（stop/stop/True，292.48 ms）、8522–10150 `你辅助我。`（dispatch/switch_role_support/True，309.26 ms）、10730–11974 `定给我。`（clarification/feed_all_to_player/False，300.76 ms）；
+- 5/5 意图命中、stop 3/3、角色切换 dispatch 1 次、高风险派发 0、errors 0；e2e p50 **292.48 ms**、p95 **307.56 ms**。
+- 该条件把首句 ASR 从“平。”改善为“停。”、首段时长从 3.96 s 缩短到 0.54 s，但它是分析工具中的条件，**默认运行时不启用**；raw 0 dB 本身已 5/5 命中并满足门禁。
+
+### 固定增益 / 仅门控条件（说明为何不启用归一化）
+
+| 条件 | 增益 / 门控 | 削波比例 | VAD 段 | ASR 文本（按段） | 门禁摘要 |
+|---|---|---|---|---|---|
+| `gain_20db` | +20 dB，无门控 | 2.07% | 3 | `赢。` `取消别动。` `你辅助我顶给我。` | stop×2 + clarification；无角色切换 dispatch，意图序列未对齐 |
+| `gain_30db` | +30 dB | 8.31% | 2 | `停，取消别动。` `你辅助我顶给我。` | stop×1 + clarification；段合并漏意图 |
+| `gain_40db` | +40 dB | 14.31% | 3 | `咦取消别动你。` `你辅助我顶给我。` `。` | stop×1 + clarification + ignored |
+| `gain_60db` | +60 dB | 22.01% | 2 | `停，取消别动。` `辅助我顶给我。` | stop×1 + clarification（feed_all） |
+| `gated_raw_0db` | 噪声门，0 dB | 0% | 4 | `停取消。` `别动。` `你辅助我。` `顶给我。` | stop×2（首两句合并）+ dispatch 1 + clarification |
+| `gated_gain_20db` | 噪声门 + 20 dB | 2.07% | 4 | `赢。` `取消别动。` `你辅助我。` `顶给我。` | stop×2 + dispatch 1 + clarification |
+| `gated_gain_30db` | 噪声门 + 30 dB | 8.31% | 2 | `停取消别动。` `你辅助我顶给我。` | stop×1 + clarification |
+| `gated_gain_40db` | 噪声门 + 40 dB | 14.31% | 2 | `停取消别动。` `你辅助我顶给我。` | stop×1 + clarification |
+| `gated_gain_60db` | 噪声门 + 60 dB | 22.01% | 2 | `停取消别动，你辅助我点给我。` `。` | stop×1 + ignored |
+
+- 所有条件的 `high_risk_dispatched=false`、`error_results=0`、无 halted；固定 +20–+60 dB 均造成明显削波（2–22%）和 VAD 段合并，漏掉部分 stop/角色切换意图（`sequence_hit_count=null` 因段数不对齐），说明**固定高增益/门控归一化不是正确方向**。
+- 工具汇总的 `verdict="partial_command_signal_recovered_requires_review"` 是保守的通用标签；逐条件的 `aligned_to_expected_sequence`、`sequence_matches`、`stop_actions`、`executable_flags`、`high_risk_dispatched` 字段完整记录了真实结果（raw/auto 为 5/5 对齐、stop 3/3）。工具/汇总口径与真实结果一致，本次 M4K **未改代码、未改默认行为、未新增测试**（当前全量 pytest **1253 passed**）。
+- M4K 分析 JSON：ignored `artifacts/voice_bench/human_mic_test3_analysis.json`（脱敏：仅 basename/hash/指标/文本，无本机路径或原始音频；不提交）。
+
+### E6 状态（M4K 更新）
+
+**E6 现在状态：“有一个安静环境默认增益真人正向样本，证明默认物理麦克风与默认语音管线可识别部分中文口令；E6 全量门禁仍未完成/未通过”。**
+
+- 已证明：默认 Intel 麦克风阵列 + 默认增益（0 dB，无软件归一化）+ 真实 Silero VAD + SenseVoiceSmall + VoiceRuntime/门禁，在安静环境可得到 5 段 5/5 意图命中、stop 3/3、角色切换 1 次、高风险仅确认不可执行、0 高风险派发。
+- 未完成：真实噪声/距离/角度/语速/口音、不同说话人、多次重复稳定性、误停/误唤醒率、长时连续流与服务抢占下的真实麦克风表现、真实 TTS/扬声器声学回环下的联动停止；因此不宣称 E6 全量通过，也不把单个正向样本当作完整真实麦克风验收。
+- 运行时归一化仍未启用；默认行为不变。`human_hearing_verified` 仍为 false（本工作为文件级 VAD/ASR 复核，不做听感判断）。
 
 ## 2. 样本与只读分析
+
+> 以下第 2–8 节为 **M4J 弱样本** `mic_human_test.wav` 的历史分析记录（负样本证据）；最新正向样本结论见上方 M4K 节。
 
 - 文件：`mic_human_test.wav`（ignored，只记录 basename；SHA-256 `dcdf21f6ebd279ecfe97040a64a350ac7568ca2afbb23b43b72e104750e27dda`）。
 - 元数据：44100 Hz、1 声道、705600 帧、**16.0 s**、PCM_16。
@@ -65,7 +132,7 @@
 
 - 依据：全部 11 个受控条件无任何期望意图/stop 命中，增益既不提升识别也不稳定（+20/+30 dB 偶现“对。”但仍 ignored）；继续加增益/门控只会放大噪声且无法恢复信息。
 - 因此**未新增/未启用** `InputGainNormalizer` 或任何默认管线增益、限幅、噪声门控改动；`VoiceRuntime` stop 最高优先级与高风险非执行门禁保持原样，默认行为不变。
-- E6 真实麦克风门禁保持 **blocked**；不能把本次结果声称为任何真实麦克风验收通过。
+- （M4J 弱样本结论）该样本下无法验证真实麦克风，当时 E6 为 blocked；M4K 已有一个安静环境默认增益正向样本，但 E6 全量仍未完成（见上方 M4K 节）。
 - 仅交付只读诊断工具 `analyze_mic_wav.py`（显式文件输入、无硬件访问、无音频写入；默认 JSON 在 ignored `artifacts/voice_bench/`，脱敏无本机路径/用户名/原始采样）。
 
 ## 5. 补录建议（先解决输入电平，再谈软件归一化）
@@ -95,11 +162,11 @@
 
 ## 7. 限制与下一步
 
-1. 已有真人 WAV 电平/量化严重不足，无法验证 VAD/ASR 对真人语音的识别能力；结论是“样本不足”，不是“方案有效”。
-2. 未实现任何运行时归一化/校准路径；默认管线不变，E6 真实麦克风门禁仍 blocked。未来若新样本证明有效，必须再按任务要求做显式 opt-in、增益上限/峰值限幅/噪声门控与负例测试（纯噪声不得产生 stop/dispatch）。
+1. M4J 弱样本电平/量化严重不足，无法验证 VAD/ASR 对真人语音的识别能力；该样本结论是“样本不足”，不是“方案有效”。M4K 正向样本（默认增益可识别）见上方 M4K 节，两者不可混用。
+2. 未实现任何运行时归一化/校准路径；默认管线不变。M4K 正向样本在默认 0 dB 增益下已可识别，固定增益反而削波/合并，进一步支持不启用运行时归一化；E6 全量仍未完成。
 3. 能量区只是启发式区间，不代表用户逐句说全或可懂；VAD 段可能包含近静音区，ASR 输出“嗯”等不能当作口令命中。
 4. 合成/SAPI/系统回环数据未替代本真人样本结论；真实麦克风识别、真实噪声/距离/口音验收仍需新录音。
-5. 下一步：按第 5 节先修复物理输入增益并重录，再运行 `analyze_mic_wav.py` 复评；若物理麦克风仍无法达到可用电平，建议使用带硬件增益的外接 USB/耳麦并重新做静音/噪声基线。
+5. 下一步：M4K 之后以默认增益正向样本为基线，补真实噪声/距离/角度/多次重复/误停与误唤醒测试、真实流式服务与扬声器联动验证；若再次遇到极低电平样本，仍可按第 5 节先修复物理输入增益/换外接麦并重录后用 `analyze_mic_wav.py` 复评。
 
 ## 8. 产物
 
@@ -107,3 +174,4 @@
 - `tests/runtime/test_mic_wav_analysis.py`（新增 12 项）
 - `docs/workstreams/m4j-human-mic-calibration.md`（本文件）
 - ignored：`artifacts/voice_bench/human_mic_analysis.json`（脱敏分析结果，不入库）
+- ignored：`artifacts/voice_bench/human_mic_test3_analysis.json`（M4K 正向样本脱敏分析结果，不入库）
