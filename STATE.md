@@ -58,6 +58,7 @@
 ## Active cards
 
 - `docs/tasks/M6I-phone-classic-control.md` — device worker, physical phone test alt: first HUD-gated basic move/stop in phone classic mode using M6G/M6H; no split/spit/feed/attack.
+- `docs/tasks/M3R-joystick-failure-analysis.md` — queued backlog (device worker): quantitative joystick/settings root-cause analysis for 三角侧合/旋转合球 (and other failed attempts), one-variable controlled retests, settings restoration.
 - Core/voice workers idle after merging M6H/M4L; phone hook packages disabled-user; phone stays logged into test account.
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
 - **Still blocked:** E6 full real-microphone acceptance (one good human sample now recovered; still need noise/distance/multi-trial validation); phone classic live movement awaiting M6I; 三角侧合/旋转合球 tutorials only 1/3 each; fancy tutorials unlocked but not calibrated.
