@@ -1,0 +1,188 @@
+{
+  "benchmark": "M6B-match-state-classifier",
+  "generated_at_utc": "2026-12-30T04:42:36.362015+00:00",
+  "host": {
+    "platform": "Windows",
+    "python": "3.14.10",
+    "numpy": "2.6.0",
+    "av": "19.1.0"
+  },
+  "source": {
+    "kind": "ignored_m6a_run3_h264",
+    "width": 1920,
+    "height": 1080,
+    "decoded_frames": 1774,
+    "raw_media_committed": false
+  },
+  "config": {
+    "min_confidence": 0.6,
+    "min_hud_border_green": 0.25,
+    "min_hud_interior_dark_green": 0.5,
+    "min_hud_shield_white": 0.02,
+    "min_hud_mic_white": 0.05,
+    "min_result_title_white": 0.12,
+    "min_result_gold": 0.005,
+    "min_result_dark_green": 0.5,
+    "min_other_full_green": 0.5
+  },
+  "labeling": {
+    "source": "M6A video_timeline.json events with +/-1 frame boundary audit",
+    "event_ms": {
+      "queue_screen_visible": 8522.7,
+      "queue_to_loading_transition": 12054.9,
+      "match_hud_first_visible": 13193.5,
+      "result_overlay_onset": 33780.2,
+      "result_screen_stable": 34630.6
+    },
+    "boundary_indices": {
+      "first_hud_frame": 346,
+      "first_hud_elapsed_ms": 13193.386,
+      "first_result_frame": 953,
+      "first_result_elapsed_ms": 33780.167,
+      "first_stable_result_frame": 977,
+      "first_queue_frame": 225,
+      "first_loading_frame": 327
+    },
+    "audited_label_counts": {
+      "other": 346,
+      "hud": 607,
+      "result": 821,
+      "total": 1774
+    },
+    "m6a_documented_hud_frames": 606,
+    "hud_core_606_frames": 606,
+    "boundary_note": "The rounded M6A timeline yields 606 core HUD frames (347..952) and is documented as 606; visual boundary audit includes the first HUD frame 346 (header elapsed 13193.386 ms) which is 0.114 ms before the rounded event time, giving 607 visual HUD frames. Frame 953 is the result-overlay onset and is counted as result, not HUD. Both core-606 and visual-607 results are reported."
+  },
+  "overall": {
+    "frames": 1774,
+    "state_counts": {
+      "in_match_hud": 607,
+      "loading_or_menu": 130,
+      "result_or_overlay": 821,
+      "unknown": 216
+    },
+    "reason_counts": {
+      "hud_layout_matched": 607,
+      "no_rule_matched": 216,
+      "queue_or_menu_matched": 130,
+      "result_panel_matched": 821
+    },
+    "confusion": {
+      "other": {
+        "loading_or_menu": 130,
+        "unknown": 216
+      },
+      "hud": {
+        "in_match_hud": 607
+      },
+      "result": {
+        "result_or_overlay": 821
+      }
+    }
+  },
+  "metrics": {
+    "hud_visual_frames": 607,
+    "hud_accepted": 607,
+    "hud_accept_rate": 1.0,
+    "hud_core_606_frames": 606,
+    "hud_core_606_accepted": 606,
+    "hud_core_606_accept_rate": 1.0,
+    "result_frames": 821,
+    "result_detected_as_result": 821,
+    "result_detected_as_result_rate": 1.0,
+    "false_hud_on_result": 0,
+    "other_frames": 346,
+    "false_hud_on_other": 0,
+    "hud_confidence": {
+      "min": 0.6602,
+      "mean": 0.6681,
+      "max": 0.6733
+    },
+    "result_confidence": {
+      "min": 0.6282,
+      "mean": 0.6365,
+      "max": 0.649
+    }
+  },
+  "segments": {
+    "other_before_queue": {
+      "frames": 225,
+      "states": {
+        "loading_or_menu": 28,
+        "unknown": 197
+      },
+      "reasons": {
+        "no_rule_matched": 197,
+        "queue_or_menu_matched": 28
+      }
+    },
+    "other_queue": {
+      "frames": 102,
+      "states": {
+        "loading_or_menu": 102
+      },
+      "reasons": {
+        "queue_or_menu_matched": 102
+      }
+    },
+    "other_loading": {
+      "frames": 19,
+      "states": {
+        "unknown": 19
+      },
+      "reasons": {
+        "no_rule_matched": 19
+      }
+    },
+    "hud": {
+      "frames": 607,
+      "states": {
+        "in_match_hud": 607
+      },
+      "reasons": {
+        "hud_layout_matched": 607
+      }
+    },
+    "hud_core_606": {
+      "frames": 606,
+      "states": {
+        "in_match_hud": 606
+      },
+      "reasons": {
+        "hud_layout_matched": 606
+      }
+    },
+    "result_overlay": {
+      "frames": 24,
+      "states": {
+        "result_or_overlay": 24
+      },
+      "reasons": {
+        "result_panel_matched": 24
+      }
+    },
+    "result_stable": {
+      "frames": 797,
+      "states": {
+        "result_or_overlay": 797
+      },
+      "reasons": {
+        "result_panel_matched": 797
+      }
+    }
+  },
+  "latency_ms": {
+    "count": 1774,
+    "min_ms": 3.82,
+    "p50_ms": 6.73,
+    "p95_ms": 27.89,
+    "max_ms": 35.83,
+    "mean_ms": 10.06
+  },
+  "limits": [
+    "Only one short real match (single-player 极限大逃杀 迷雾危机, 20.6 s HUD, one skin/theme).",
+    "Fixed 1920x1080 / 0 rotation / clean E0 runtime observations; other resolutions, skins, themes, modes or versions are not validated.",
+    "Rules are conservative; unknown for frames without a matched signature is intentional fail-closed behavior.",
+    "Classifier only reports HUD/result/other state; it does not detect entities, players, UID, coordinates, mode or actions."
+  ]
+}
