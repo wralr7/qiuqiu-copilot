@@ -12,6 +12,8 @@ Build an AI teammate that plays its own 《球球大作战》 account alongside 
    - User supplied a test account whose training-camp functions are all unlocked (credentials only in private conversation; never write credentials into repository, logs, reports, or screenshots); rank-grind via real matches is not required for training-camp unlocks.
    - For every failed input/operation, record and analyze quantitative causes: joystick angle/drag distance/joystick size or radius, plus relevant game settings (joystick region/size/sensitivity/response speed/anti-mistouch, split trigger/damping, merge animation, frame rate, virtual cursor, custom keys). Record actual settings, change one variable at a time for controlled retests, and restore any changed settings afterward; never report only a bare failure.
    - **Training-camp mastery before live play (user direction 2026-12-30):** pause real-match input; first tune settings and learn correct fixed-joystick base movement, spit, split, stop and all training-camp tutorials on the unlocked test account. Only after training-camp passes proceed to two-AI teaming (provided account + phone account) and self-created team rooms for AI-AI cooperation.
+   - **Direct internal control preferred (user direction 2026-12-30):** stop treating vision/touch as the primary controller. Prefer game-internal joystick/state fields or direct function hooks/calls; vision/screenshots are only validation and safety gates. Use GitHub/local open-source research as reference only; do not copy unlicensed code/binaries into this repository.
+   - **Retry inside the tutorial (user direction 2026-12-30):** when a training-camp attempt fails, automatically tap `再玩一次`/restart the current tutorial and keep retrying; do not quit the game or leave the tutorial after one failure.
 
 Never start game control training while the current task card is still a research task. Research may propose experiments; it must not silently turn them into live actions.
 
@@ -37,6 +39,7 @@ Do not re-read the full conversation or all research documents unless a conflict
 
 - Read `docs/research/reuse-register.md` before duplicating prior work. Reuse original algorithms, tests, formulas and proven interaction lessons from the user's `锁球功能开发` and `pojia` sessions.
 - Do not copy patched third-party binaries, `libmodmenu`, TianShu/aaa archives, remote-variable dumps, bypass patches or unlicensed code into this repository.
+- Research clones under ignored `ops/local/research/` are read-only reference material; their exact patterns/offsets may be cited after independent verification, but no third-party source or binary is committed without a clear compatible license.
 - Historical offsets and tests were measured on older builds (for example 19.3.3). Treat every internal address, profile constant and coordinate as version-bound until verified on 19.6.0 in the current environment.
 - Record any copied or adapted source file in `docs/provenance.md`.
 
