@@ -19,6 +19,12 @@ Safety contract:
   synthesis, network or LLM calls.
 * Per-phrase cooldown, global minimum interval, queued-duplicate detection and
   a bounded queue prevent announcement spam.
+* ``report_situation`` is read-only: an optional ``situation_provider`` is
+  consulted for the current ``WorldSnapshot`` and M5B's deterministic
+  ``SituationReporter`` renders the reply text with the utterance ``now_ms``.
+  Missing/failing/invalid providers and M5B fail-closed snapshots yield safe
+  read-only Chinese text only; the command never dispatches, never announces
+  the generic non-executable phrase, and never calls an LLM or network.
 
 The runtime is synchronous and owns no game input. Routing, announcement and
 stop entry points are serialized by an internal ``RLock`` so a service stop
@@ -30,7 +36,7 @@ from __future__ import annotations
 
 import threading
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -38,11 +44,15 @@ from typing import Protocol, runtime_checkable
 
 import numpy as np
 
+from qiuqiu.planning.situation_report import (
+    SituationReportConfig,
+    SituationReporter,
+)
 from qiuqiu.skills.spec import TechniqueLibrary
 from qiuqiu.speech.asr_engine import ASRResult
 from qiuqiu.speech.intents import IntentDecision, IntentParser, IntentStatus
 from qiuqiu.speech.tts_engine import PlaybackResult, Player
-from qiuqiu.world.models import CommandEnvelope, CommandSource
+from qiuqiu.world.models import CommandEnvelope, CommandSource, WorldSnapshot
 
 __all__ = [
     "AnnouncementResult",
@@ -59,6 +69,13 @@ __all__ = [
 
 class VoiceRuntimeError(RuntimeError):
     """Raised for invalid runtime configuration or missing ASR wiring."""
+
+
+SITUATION_NO_PROVIDER_TEXT = "未接入视觉快照，无法报点。"
+SITUATION_NO_SNAPSHOT_TEXT = "无可用视觉快照，无法报点。"
+SITUATION_PROVIDER_ERROR_TEXT = "视觉快照不可用，无法报点。"
+SITUATION_INVALID_SNAPSHOT_TEXT = "视觉快照无效，无法报点。"
+SITUATION_REPORT_ERROR_TEXT = "无法生成局势播报，请稍后再试。"
 
 
 @runtime_checkable
@@ -190,6 +207,8 @@ class VoiceRuntime:
         max_queue: int = 8,
         command_deadline_ms: int = 1500,
         source: CommandSource = CommandSource.VOICE,
+        situation_provider: Callable[[], WorldSnapshot | None] | None = None,
+        situation_config: SituationReportConfig | None = None,
     ) -> None:
         self._tts_bank = tts_bank
         self._sink = sink
@@ -211,6 +230,10 @@ class VoiceRuntime:
         if not isinstance(source, CommandSource):
             raise TypeError("source must be a CommandSource")
         self._source = source
+        if situation_provider is not None and not callable(situation_provider):
+            raise TypeError("situation_provider must be callable or None")
+        self._situation_provider = situation_provider
+        self._situation_reporter = SituationReporter(situation_config)
 
         # Serializes transcript routing, announcement queue mutations and the
         # stop path across threads (e.g. a service stop racing an announcement).
@@ -232,6 +255,14 @@ class VoiceRuntime:
     @property
     def player(self) -> Player | None:
         return self._player
+
+    @property
+    def situation_provider(self) -> Callable[[], WorldSnapshot | None] | None:
+        return self._situation_provider
+
+    @property
+    def situation_config(self) -> SituationReportConfig:
+        return self._situation_reporter.config
 
     @property
     def pending_announcements(self) -> tuple[str, ...]:
@@ -332,6 +363,10 @@ class VoiceRuntime:
                 asr=asr_result,
             )
         if decision.status is IntentStatus.MATCHED:
+            if decision.intent_id == "report_situation" and not decision.executable:
+                return self._handle_situation_report(
+                    raw_text, decision, now, asr_result
+                )
             # Non-executable matched command: research-only/planned info only.
             phrase = self._announcements.not_executable
             announcement = self._announce(phrase, now, flush=True)
@@ -356,6 +391,45 @@ class VoiceRuntime:
             announcement=announcement,
             asr=asr_result,
         )
+
+    # -- situation report (read-only) --------------------------------------
+
+    def _handle_situation_report(
+        self,
+        raw_text: str,
+        decision: IntentDecision,
+        now_ms: int,
+        asr_result: ASRResult | None,
+    ) -> VoiceRuntimeResult:
+        """Return M5B text only: no dispatch, no TTS, no generic old phrase."""
+        return VoiceRuntimeResult(
+            action=VoiceAction.INFO,
+            transcript=raw_text,
+            decision=decision,
+            text_response=self._situation_text(now_ms),
+            announcement=None,
+            asr=asr_result,
+        )
+
+    def _situation_text(self, now_ms: int) -> str:
+        provider = self._situation_provider
+        if provider is None:
+            return SITUATION_NO_PROVIDER_TEXT
+        try:
+            snapshot = provider()
+        except Exception:  # noqa: BLE001 - fail closed, never leak provider errors
+            return SITUATION_PROVIDER_ERROR_TEXT
+        if snapshot is None:
+            return SITUATION_NO_SNAPSHOT_TEXT
+        if not isinstance(snapshot, WorldSnapshot):
+            return SITUATION_INVALID_SNAPSHOT_TEXT
+        try:
+            text = self._situation_reporter.report(snapshot, now_ms).text
+        except Exception:  # noqa: BLE001 - reporter failure stays read-only
+            return SITUATION_REPORT_ERROR_TEXT
+        if not isinstance(text, str) or not text.strip():
+            return SITUATION_REPORT_ERROR_TEXT
+        return text
 
     # -- stop path ---------------------------------------------------------
 
