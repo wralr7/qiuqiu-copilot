@@ -11,11 +11,13 @@ Scope and safety:
   or action executor. It does not modify input frames and returns no raw
   image, UID, nickname, entity coordinates, mode, weight/score or rank.
 * Fixed-region, explainable colour/layout rules were calibrated from the
-  ignored M6F phone classic capture. Rule priority is fail-closed:
-  result/overlay is checked before HUD because result overlays can keep HUD
-  edges; only a high-confidence ``IN_MATCH_HUD`` frame can open the HUD gate.
-  Invalid geometry/frame/timestamp, low confidence, unknown, result/overlay,
-  loading/menu and stale/future/duplicate/regressed-clock inputs are blocked.
+  ignored M6F/M6I phone captures. Rule priority is fail-closed: death/revive/
+  spectator overlay (M6J P0 fix) is checked first, then result/overlay, then
+  HUD, because both overlays can leave the HUD minimap/shield/mic chrome
+  visible underneath. Only a high-confidence ``IN_MATCH_HUD`` frame can open
+  the HUD gate. Invalid geometry/frame/timestamp, low confidence, unknown,
+  revive/death/spectator overlay, result/overlay, loading/menu and
+  stale/future/duplicate/regressed-clock inputs are blocked.
 * ``PhoneMatchStateGate.allowed=True`` is only a read-only HUD page-gate signal;
   it is not an action permission and produces no touch/key/action. The gate
   never caches a previous state/observation (only last-seen clock numbers for
@@ -70,6 +72,8 @@ _RESULT_PANEL_BOX = (420, 2100, 200, 930)
 _RESULT_TITLE_BOX = (850, 1900, 40, 160)
 _RESULT_RANK_BOX = (1050, 1700, 500, 740)
 _LOADING_CENTER_BOX = (1050, 1700, 500, 740)
+_REVIVE_TITLE_BOX = (400, 2100, 120, 480)
+_REVIVE_SUBTEXT_BOX = (900, 1900, 330, 410)
 _FULL_FRAME_STRIDE = 8
 
 
@@ -82,6 +86,7 @@ class PhoneMatchUiState(str, Enum):
 
     IN_MATCH_HUD = "in_match_hud"
     RESULT_OR_OVERLAY = "result_or_overlay"
+    REVIVE_OR_DEAD_OVERLAY = "revive_or_dead_overlay"
     LOADING_OR_MENU = "loading_or_menu"
     UNKNOWN = "unknown"
 
@@ -91,6 +96,7 @@ class PhoneMatchStateReason(str, Enum):
 
     HUD_LAYOUT_MATCHED = "hud_layout_matched"
     RESULT_PANEL_MATCHED = "result_panel_matched"
+    REVIVE_OR_DEAD_OVERLAY_MATCHED = "revive_or_dead_overlay_matched"
     QUEUE_OR_MENU_MATCHED = "queue_or_menu_matched"
     LOADING_SCREEN_MATCHED = "loading_screen_matched"
     NO_RULE_MATCHED = "no_rule_matched"
@@ -166,6 +172,9 @@ class PhoneMatchStateConfig(BaseModel):
     min_result_panel_blue: float = 0.70
     min_result_title_white: float = 0.09
     min_result_rank_white: float = 0.03
+    min_revive_title_green: float = 0.006
+    min_revive_subtext_white: float = 0.02
+    max_revive_bright_green: float = 0.48
     min_hud_minimap_green: float = 0.007
     min_hud_minimap_dark_green: float = 0.004
     min_hud_shield_white: float = 0.025
@@ -293,6 +302,16 @@ def _result_panel_blue_fraction(frame_bgr: np.ndarray) -> float:
     return float(np.count_nonzero(mask)) / float(mask.size)
 
 
+def _revive_title_green_fraction(frame_bgr: np.ndarray) -> float:
+    x0, x1, y0, y1 = _REVIVE_TITLE_BOX
+    crop = frame_bgr[y0:y1, x0:x1].astype(np.int16)
+    blue = crop[..., 0]
+    green = crop[..., 1]
+    red = crop[..., 2]
+    mask = (green >= 150) & ((green - red) >= 70) & ((green - blue) >= 60)
+    return float(np.count_nonzero(mask)) / float(mask.size)
+
+
 def _full_frame_fractions(frame_bgr: np.ndarray) -> tuple[float, float]:
     sample = frame_bgr[::_FULL_FRAME_STRIDE, ::_FULL_FRAME_STRIDE].astype(np.int16)
     blue = sample[..., 0]
@@ -325,6 +344,10 @@ def _extract_features(frame_bgr: np.ndarray) -> dict[str, float]:
         ),
         "result_rank_bright_fraction": _white_fraction(
             frame_bgr, _RESULT_RANK_BOX, min_level=150
+        ),
+        "revive_title_green_fraction": _revive_title_green_fraction(frame_bgr),
+        "revive_subtext_white_fraction": _white_fraction(
+            frame_bgr, _REVIVE_SUBTEXT_BOX, min_level=200
         ),
         "loading_center_white_fraction": _white_fraction(
             frame_bgr, _LOADING_CENTER_BOX, min_level=170
@@ -423,6 +446,8 @@ class PhoneMatchStateClassifier:
         panel_blue = features["result_panel_blue_fraction"]
         title_white = features["result_title_white_fraction"]
         rank_bright = features["result_rank_bright_fraction"]
+        revive_green = features["revive_title_green_fraction"]
+        revive_subtext = features["revive_subtext_white_fraction"]
         mini_green = features["minimap_green_fraction"]
         mini_dark = features["minimap_dark_green_fraction"]
         shield = features["shield_white_fraction"]
@@ -437,8 +462,31 @@ class PhoneMatchStateClassifier:
         margin: float | None = None
         evidence = _rounded_evidence(features)
 
-        # 1) Result/overlay first (can overlap HUD chrome).
+        # 1) Death / revive / spectator overlay first (M6J P0): the revive
+        #    banner is drawn over the game while the HUD minimap/shield/mic
+        #    remain visible, so it must be rejected before the HUD branch.
         if (
+            revive_green >= config.min_revive_title_green
+            and revive_subtext >= config.min_revive_subtext_white
+            and bright_green < config.max_revive_bright_green
+        ):
+            candidate = PhoneMatchUiState.REVIVE_OR_DEAD_OVERLAY
+            candidate_reason = (
+                PhoneMatchStateReason.REVIVE_OR_DEAD_OVERLAY_MATCHED
+            )
+            margin = min(
+                _threshold_ratio(
+                    revive_green, config.min_revive_title_green
+                ),
+                _threshold_ratio(
+                    revive_subtext, config.min_revive_subtext_white
+                ),
+            )
+
+        # 2) Result/overlay next (can also overlap HUD chrome).
+        if (
+            candidate is None
+            and
             panel_blue >= config.min_result_panel_blue
             and title_white >= config.min_result_title_white
             and rank_bright >= config.min_result_rank_white
@@ -451,7 +499,7 @@ class PhoneMatchStateClassifier:
                 _threshold_ratio(rank_bright, config.min_result_rank_white),
             )
 
-        # 2) Live HUD: minimap green + dark-green interior + shield/mic/remain.
+        # 3) Live HUD: minimap green + dark-green interior + shield/mic/remain.
         if candidate is None and (
             mini_green >= config.min_hud_minimap_green
             and mini_dark >= config.min_hud_minimap_dark_green
@@ -469,7 +517,7 @@ class PhoneMatchStateClassifier:
                 _threshold_ratio(remain, config.min_hud_remain_white),
             )
 
-        # 3) Full-screen bright green queue/matching screen.
+        # 4) Full-screen bright green queue/matching screen.
         if candidate is None and bright_green >= config.min_other_bright_green:
             candidate = PhoneMatchUiState.LOADING_OR_MENU
             candidate_reason = PhoneMatchStateReason.QUEUE_OR_MENU_MATCHED
@@ -477,7 +525,7 @@ class PhoneMatchStateClassifier:
                 bright_green, config.min_other_bright_green
             )
 
-        # 4) Dark loading screen with white centre spinner/text and no HUD
+        # 5) Dark loading screen with white centre spinner/text and no HUD
         #    chrome (negative guards keep HUD frames out of this branch).
         if (
             candidate is None

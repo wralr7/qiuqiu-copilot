@@ -106,9 +106,24 @@ CLASSIC_SCREENSHOTS: tuple[tuple[str, str, str, str], ...] = (
     ("classic_observe_02", "02_hud_12s_later.png", "hud", "hud"),
     ("classic_observe_03", "03_after_15s.png", "hud", "hud"),
     ("classic_observe_04", "04_near_end.png", "hud", "hud"),
-    ("classic_observe_05", "05_after_recording.png", "hud", "hud"),
-    ("classic_observe_06", "06_result_check.png", "hud", "hud"),
-    ("classic_observe_07", "07_final_result.png", "hud", "hud"),
+    (
+        "classic_observe_05",
+        "05_after_recording.png",
+        "revive_overlay_countdown",
+        "revive",
+    ),
+    (
+        "classic_observe_06",
+        "06_result_check.png",
+        "revive_overlay_ready",
+        "revive",
+    ),
+    (
+        "classic_observe_07",
+        "07_final_result.png",
+        "revive_overlay_ready_with_danger_warning",
+        "revive",
+    ),
     (
         "classic_observe_08",
         "08_after_wait.png",
@@ -234,6 +249,7 @@ def _build_screenshot_report(
     available = [entry for entry in entries if entry.get("available")]
     hud_entries = [e for e in available if e["expected_family"] == "hud"]
     result_entries = [e for e in available if e["expected_family"] == "result"]
+    revive_entries = [e for e in available if e["expected_family"] == "revive"]
     other_entries = [e for e in available if e["expected_family"] == "other"]
     return {
         "entries": entries,
@@ -259,6 +275,18 @@ def _build_screenshot_report(
             ),
             "false_result_on_hud_screenshots": sum(
                 e["predicted_state"] == "result_or_overlay" for e in hud_entries
+            ),
+            "revive_screenshots": len(revive_entries),
+            "revive_detected_as_revive": sum(
+                e["predicted_state"] == "revive_or_dead_overlay"
+                for e in revive_entries
+            ),
+            "false_hud_on_revive_screenshots": sum(
+                e["predicted_state"] == "in_match_hud" for e in revive_entries
+            ),
+            "false_result_on_revive_screenshots": sum(
+                e["predicted_state"] == "result_or_overlay"
+                for e in revive_entries
             ),
             "other_screenshots": len(other_entries),
             "false_hud_on_other_screenshots": sum(
@@ -532,7 +560,8 @@ def main(argv: list[str] | None = None) -> int:
         ),
         "screenshot_alias_notes": (
             "Screenshot aliases anonymize local filenames; labels were visually "
-            "audited (HUD labels override misleading capture-time aliases)."
+            "audited; M6J P0 correction: classic_observe_05..07 show the "
+            "revive/death overlay (previously mislabeled HUD in M6G)."
         ),
     }
 

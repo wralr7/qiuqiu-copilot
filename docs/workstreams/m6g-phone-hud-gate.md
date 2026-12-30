@@ -1,5 +1,7 @@
 # M6G — 手机 2712×1220 真实对局 HUD 分类器与门禁（离线）
 
+> M6J P0 更新：后续真实手机 run2 发现死亡/复活覆盖层仍保留 HUD 特征，原规则误放行；`phone_match_state.py` 已新增优先于 HUD 的 `REVIVE_OR_DEAD_OVERLAY` 规则并仍阻断门禁。本文件原“截图 01–07 HUD”审计中 05–07 实为复活覆盖层，已在 `docs/workstreams/m6j-phone-death-overlay-gate.md` 修正；M6F 2941 帧 HUD 2649 接受保持不变。
+
 - 工作树：`D:\QiuQiuCopilot-wt-core`，分支：`feat/m2-core`，基线：`53e243a`。
 - 范围：**离线**只读分析与保守分类/门禁；**未访问设备/手机/ADB/网络、未调用 LLM、未执行或发送任何动作**；只读 ignored `D:\QiuQiuCopilot-wt-device\artifacts\m6f\` 的手机录像/截图做基准；**未提交原图/视频/模型/个人标识**。
 - 新增：`src/qiuqiu/vision/phone_match_state.py`、`tools/vision_bench/run_phone_match_state_bench.py`、脱敏聚合 `tools/vision_bench/results/phone_match_state_bench.json`、`tests/vision/test_phone_match_state.py`（25 项）、本文件。未改动 M6B/M6D/M6E/M3 系列门禁、`knowledge/*.yaml`、共享文件或设备/语音代码。

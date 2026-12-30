@@ -27,7 +27,6 @@ from typing import Any
 
 import av
 import numpy as np
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
@@ -655,6 +654,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                 f"{frame_index:03d}_{safe_phase}_"
                 f"{'allowed' if check.allowed else 'blocked'}.png"
             )
+            from PIL import Image
+
             Image.fromarray(effective[:, :, ::-1]).save(frames_dir / name)
 
         result = run_phone_basic_control(

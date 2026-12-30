@@ -1,6 +1,6 @@
 {
   "benchmark": "M6G-phone-hud-gate",
-  "generated_at_utc": "2026-12-30T05:58:35.898530+00:00",
+  "generated_at_utc": "2026-12-30T06:59:47.617205+00:00",
   "host": {
     "platform": "Windows",
     "python": "3.14.10",
@@ -34,6 +34,9 @@
     "min_result_panel_blue": 0.7,
     "min_result_title_white": 0.09,
     "min_result_rank_white": 0.03,
+    "min_revive_title_green": 0.006,
+    "min_revive_subtext_white": 0.02,
+    "max_revive_bright_green": 0.48,
     "min_hud_minimap_green": 0.007,
     "min_hud_minimap_dark_green": 0.004,
     "min_hud_shield_white": 0.025,
@@ -95,7 +98,7 @@
       }
     ],
     "video_boundary_notes": "Audited boundaries: lobby -> intro at frame 66, intro -> green queue at 74, queue -> dark loading at 281, loading -> HUD at 292. The 4th-place result overlay is not present in the video; it was captured later by an ignored 2712x1220 ADB screenshot.",
-    "screenshot_alias_notes": "Screenshot aliases anonymize local filenames; labels were visually audited (HUD labels override misleading capture-time aliases)."
+    "screenshot_alias_notes": "Screenshot aliases anonymize local filenames; labels were visually audited; M6J P0 correction: classic_observe_05..07 show the revive/death overlay (previously mislabeled HUD in M6G)."
   },
   "metrics": {
     "video_frames": 2941,
@@ -144,13 +147,17 @@
     "screenshots": {
       "total_defined": 20,
       "available": 20,
-      "hud_screenshots": 7,
-      "hud_detected_as_hud": 7,
+      "hud_screenshots": 4,
+      "hud_detected_as_hud": 4,
       "hud_missed": 0,
       "result_screenshots": 1,
       "result_detected_as_result": 1,
       "false_hud_on_result_screenshots": 0,
       "false_result_on_hud_screenshots": 0,
+      "revive_screenshots": 3,
+      "revive_detected_as_revive": 3,
+      "false_hud_on_revive_screenshots": 0,
+      "false_result_on_revive_screenshots": 0,
       "other_screenshots": 12,
       "false_hud_on_other_screenshots": 0,
       "other_screenshots_unsupported_geometry": 2,
@@ -160,6 +167,7 @@
   "state_counts_video": {
     "in_match_hud": 2649,
     "result_or_overlay": 0,
+    "revive_or_dead_overlay": 0,
     "loading_or_menu": 218,
     "unknown": 74
   },
@@ -310,15 +318,15 @@
   },
   "latency_ms": {
     "count": 2941,
-    "min": 10.713,
-    "p50": 19.793,
-    "p95": 26.694,
-    "p99": 31.107,
-    "max": 47.011,
-    "mean": 20.007,
+    "min": 13.582,
+    "p50": 21.388,
+    "p95": 31.868,
+    "p99": 35.801,
+    "max": 55.534,
+    "mean": 22.793,
     "measurement": "offline observe_video_frame (crop+features+rules) per frame"
   },
-  "decode_wall_s": 92.655,
+  "decode_wall_s": 97.656,
   "boundary_samples": [
     {
       "frame": 0,
@@ -336,6 +344,8 @@
         "result_panel_blue_fraction": 0.7285,
         "result_title_white_fraction": 0.1295,
         "result_rank_bright_fraction": 0.0057,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0266,
         "loading_center_white_fraction": 0.0008,
         "full_bright_green_fraction": 0.0053,
         "full_dark_fraction": 0.4695
@@ -357,6 +367,8 @@
         "result_panel_blue_fraction": 0.7283,
         "result_title_white_fraction": 0.1296,
         "result_rank_bright_fraction": 0.0055,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0315,
         "loading_center_white_fraction": 0.0009,
         "full_bright_green_fraction": 0.0037,
         "full_dark_fraction": 0.4695
@@ -378,6 +390,8 @@
         "result_panel_blue_fraction": 0.0,
         "result_title_white_fraction": 1.0,
         "result_rank_bright_fraction": 0.1745,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.6621,
         "loading_center_white_fraction": 0.1701,
         "full_bright_green_fraction": 0.0031,
         "full_dark_fraction": 0.0228
@@ -399,6 +413,8 @@
         "result_panel_blue_fraction": 0.0,
         "result_title_white_fraction": 1.0,
         "result_rank_bright_fraction": 0.1745,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.6626,
         "loading_center_white_fraction": 0.1702,
         "full_bright_green_fraction": 0.0,
         "full_dark_fraction": 0.0224
@@ -420,6 +436,8 @@
         "result_panel_blue_fraction": 0.0,
         "result_title_white_fraction": 0.0291,
         "result_rank_bright_fraction": 0.0772,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0,
         "loading_center_white_fraction": 0.0751,
         "full_bright_green_fraction": 0.9114,
         "full_dark_fraction": 0.0225
@@ -441,6 +459,8 @@
         "result_panel_blue_fraction": 0.0431,
         "result_title_white_fraction": 0.0454,
         "result_rank_bright_fraction": 0.9547,
+        "revive_title_green_fraction": 0.6522,
+        "revive_subtext_white_fraction": 0.0272,
         "loading_center_white_fraction": 0.2652,
         "full_bright_green_fraction": 0.8047,
         "full_dark_fraction": 0.0114
@@ -462,6 +482,8 @@
         "result_panel_blue_fraction": 0.0866,
         "result_title_white_fraction": 0.0,
         "result_rank_bright_fraction": 0.0297,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0,
         "loading_center_white_fraction": 0.0261,
         "full_bright_green_fraction": 0.0,
         "full_dark_fraction": 0.9945
@@ -483,6 +505,8 @@
         "result_panel_blue_fraction": 0.0847,
         "result_title_white_fraction": 0.0,
         "result_rank_bright_fraction": 0.0301,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0,
         "loading_center_white_fraction": 0.0274,
         "full_bright_green_fraction": 0.0,
         "full_dark_fraction": 0.996
@@ -504,6 +528,8 @@
         "result_panel_blue_fraction": 0.2435,
         "result_title_white_fraction": 0.0146,
         "result_rank_bright_fraction": 0.096,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.01,
         "loading_center_white_fraction": 0.0854,
         "full_bright_green_fraction": 0.0087,
         "full_dark_fraction": 0.8737
@@ -525,6 +551,8 @@
         "result_panel_blue_fraction": 0.0238,
         "result_title_white_fraction": 0.048,
         "result_rank_bright_fraction": 0.0643,
+        "revive_title_green_fraction": 0.0,
+        "revive_subtext_white_fraction": 0.0,
         "loading_center_white_fraction": 0.0589,
         "full_bright_green_fraction": 0.0035,
         "full_dark_fraction": 0.9278
@@ -601,41 +629,41 @@
       {
         "alias": "classic_observe_05",
         "collection": "classic_observe",
-        "intended_label": "hud",
-        "expected_family": "hud",
+        "intended_label": "revive_overlay_countdown",
+        "expected_family": "revive",
         "available": true,
         "width": 2712,
         "height": 1220,
         "supported_geometry": true,
-        "predicted_state": "in_match_hud",
-        "predicted_reason": "hud_layout_matched",
-        "confidence": 0.744949
+        "predicted_state": "revive_or_dead_overlay",
+        "predicted_reason": "revive_or_dead_overlay_matched",
+        "confidence": 0.832144
       },
       {
         "alias": "classic_observe_06",
         "collection": "classic_observe",
-        "intended_label": "hud",
-        "expected_family": "hud",
+        "intended_label": "revive_overlay_ready",
+        "expected_family": "revive",
         "available": true,
         "width": 2712,
         "height": 1220,
         "supported_geometry": true,
-        "predicted_state": "in_match_hud",
-        "predicted_reason": "hud_layout_matched",
-        "confidence": 0.742733
+        "predicted_state": "revive_or_dead_overlay",
+        "predicted_reason": "revive_or_dead_overlay_matched",
+        "confidence": 0.797105
       },
       {
         "alias": "classic_observe_07",
         "collection": "classic_observe",
-        "intended_label": "hud",
-        "expected_family": "hud",
+        "intended_label": "revive_overlay_ready_with_danger_warning",
+        "expected_family": "revive",
         "available": true,
         "width": 2712,
         "height": 1220,
         "supported_geometry": true,
-        "predicted_state": "in_match_hud",
-        "predicted_reason": "hud_layout_matched",
-        "confidence": 0.676804
+        "predicted_state": "revive_or_dead_overlay",
+        "predicted_reason": "revive_or_dead_overlay_matched",
+        "confidence": 0.696378
       },
       {
         "alias": "classic_observe_08",
@@ -750,9 +778,9 @@
         "width": 2712,
         "height": 1220,
         "supported_geometry": true,
-        "predicted_state": "unknown",
-        "predicted_reason": "no_rule_matched",
-        "confidence": 0.0
+        "predicted_state": "revive_or_dead_overlay",
+        "predicted_reason": "revive_or_dead_overlay_matched",
+        "confidence": 0.613311
       },
       {
         "alias": "root_08",
@@ -797,13 +825,17 @@
     "summary": {
       "total_defined": 20,
       "available": 20,
-      "hud_screenshots": 7,
-      "hud_detected_as_hud": 7,
+      "hud_screenshots": 4,
+      "hud_detected_as_hud": 4,
       "hud_missed": 0,
       "result_screenshots": 1,
       "result_detected_as_result": 1,
       "false_hud_on_result_screenshots": 0,
       "false_result_on_hud_screenshots": 0,
+      "revive_screenshots": 3,
+      "revive_detected_as_revive": 3,
+      "false_hud_on_revive_screenshots": 0,
+      "false_result_on_revive_screenshots": 0,
       "other_screenshots": 12,
       "false_hud_on_other_screenshots": 0,
       "other_screenshots_unsupported_geometry": 2,
