@@ -1,0 +1,258 @@
+schema_version: 1
+profile_id: ldplayer-clean-19.7.3-m6a-live-observation-candidate
+kind: live_match_observation_candidate
+generated_on: "2026-12-30"
+evidence_level: tested
+scope: "QiuQiuCleanE0 只读真实对局观察（M6A）；无任何对局内输入；仅记录实际可见 UI/HUD/时间线，不将未知规则写入默认值"
+
+base_apk:
+  package: "com.ztgame.bob"
+  version_name: "19.6.0"
+  version_code: 1960
+  installed_on: "QiuQiuCleanE0"
+  evidence_level: tested
+
+runtime:
+  observed_ui_version: "19.7.3(83001217)"
+  observed_ui_version_source: "游戏内 账号和设置 页底部‘版本号:19.7.3(83001217)’"
+  version_model_note: "base APK 19.6.0 首次启动热更后的干净运行态；本轮未访问手机或第三方模块"
+  verified_for_version: ["19.7.3(83001217)"]
+
+account:
+  state: "guest_test_alt"
+  evidence: "账号设置页显示游客模式风险提示与‘用户注册’按钮；使用干净 QiuQiuCleanE0 既有游客态，未注册/登录/切换账号"
+  personal_identifiers_recorded: false
+  notes:
+    - "未在文档或追踪文件中写入昵称、UID、手机序列号或个人资料"
+
+environment:
+  emulator: "LDPlayer 9.1.40"
+  instance: "QiuQiuCleanE0"
+  adb_serial: "emulator-5556"
+  android_release: "9"
+  android_sdk: 28
+  orientation: "landscape"
+  video_width: 1920
+  video_height: 1080
+  scrcpy_version: "3.3.4"
+  root_mode_config: false
+  third_party_injection_observed: false
+  video_only_capture: true
+  capture_control_socket_present: false
+  verified_for_version: ["19.7.3(83001217)"]
+
+device_input_boundary:
+  authorized_scope: "仅允许菜单/入场点击；进入匹配/对局后只读观察，禁止摇杆、分身、吐孢子、打字、语音及任何游戏内控制"
+  menu_tap_total: 18
+  menu_taps_by_attempt:
+    run1_star_escape_classic: 8
+    run2_rapid_team: 3
+    run3_extreme_battle_royale: 7
+  taps_after_input_lock: 0
+  input_lock_guard_check: "artifacts/m6a/run3/lock_guard_check.json (exit 2, reason=inputs_locked)"
+  run3_last_pre_entry_tap_local: "2026-12-30T12:12:10.548+08:00"
+  run3_match_hud_first_visible_local: "2026-12-30T12:12:17.585+08:00"
+  run3_input_lock_created_local: "2026-12-30T12:12:21.362+08:00"
+  run3_input_lock_timing_note: "最后设备输入为入场前‘开始逃生’点击 12:12:10.548；对局 HUD 于 12:12:17.585 首次可见；锁文件在 12:12:21.362 创建。12:12:10.548 至锁创建之间未发送任何输入命令，menu_inputs.jsonl 无记录；锁创建后所有 menu-tap 调用被工具拒绝。"
+  in_match_device_inputs: 0
+  inputs_during_matching_after_start_tap: 0
+  voice_or_text_sent: false
+  touch_control_socket_used: false
+  cleanup:
+    emulator_closed: true
+    runninglist_empty: true
+    adb_only_phone_remaining: true
+    scrcpy_processes: 0
+
+mode_availability_observations:
+  - id: giant_escape
+    label: "巨星大逃杀"
+    entry_observed:
+      - "大厅右上模式切换 -> 推荐玩法/经典玩法卡片‘巨行星大逃杀’ -> 标题‘巨星大逃杀’大厅"
+    variants_seen: ["经典", "百人竞技"]
+    open_state:
+      classic: "可用入口；选择经典后‘开始比赛’亮起；约60秒排队后自动返回大厅，未进入对局，未见错误弹窗"
+      hundred_player: "12:06 点击‘百人竞技’显示开放时段原文且‘开始比赛’置灰；当时为周三 12:06，未尝试绕过"
+    open_hours_text_observed:
+      - "百人竞技每日18-次日1点开放"
+      - "周末、节假日12-次日1点开放"
+    lobby_text_seen:
+      - "敬请期待"
+      - "寻找队友"
+      - "经典"
+      - "百人竞技"
+      - "段位说明"
+      - "3倍升星!"
+      - "开始比赛"
+      - "队伍内存在模拟器玩家,将进入模拟器匹配池"
+    queue_result: "queue_timeout_no_match"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+  - id: rapid_team
+    label: "极速团战"
+    entry_observed:
+      - "模式选择 -> 经典玩法‘极速团战’ -> 极速团战队伍大厅"
+    lobby_text_seen:
+      - "队伍内存在模拟器玩家,将进入模拟器匹配池"
+      - "段位说明"
+      - "开始比赛"
+      - "找队伍"
+    queue_result: "queue_timeout_no_match"
+    queue_note: "约60秒后自动返回队伍大厅，未进入对局；锁创建后无输入"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+  - id: extreme_battle_royale
+    label: "极限大逃杀"
+    lobby_subtitle: "迷雾危机"
+    entry_observed:
+      - "模式选择 -> 全部玩法 -> 极限大逃杀 -> 迷雾危机大厅"
+    lobby_text_seen:
+      - "目前为单人模式，双人模式请组队后开始"
+      - "寻找队友"
+      - "进入双人逃杀匹配"
+      - "开始逃生"
+      - "今日已有1122948人逃生，下落不明…"
+      - "段位说明"
+      - "队伍内存在模拟器玩家,将进入模拟器匹配池"
+    open_state: "可进入真实对局；队列显示 100/100，随后快速入场"
+    queue_result: "matched"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+real_match_observation:
+  attempt_id: "m6a_run3_extreme"
+  mode_label: "极限大逃杀"
+  lobby_subtitle: "迷雾危机"
+  team_structure_observed: "single"
+  team_evidence:
+    - "大厅文案：目前为单人模式，双人模式请组队后开始"
+    - "‘进入双人逃杀匹配’复选框未勾选"
+    - "对局 HUD/画面未见队友"
+  queue_ui_observed: "极限大逃杀 100/100 正在匹配中 00:02/00:03"
+  initial_people_or_teams:
+    queue_count_text: "100/100"
+    first_live_hud_remaining_people: 50
+    last_observed_remaining_people: 50
+    discrepancy_note: "队列 100/100 与入场后‘剩余人数:50’口径不一致，原因未知，不解释为固定规则"
+  initial_weight_or_score: "unknown_not_visible_in_HUD"
+  weight_or_score_note: "对局 HUD 未显示体重/分数值；未从球体大小或其它画面推算"
+  live_hud_observed:
+    top_left: ["麦克风图标", "防护盾: 0"]
+    top_center: ["FPS: 59-60", "网络延迟约 91-146 ms"]
+    top_right: ["剩余人数: 50", "安全区小地图", "观战人数: 0", "齿轮图标"]
+    bottom_right: ["半透明闪电形按钮（未触发）", "半透明短横线形按钮（未触发）"]
+    joystick: "静止只读画面未见固定摇杆圆盘；全屏摇杆可能仅在触摸时显示，未验证"
+    weight_display: "未见"
+  timeline_local:
+    - elapsed_ms: 8522.7
+      wall_time: "2026-12-30T12:12:12.914+08:00"
+      event: "queue_screen_visible"
+      detail: "绿色匹配界面，左上‘极限大逃杀 100/100’，计时约00:03"
+    - elapsed_ms: 12054.9
+      wall_time: "2026-12-30T12:12:16.446+08:00"
+      event: "queue_to_loading_transition"
+      detail: "匹配界面离开，进入短暂加载过渡"
+    - elapsed_ms: 13193.5
+      wall_time: "2026-12-30T12:12:17.585+08:00"
+      event: "match_hud_first_visible"
+      detail: "首个真实对局 HUD 帧可见"
+    - elapsed_ms: 33780.2
+      wall_time: "2026-12-30T12:12:38.171+08:00"
+      event: "result_overlay_onset"
+      detail: "结算提示开始覆盖对局 HUD"
+    - elapsed_ms: 34630.6
+      wall_time: "2026-12-30T12:12:39.022+08:00"
+      event: "result_screen_stable"
+      detail: "结算面板完整显示"
+  match_visible_duration_s: 20.587
+  live_hud_frame_count: 606
+  live_hud_average_fps_estimate: 29.44
+  result:
+    text_observed:
+      - "因存活时间过短，无段位积分变化"
+      - "段位积分 +0"
+      - "青铜 0/100"
+      - "点击空白处继续"
+      - "全部跳过"
+    rank_or_skill_entry_observed:
+      - "模式大厅：‘段位说明’按钮"
+      - "巨星大逃杀大厅：‘3倍升星!’标签"
+      - "极限大逃杀结算：段位积分 +0，青铜 0/100"
+    skill_rating_label_in_match_ui: "未观察到独立‘技巧评级’入口；未将其它段位入口等同于技巧评级"
+    executable_settlement: true
+    action_sent_after_result: false
+    elimination_cause: "unknown；结算只说明存活时间过短，未见击杀者/死因文字"
+  rules_observed:
+    safe_zone:
+      visible: "右上角安全区小地图，自身箭头位于区内"
+      shrink_or_warning_in_match: "本局约20.6秒内未观察到缩圈、倒计时或危险区预警"
+      timing_rule: "unknown"
+    respawn:
+      observed: false
+      rule: "unknown"
+      note: "出局后直接进入结算，未见复活提示；不推断后续是否可复活"
+    shield:
+      hud_value: "防护盾: 0"
+      pickup_or_activation_observed: false
+      rule: "unknown"
+    spikes_or_items:
+      observed_kind: "画面散布多色三角形/菱形/五边形/六边形小物体"
+      spike_or_item_rule: "unknown；未确认普通/爆裂/大刺球或防护盾物品"
+    spit_merge_cap:
+      observed: false
+      rule: "unknown；本卡未发送任何动作，未测试"
+    teammate_last_cell_rules:
+      observed: false
+      rule: "本局为单人模式，未测试双人配合"
+  other_ui_observed:
+    - "对局约32秒（录像相对时间）附近，另一球体与方向标记进入画面；未记录身份"
+    - "模式队列与对局人数文案不一致（100/100 → 50）"
+    - "两次非目标模式队列约60秒后自动返回大厅，无额外错误文字"
+  desensitized_notes:
+    - "未记录或提交任何昵称、UID、设备序列号、账号标识"
+    - "原始截图/H264 仅保存在 ignored artifacts/m6a/run3/"
+
+evidence_index:
+  raw_media_ignored_only: true
+  run3:
+    h264: "artifacts/m6a/run3/match3_capture.h264"
+    packets_jsonl: "artifacts/m6a/run3/match3_capture_packets.jsonl"
+    capture_summary: "artifacts/m6a/run3/match3_capture_summary.json"
+    video_timeline: "artifacts/m6a/run3/video_timeline.json"
+    e7_frame_index: "artifacts/m6a/run3/e7_frames/frame_index.json"
+    menu_inputs: "artifacts/m6a/run3/menu_inputs.jsonl"
+    input_lock: "artifacts/m6a/run3/input_lock.json"
+    lock_guard_check: "artifacts/m6a/run3/lock_guard_check.json"
+    screenshots_log: "artifacts/m6a/run3/screenshots.jsonl"
+    timeline_events: "artifacts/m6a/run3/timeline.jsonl"
+    key_screenshots:
+      - "artifacts/m6a/run3/07_match_hud_observed.png"
+      - "artifacts/m6a/run3/08_result_observed.png"
+      - "artifacts/m6a/run3/09_result_screen.png"
+      - "artifacts/m6a/run3/e7_frames/01_match_hud_15s.png"
+      - "artifacts/m6a/run3/e7_frames/05_opponent_visible_32s.png"
+  run1_star_escape_classic:
+    capture_summary: "artifacts/m6a/match_capture_summary.json"
+    menu_inputs: "artifacts/m6a/menu_inputs.jsonl"
+    input_lock: "artifacts/m6a/input_lock.json"
+    note: "no match entered; queue timeout"
+  run2_rapid_team:
+    capture_summary: "artifacts/m6a/run2/match2_capture_summary.json"
+    menu_inputs: "artifacts/m6a/run2/menu_inputs.jsonl"
+    input_lock: "artifacts/m6a/run2/input_lock.json"
+    note: "no match entered; queue timeout"
+
+unknowns_and_limitations:
+  - "仅一局约20.6秒的极限大逃杀单人局，因未控制且存活时间过短而结束；不能外推缩圈、复活、护盾、刺球、分身上限或合球冷却规则"
+  - "目标巨星大逃杀（经典）排队超时，百人竞技在周三12:06显示未到开放时段；本轮真实对局不是目标模式"
+  - "initial体重/分数、出局原因、双人配合规则均无法从本局确认"
+  - "输入锁文件在对局 HUD 首次可见后创建；但最后一次入场点击后没有任何输入命令，日志和工具守卫均已记录"
+  - "无实体/坐标/血量/队友关系/模式检测结论；仅页面/HUD/画面可见事实"
+  - "未提交任何原始媒体或个人数据；只读录像与截图保留在 ignored artifacts"
+
+next_questions:
+  - "在目标开放时段复测巨星大逃杀（经典/百人竞技）并取得完整对局或明确匹配结果"
+  - "在更长真实对局中核对缩圈/预警/复活/护盾/刺球/分身上限/合球冷却"
+  - "基于本局真实帧做下一卡的实体/UI 检测前，需先划定可用标注帧与不可用个人信息脱敏"
