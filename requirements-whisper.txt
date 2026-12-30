@@ -1,0 +1,12 @@
+# M4L optional faster-whisper evaluation dependencies (CPU / CTranslate2 int8).
+# Install into the gitignored local .venv (the default voice path does not
+# require these packages):
+#   .venv\Scripts\python.exe -m pip install -r requirements-whisper.txt
+# Model weights are NOT downloaded by this file. See
+# docs/workstreams/m4l-faster-whisper-eval.md for the Systran/faster-whisper-base
+# model files expected under the gitignored artifacts/voice_models directory.
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+huggingface-hub==2.8.0
+tokenizers==0.23.3
+onnxruntime==1.32.0
