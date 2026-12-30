@@ -1,6 +1,6 @@
 # Project State
 
-- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 training-camp/voice/vision core merged; M4 training smart-macro/voice pipeline merged with one live controlled training-camp regression passed; no active worker task — **M3 higher cooperative tutorials locked behind real-match ratings, M5/M6 not started (match/live control not authorized), E6 real microphone blocked by low default gain**.
+- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 training-camp/voice/vision core merged; M4 training smart-macro/voice pipeline merged with one live controlled training-camp regression passed; **user authorized real matches on the test alt account and rank progression via real play on 2026-12-30**; active follow-ups: M6A real-match observation, M4J human-speech mic calibration (E6 still blocked); M5/M6 execution still observe→advise→assist only until verified.
 - **Version model:** base APK **19.6.0 (1960)**, signed `O=ztgame`; clean online runtime auto-hotfixes to **19.7.3(83001217)** — calibration profiles bind to the runtime version and record base APK separately.
 - **Target mode:** user "巨行星逃杀" = current client's official **巨星大逃杀** (2-player, start 1000 points; recommendation card inconsistently says 巨行星大逃杀). `巨行星`/`巨行星模式` is a separate mode; `团战巨行星` only appears in virtual-cursor settings and is not in the 15 playable modes.
 - **Branch:** `main`; public repo `https://github.com/wralr7/qiuqiu-copilot` (MIT).
@@ -44,12 +44,11 @@
 
 ## Active cards
 
-- None. Device/core/voice workers idle after merging M5C/M5B/M5A/M3Q; all worktrees synced to `main`.
-- **Blocked on user-owned prerequisites:**
-  - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
-  - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
-    - Follow-up read-only Core Audio/registry check: active default input `麦克风阵列 (Intel 智音技术)` is **not muted**, endpoint volume **0.906**, Windows microphone consent store `Allow`; no simple mute/privacy cause. Remaining cause is effective hardware/array gain (or driver enhancement), needs user-side amplifier/level/enhancement check or an external USB/headset mic, then rerun the same probe.
-  - M5 advanced techniques / M6 live 巨星大逃杀 require explicit match/live authorization and further validation; not implemented/verified.
+- `docs/tasks/M6A-real-match-observation.md` — device worker, clean emulator test alt account: enter real match, menu input only, in-match read-only observation (no game control yet), E7 record.
+- `docs/tasks/M4J-real-microphone-human-calibration.md` — voice worker, PC only: analyze user's real human speech sample `ops/local/mic_human_test.wav`, VAD/ASR/stop/gating, bounded input normalization evaluation.
+- Core worker idle until M6A real-match frames are available for observation/detector work.
+- **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
+- **Still blocked:** E6 real microphone acceptance (first human sample very low level, analysis in progress); M5 advanced technique validation still pending real-match samples/E5.
 
 ## Lead-verified checks
 
@@ -68,4 +67,4 @@
 - Screen-state classifier remains page-level clean-E0 smoke (1920×1080/runtime-bound), no entity/HUD/UID/coordinates/mode; live scrcpy stream only read-only lobby; no control integration.
 - M5B/M5C situation reporting currently receives no production entity/mode provider; `WorldSnapshot` from real read-only probe has `entities=[]`/`mode=unknown`, dynamic report text is not TTS-played.
 - Advanced terms (钩球/勾球, 外包, 弓箭 etc.) remain community hypotheses with conflicting definitions; no tested high-level match macro.
-- M5 advanced moves and M6 live 巨星大逃杀 remain gated behind real-match authorization, higher-rating unlocks, and controlled experiments; no match/real-game input has been performed.
+- M5 advanced moves and M6 full cooperation still require verified match samples, higher-rating unlocks and controlled experiments; real-match entry is now authorized but no in-match control has been performed yet.
