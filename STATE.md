@@ -45,13 +45,14 @@
 - **M6A real-match observation (`d179b67`):** clean E0 test guest entered a real `极限大逃杀（迷雾危机）` single-player match (18 menu clicks total; in-match input locked after entry, 0 touch/control socket) after `巨星大逃杀` 百人竞技 closed Wed 12:06 (18:00 open) and classic match timed out ~60s; observed 20.6s HUD, 606 frames/29.4fps in 1774-frame H.264, 50 remaining, shield 0, result `因存活时间过短无段位积分变化`; no in-match control, ignored artifacts `artifacts/m6a/run3/`.
 - **M6B real-match HUD state classifier (`b9fac32`):** conservative 1920×1080 rules + fail-closed gate distinguishing `IN_MATCH_HUD` / `RESULT_OR_OVERLAY` / `LOADING_OR_MENU` / `UNKNOWN`; on real M6A 1774 frames HUD 607/607 and core 606/606 accepted, result 821/821 classified result, other 346 → 130 loading/menu + 216 unknown, HUD false positives 0; observe latency p50 6.73ms/p95 27.89ms; 23 tests, full 1180 passed/2 skipped, ruff passed; one short match/skin/resolution only, no entities/NUMERIC HUD/control.
 - **M6C HUD-gated basic control runner (`c5c766c`):** offline-tested real-match control module/CLI using M6B explicit-timestamp HUD gate before every down/move/up and during hold, pointer0 only, safe move (960,777)→(1200,777) 300ms max 3 attempts, visible-change requirement, stop_all/abort on any block/exception/timeout, zero split/spit/merge/attack; 27 tests, device full 171 passed, ruff passed. Live attempts at 12:56–13:00 were blocked by matchmaking (极限大逃杀 queue 43–44/100 did not fill; 巨星大逃杀百人 closed until 18:00): preflight HUD=0, zero down/move/up, cleanup clean; no live movement/rank data yet.
+- **M6D playfield motion estimator (`be4dac5`):** offline numpy FFT phase-correlation on safe crop, subpixel dx/dy + confidence + aligned similarity/MAD fail-closed; M6A 1773 adjacent pairs: HUD-HUD 583/606 valid (569 zero + 14 nonzero during opponent window), result UI micro-motion excluded, known switches 6/6 rejected, transition pairs 0 valid, latency p50 71.68ms; 23 tests, full core 1230 passed/2 skipped, ruff passed; background translation is not character/camera displacement and does not authorize input.
 
 ## Active cards
 
-- `docs/tasks/M6D-playfield-motion.md` — core worker, offline: conservative global playfield motion estimator (phase correlation) trained/evaluated on M6A ignored frames; no control.
-- Device/voice workers idle; scheduled M6C retry at 18:03 local when 巨星大逃杀 should be open; user skipped second mic recording for now (E6 stays blocked).
+- No active worker card. Scheduled task `schedule-0f476c63-a5e6-4478-8f4d-6e1959b43f91` at 18:03 local will wake this session to tell the device worker to retry M6C in the evening open window (`巨星大逃杀`/百人竞技 if available).
+- User chose to skip further microphone recording for now; E6 real microphone remains blocked.
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
-- **Still blocked:** E6 real microphone acceptance (human sample too low; user skipped second recording for now); M5 advanced technique validation still pending real-match samples/E5 and target mode availability.
+- **Still blocked:** E6 real microphone acceptance (human sample too low; user skipped further recording for now); M6 live movement/rank data pending evening matchmaking; M5 advanced technique validation pending real-match samples/E5 and target mode availability.
 
 ## Lead-verified checks
 
