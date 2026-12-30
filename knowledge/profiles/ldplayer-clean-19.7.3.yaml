@@ -508,3 +508,144 @@ open_questions:
   - "分身冷却、分身上限、合球冷却未测试"
 
 source: "docs/workstreams/m3-device-training.md"
+
+training_tutorials_m3r:
+  scope: "QiuQiuCleanE0 训练营/技战室；只读设置盘点、历史失败定量归因、三角侧合第2轮单变量输入几何复测；无真实对局、未碰手机/hook"
+  check_date: "2026-12-30"
+  runtime_version: "19.7.3(83001217)"
+  environment:
+    emulator: "QiuQiuCleanE0"
+    adb_serial: "emulator-5556"
+    resolution: [1920, 1080]
+    login_changed: false
+    personal_identifiers_recorded: false
+  settings_snapshot_read_only:
+    observed_at_local: "2026-12-30T14:55:00+08:00..14:56:52+08:00"
+    changed_by_agent: false
+    source_screens: "artifacts/m3r/03..13_*.png (ignored)"
+    operation:
+      scheme: "四指"
+      custom_key_layout: "按钮可见；详情未进入/未修改"
+      joystick_area: "左半屏摇杆"
+      joystick_persistent: "无"
+      joystick_size_setting: "not_observed；当前页面无独立项"
+      joystick_sensitivity_percent: 0
+      joystick_response_speed_percent: 0
+      joystick_anti_mistouch: false
+      split_trigger: "抬起分身"
+      split_damping: true
+      quick_tips: true
+      merge_animation: 0
+      arrow_follow_joystick: false
+      virtual_cursor: "开启测试版虚拟游标(所有模式)"
+    display:
+      graphics_quality: "高"
+      resolution: "标准"
+      antialiasing: "关闭"
+      frame_rate_setting: "not_observed（emulator 游戏设置页未见；录像设置仅开启录像/自动录像未勾选）"
+    social_relevant:
+      allow_spectator_message: false
+      team_invites_blocked: "all_on"
+    comparison_to_oral_and_old_e0:
+      joystick_area: "matches口述建议左半屏；与旧E0默认全屏不同"
+      joystick_size: "not_observed"
+      joystick_sensitivity: "name matches / value 0% vs 口述偏高或拉满"
+      joystick_response_speed: "name matches / value 0% vs 口述偏高或拉满"
+      joystick_anti_mistouch: "matches口述/旧E0关闭"
+      split_trigger: "matches口述/旧E0抬起"
+      split_damping: "name matches / 开启 vs 口述竞技建议关或低"
+      merge_animation: "matches 0"
+      virtual_cursor: "matches旧E0全模式开启"
+      frame_rate: "not_observed；手机M6I同版本见高，设备差异"
+      custom_key_layout: "name_differs/详情unknown"
+    verified_for_version: ["19.7.3(83001217)"]
+    evidence_level: tested
+  joystick_geometry_baseline:
+    source: "M3G measured active wheel in same emulator/resolution"
+    press_point: [500,800]
+    shadow_radius_px_approx: 120
+    knob_radius_px_approx: 37
+    knob_outer_inside_estimate: "offset<=83px (L+37<=120)"
+    note: "历史120px边界/红叉经验；本次未重新量测轮盘阴影，只按同基线计算半径比"
+  failure_attribution:
+    triangle_side_merge:
+      old_round2_nw:
+        vector: [419,711]
+        dx: -81
+        dy: -89
+        length_px: 120.34
+        angle_deg: -132.31
+        radius_ratio: 1.003
+        result: "split1 2球；split2 4球后“分身方向错误！”"
+      old_round2_cont_same_hold:
+        vector: [420,715]
+        length_px: 116.73
+        angle_deg: -133.26
+        result: "同按住两次split只记1次"
+      old_round2_sw:
+        vector: [415,885]
+        length_px: 120.21
+        angle_deg: 135.0
+        result: "首裂2球；第二裂漏；第三裂4球并“分身方向错误！”"
+      round1_reference_success:
+        step1_vector: [620,803]
+        step1_length_px: 120.04
+        step2_vector: [449,752]
+        step2_length_px: 70.04
+        result: "1/3，第2次训练开始"
+      attribution: "旧第2轮NW/SW均约120px贴近/略越120px阴影边界；独立起手必需；跨轮必须按当前队友方向重试步骤2；设置未变，无证据归因灵敏度/阻尼"
+    rotation_merge:
+      round1_success_vectors: [[579,709],[619,792],[591,879]]
+      round1_lengths_px: [120.51,119.27,120.51]
+      round1_angles_deg: [-49.04,-3.85,40.96]
+      round1_angle_deltas_deg: [45.2,44.8]
+      round2_failure_vectors: [[414,716],[498,680],[584,714]]
+      round2_lengths_px: [120.22,120.02,120.22]
+      round2_angles_deg: [-135.67,-90.95,-45.67]
+      round2_angle_deltas_deg: [44.7,45.3]
+      round2_result: "第三段后仅4球；追加同向分裂成8球并“分身角度错误！”；计数1/3"
+      missed_split_index: "unknown；旧证据只能确认三段至少一次未登记"
+      attribution: "方向角/45°增量正确、幅度均r/R≈1.00；同设置首轮成功，不能归因灵敏度或阻尼；漏触发来自时序/输入/边界/教学状态同步之一，合理推断待复测"
+    cross_spit:
+      attempts_total: 11
+      completion_count: "0/3"
+      offsets_test: "right120(boundary); right60/left60/right75/left70/upleft70(70.71峰)/right80/up70/up65/up60/upleft45(63.64峰)"
+      inside_shadow_knob_estimate: "除try1 right120外，60–80px偏移的旋钮外缘约97–117px<120px"
+      action_triggered: "双球孢子流与体重下降均在多数尝试出现"
+      failure_attribution: "两球排列/金色目标0.3–1s变化、截图/分析延迟错过窗口、体重耗尽/合并；非摇杆无效或灵敏度0%证据"
+    dynamic_stop_m3f:
+      result: "无法独立验证停球/惯性"
+      evidence: "步骤1滑动后教学锁球；按住时背景均差<0.15%、变化像素<1%"
+      attribution: "教学场景锁球限制，非摇杆幅度/设置失败"
+  controlled_retest:
+    id: "m3r_triangle_round2_radius_90"
+    single_variable: "摇杆NW方向幅度120.34px→90.61px；方向角和所有时序/设置不变"
+    direction_deg: -132.32
+    old_endpoint: [419,711]
+    new_endpoint: [439,733]
+    new_dx: -61
+    new_dy: -67
+    new_length_px: 90.61
+    new_radius_ratio: 0.755
+    timing: "独立按住0.65s→split80ms→保持0.4s→UP；间隔1.2s，两次"
+    target_left_side: "新轮队友在左侧略偏上（截图估计向量约287px/–179°；旧轮约–174°）；非精确同目标角"
+    new_round1_reference:
+      step1_vector: [620,803]
+      step2_vector: [455,745]
+      step2_length_px: 71.06
+      result: "1/3，第2次训练开始"
+    outcome:
+      split1: "2球，步骤不变，无错误"
+      split2: "4球，推进“连续向队友分身完成交叉合球”，无“分身方向错误”"
+      step2: "按当时队友方位尝试(466,861) r=69.84/角119.13°十连点；因约21s分析/工具停顿出现“操作超时!”，计数仍1/3"
+    conclusion:
+      confirmed: "90.61px同角NW两次独立起手通过第2轮步骤1；旧120.34px同阶段曾报错，幅度边界是可控因素之一"
+      inferred: "安全边界在90–120px之间；90.61px按37px旋钮估算外缘可能约127.6px，不能断言完全在阴影内"
+      unknown: "步骤2超时窗口与第2/3轮完整完成/评级尚未取得"
+    settings_changed: false
+    settings_restore_needed: false
+    evidence_level: tested
+    completion_verified: false
+    verified_for_version: []
+  cleanup: "退出教学并 ldconsole quit --name QiuQiuCleanE0；runninglist空、adb仅剩手机、无scrcpy进程；手机/hook未触碰；所有控制会话close"
+  source: "docs/workstreams/m3r-joystick-failure-analysis.md"
