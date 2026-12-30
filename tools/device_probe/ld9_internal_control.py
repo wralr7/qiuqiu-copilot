@@ -1,6 +1,7 @@
-"""M7A LDPlayer 9 host-memory joystick control (training-camp only).
+"""M7A/M7C LDPlayer 9 host-memory joystick control (training-camp only).
 
-Only two float32 fields at anchor+0x38/+0x3C may be written. The tool rescans
+Only two float32 fields at anchor+0x3C/+0x40 may be written (M7C verified:
++0x3C = X, +0x40 = Y; anchor+0x38 is not the live joystick). The tool rescans
 writable committed memory for unique anchor/self patterns on every process
 attachment, fails closed on ambiguity or invalid values, and always writes
 (0, 0) back with read-back verification in a finally block.
@@ -24,7 +25,9 @@ from typing import Any, Protocol, Self
 ANCHOR_PATTERN = bytes.fromhex("D8 00 00 00 63 04 00 00")
 SELF_FEATURE = bytes.fromhex("00 80 3B 44 00 00 80 3F 00 00 80 3F 00 00 00 00")
 VIEW_FEATURE = bytes.fromhex("00 00 48 44 FF FF FF FF")
-JOYSTICK_OFFSET = 0x38
+JOYSTICK_OFFSET = 0x3C
+JOYSTICK_Y_OFFSET = JOYSTICK_OFFSET + 4
+# M7C observed copies of the same vector at +0x50/+0x54 and +0x5C/+0x60.
 CANDIDATE_JOYSTICK_OFFSETS = (0x3C, 0x50, 0x5C)
 SELF_BASE_FROM_HIT = -8
 PATTERNS = {
@@ -746,7 +749,9 @@ class Ld9InternalControl:
         target_raw = struct.pack("<ff", fx, fy)
         pre_state = self.read_state()
         if abs(pre_state.joystick_x) > 1e-6 or abs(pre_state.joystick_y) > 1e-6:
-            raise ControlWriteError("legacy joystick pair is not zero before candidate pulse")
+                raise ControlWriteError(
+                    "primary joystick pair is not zero before candidate pulse"
+                )
         started_wall = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         samples: list[dict[str, Any]] = []
         uses: list[dict[str, Any]] = []

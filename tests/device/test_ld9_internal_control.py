@@ -233,11 +233,11 @@ def test_pulse_writes_only_joystick_pair_and_always_zeroes(tmp_path: Path) -> No
     expected_addr = memory.anchor_addr + module.JOYSTICK_OFFSET
     assert memory.writes
     assert all(address == expected_addr for address, _ in memory.writes)
-    assert memory.data[memory.anchor_addr - BASE + 0x38 : memory.anchor_addr - BASE + 0x40] == struct.pack("<ff", 0.0, 0.0)
+    assert memory.data[memory.anchor_addr - BASE + 0x3C : memory.anchor_addr - BASE + 0x44] == struct.pack("<ff", 0.0, 0.0)
     # Only the joystick pair and responder-updated self coordinate may differ.
     changed = [i for i, (a, b) in enumerate(zip(before, memory.data)) if a != b]
     allowed_ranges = {
-        (memory.anchor_addr - BASE + 0x38, memory.anchor_addr - BASE + 0x40),
+        (memory.anchor_addr - BASE + 0x3C, memory.anchor_addr - BASE + 0x44),
         (memory.self_base - BASE, memory.self_base - BASE + 12),
     }
     assert all(any(start <= i < end for start, end in allowed_ranges) for i in changed)
@@ -376,3 +376,10 @@ def test_candidate_pulse_restores_after_write_exception() -> None:
     raw = memory.read(memory.anchor_addr + 0x3C, 8)
     assert struct.unpack("<ff", raw) == (0.0, 0.0)
     assert memory.writes[-1][1] == struct.pack("<ff", 0.0, 0.0)
+
+
+def test_primary_joystick_pair_is_the_m7c_verified_pair() -> None:
+    """M7C proved +0x3C/+0x40 is the live joystick pair; +0x38 is not."""
+    module = _load_tool()
+    assert module.JOYSTICK_OFFSET == 0x3C
+    assert module.JOYSTICK_Y_OFFSET == 0x40
