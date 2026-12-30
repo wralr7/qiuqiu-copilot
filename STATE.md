@@ -43,11 +43,12 @@
 - **M5C voice situation report (`9f3b316`):** `VoiceRuntime` optional `situation_provider/config`; `report_situation` stays planned/non-executable, returns M5B deterministic text for fresh snapshot or M5B fail-closed stale/unknown/low-confidence text; missing/None/raising/invalid provider returns fixed safe unavailable text; no dispatch/LLM/network/device, `announcement=None` (dynamic text not TTS-played), no old generic phrase; stop still preempts without calling provider; 20 tests, voice full 1147 passed, ruff passed.
 - **M4J human mic calibration (`9e0e9b7`):** first human WAV 16s from default Intel array was only ~−93.6 dBFS RMS / −63.6 dBFS peak (21.7 LSB16); real Silero+SenseVoice+VoiceRuntime across 11 raw/gain/gate conditions produced 3–4 VAD segments but ASR only `。/对。/嗯。`, 0/5 expected intents, 0 stop, 0 dispatch, no high-risk dispatch; decided not to enable runtime normalization; E6 remains blocked.
 - **M6A real-match observation (`d179b67`):** clean E0 test guest entered a real `极限大逃杀（迷雾危机）` single-player match (18 menu clicks total; in-match input locked after entry, 0 touch/control socket) after `巨星大逃杀` 百人竞技 closed Wed 12:06 (18:00 open) and classic match timed out ~60s; observed 20.6s HUD, 606 frames/29.4fps in 1774-frame H.264, 50 remaining, shield 0, result `因存活时间过短无段位积分变化`; no in-match control, ignored artifacts `artifacts/m6a/run3/`.
+- **M6B real-match HUD state classifier (`b9fac32`):** conservative 1920×1080 rules + fail-closed gate distinguishing `IN_MATCH_HUD` / `RESULT_OR_OVERLAY` / `LOADING_OR_MENU` / `UNKNOWN`; on real M6A 1774 frames HUD 607/607 and core 606/606 accepted, result 821/821 classified result, other 346 → 130 loading/menu + 216 unknown, HUD false positives 0; observe latency p50 6.73ms/p95 27.89ms; 23 tests, full 1180 passed/2 skipped, ruff passed; one short match/skin/resolution only, no entities/NUMERIC HUD/control.
 
 ## Active cards
 
-- `docs/tasks/M6B-real-match-state-classifier.md` — core worker, offline: conservative real-match HUD/result/other state classifier + fail-closed gate from M6A ignored real frames.
-- Device/voice workers idle; user skipped second mic recording for now (E6 stays blocked).
+- `docs/tasks/M6C-live-basic-control.md` — device worker, clean emulator test alt account: HUD-gated basic movement/stop trial in real match; zero split/spit/feed/blind-fire.
+- Core/voice workers idle; user skipped second mic recording for now (E6 stays blocked); next target `巨星大逃杀` open after 18:00 (Wednesday).
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
 - **Still blocked:** E6 real microphone acceptance (human sample too low; user skipped second recording for now); M5 advanced technique validation still pending real-match samples/E5 and target mode availability.
 
