@@ -1,0 +1,391 @@
+{
+  "benchmark": "M6D-playfield-motion",
+  "generated_at_utc": "2026-12-30T05:18:01.460996+00:00",
+  "host": {
+    "platform": "Windows",
+    "python": "3.14.10",
+    "numpy": "2.6.0",
+    "av": "19.1.0"
+  },
+  "source": {
+    "kind": "ignored_m6a_run3_h264",
+    "width": 1920,
+    "height": 1080,
+    "decoded_frames": 1774,
+    "adjacent_pairs": 1773,
+    "raw_media_committed": false
+  },
+  "config": {
+    "safe_crop": [
+      0.2,
+      0.78,
+      0.1,
+      0.88
+    ],
+    "downsample_factor": 4,
+    "min_texture_std": 8.0,
+    "min_contrast_range": 15.0,
+    "min_confidence": 0.6,
+    "min_peak_correlation": 0.1,
+    "min_aligned_similarity": 0.9,
+    "max_aligned_mean_abs_diff": 12.0,
+    "max_displacement_px": 64.0,
+    "zero_motion_epsilon_px": 0.1
+  },
+  "interpretation": {
+    "claim_scope": "background_translation_only",
+    "convention": "dx_px/dy_px = background content displacement from previous to current frame in full-resolution pixels: +dx right, +dy down (origin top-left); camera-follow motion may be opposite to character motion.",
+    "character_displacement_claimed": false,
+    "camera_behavior_validated": false
+  },
+  "labeling": {
+    "source": "M6B audited boundaries derived from M6A video_timeline.json (+/-1 ms)",
+    "hud_first_frame": 346,
+    "result_first_frame": 953,
+    "frame_counts": {
+      "other": 346,
+      "hud": 607,
+      "result": 821,
+      "total": 1774
+    },
+    "pair_counts": {
+      "other_other": 345,
+      "hud_hud": 606,
+      "result_result": 820,
+      "transition": 2,
+      "total": 1773
+    },
+    "event_ms": {
+      "match_hud_first_visible": 13193.5,
+      "result_overlay_onset": 33780.2,
+      "result_screen_stable": 34630.6
+    }
+  },
+  "overall": {
+    "pairs": 1773,
+    "valid": 1726,
+    "valid_rate": 0.973491,
+    "invalid": 47,
+    "reason_counts": {
+      "low_correlation": 27,
+      "ok": 1726,
+      "scene_change_or_low_similarity": 20
+    },
+    "valid_zero_motion_pairs": 1364,
+    "valid_nonzero_motion_pairs": 362,
+    "latency_ms": {
+      "count": 1773,
+      "min": 46.674,
+      "p50": 71.676,
+      "p95": 85.107,
+      "max": 142.022,
+      "mean": 72.503
+    },
+    "valid_confidence": {
+      "count": 1726,
+      "min": 0.743,
+      "p50": 0.991,
+      "p95": 1.0,
+      "max": 1.0,
+      "mean": 0.979
+    }
+  },
+  "segments": {
+    "other_other": {
+      "pairs": 345,
+      "valid": 331,
+      "valid_rate": 0.95942,
+      "reason_counts": {
+        "low_correlation": 7,
+        "ok": 331,
+        "scene_change_or_low_similarity": 7
+      },
+      "dx_px": {
+        "count": 331,
+        "min": -0.06,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.04,
+        "mean": -0.0
+      },
+      "dy_px": {
+        "count": 331,
+        "min": -0.11,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.11,
+        "mean": 0.001
+      },
+      "magnitude_px": {
+        "count": 331,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.13,
+        "mean": 0.002
+      },
+      "confidence": {
+        "count": 331,
+        "min": 0.944,
+        "p50": 0.985,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.987
+      },
+      "elapsed_ms": {
+        "count": 345,
+        "min": 52.253,
+        "p50": 71.22,
+        "p95": 84.478,
+        "max": 113.125,
+        "mean": 72.436
+      },
+      "valid_zero_motion_pairs": 324,
+      "valid_nonzero_motion_pairs": 7,
+      "valid_direction_counts": {
+        "上": 2,
+        "下": 1,
+        "左下": 4,
+        "静止": 324
+      },
+      "invalid": 14
+    },
+    "hud_hud": {
+      "pairs": 606,
+      "valid": 583,
+      "valid_rate": 0.962046,
+      "reason_counts": {
+        "low_correlation": 17,
+        "ok": 583,
+        "scene_change_or_low_similarity": 6
+      },
+      "dx_px": {
+        "count": 583,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 12.76,
+        "mean": 0.178
+      },
+      "dy_px": {
+        "count": 583,
+        "min": -0.13,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 2.61,
+        "mean": 0.023
+      },
+      "magnitude_px": {
+        "count": 583,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 13.03,
+        "mean": 0.18
+      },
+      "confidence": {
+        "count": 583,
+        "min": 0.743,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.992
+      },
+      "elapsed_ms": {
+        "count": 606,
+        "min": 48.35,
+        "p50": 72.177,
+        "p95": 85.203,
+        "max": 100.913,
+        "mean": 73.022
+      },
+      "valid_zero_motion_pairs": 569,
+      "valid_nonzero_motion_pairs": 14,
+      "valid_direction_counts": {
+        "右": 14,
+        "静止": 569
+      },
+      "invalid": 23
+    },
+    "result_result": {
+      "pairs": 820,
+      "valid": 812,
+      "valid_rate": 0.990244,
+      "reason_counts": {
+        "low_correlation": 2,
+        "ok": 812,
+        "scene_change_or_low_similarity": 6
+      },
+      "dx_px": {
+        "count": 812,
+        "min": -2.17,
+        "p50": 0.0,
+        "p95": 0.03,
+        "max": 0.12,
+        "mean": -0.003
+      },
+      "dy_px": {
+        "count": 812,
+        "min": -0.06,
+        "p50": 0.0,
+        "p95": 0.44,
+        "max": 0.54,
+        "mean": 0.11
+      },
+      "magnitude_px": {
+        "count": 812,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.44,
+        "max": 2.2,
+        "mean": 0.115
+      },
+      "confidence": {
+        "count": 812,
+        "min": 0.86,
+        "p50": 0.973,
+        "p95": 0.996,
+        "max": 1.0,
+        "mean": 0.967
+      },
+      "elapsed_ms": {
+        "count": 820,
+        "min": 46.674,
+        "p50": 71.425,
+        "p95": 84.994,
+        "max": 142.022,
+        "mean": 72.171
+      },
+      "valid_zero_motion_pairs": 471,
+      "valid_nonzero_motion_pairs": 341,
+      "valid_direction_counts": {
+        "下": 335,
+        "右上": 1,
+        "右下": 1,
+        "左": 2,
+        "左下": 2,
+        "静止": 471
+      },
+      "invalid": 8
+    },
+    "transition": {
+      "pairs": 2,
+      "valid": 0,
+      "valid_rate": 0.0,
+      "reason_counts": {
+        "low_correlation": 1,
+        "scene_change_or_low_similarity": 1
+      },
+      "dx_px": null,
+      "dy_px": null,
+      "magnitude_px": null,
+      "confidence": null,
+      "elapsed_ms": {
+        "count": 2,
+        "min": 59.113,
+        "p50": 62.483,
+        "p95": 65.517,
+        "max": 65.854,
+        "mean": 62.483
+      },
+      "valid_zero_motion_pairs": 0,
+      "valid_nonzero_motion_pairs": 0,
+      "valid_direction_counts": {},
+      "invalid": 2
+    }
+  },
+  "hud_usable_for_motion": {
+    "hud_frames": 607,
+    "hud_adjacent_pairs": 606,
+    "valid_pairs": 583,
+    "valid_rate": 0.962046
+  },
+  "switch_pairs": {
+    "definition": "visually audited M6A transitions (menu/light->queue->loading->HUD->result overlay->stable result)",
+    "total": 6,
+    "rejected": 6,
+    "results": [
+      {
+        "name": "menu_to_light_transition",
+        "prev_frame": 188,
+        "curr_frame": 189,
+        "valid": false,
+        "reason": "low_correlation",
+        "confidence": 0.0,
+        "aligned_similarity": null,
+        "aligned_mean_abs_diff": null
+      },
+      {
+        "name": "light_transition_to_queue",
+        "prev_frame": 196,
+        "curr_frame": 197,
+        "valid": false,
+        "reason": "scene_change_or_low_similarity",
+        "confidence": 0.0,
+        "aligned_similarity": 0.9831,
+        "aligned_mean_abs_diff": 46.495
+      },
+      {
+        "name": "queue_to_loading",
+        "prev_frame": 326,
+        "curr_frame": 327,
+        "valid": false,
+        "reason": "low_correlation",
+        "confidence": 0.0,
+        "aligned_similarity": null,
+        "aligned_mean_abs_diff": null
+      },
+      {
+        "name": "loading_to_first_hud",
+        "prev_frame": 345,
+        "curr_frame": 346,
+        "valid": false,
+        "reason": "low_correlation",
+        "confidence": 0.0,
+        "aligned_similarity": null,
+        "aligned_mean_abs_diff": null
+      },
+      {
+        "name": "hud_to_result_overlay",
+        "prev_frame": 952,
+        "curr_frame": 953,
+        "valid": false,
+        "reason": "scene_change_or_low_similarity",
+        "confidence": 0.0,
+        "aligned_similarity": 0.8847,
+        "aligned_mean_abs_diff": 2.77
+      },
+      {
+        "name": "result_overlay_to_stable_result",
+        "prev_frame": 960,
+        "curr_frame": 961,
+        "valid": false,
+        "reason": "low_correlation",
+        "confidence": 0.0,
+        "aligned_similarity": null,
+        "aligned_mean_abs_diff": null
+      }
+    ]
+  },
+  "observations": {
+    "hud_valid_nonzero_pairs": 14,
+    "hud_valid_nonzero_frame_range": [
+      901,
+      947
+    ],
+    "hud_valid_nonzero_direction_counts": {
+      "右": 14
+    },
+    "hud_valid_nonzero_max_magnitude_px": 13.03,
+    "result_valid_nonzero_pairs": 341,
+    "result_valid_nonzero_max_magnitude_px": 2.2,
+    "note": "No in-match input was sent during M6A; the 14 valid nonzero HUD pairs are concentrated in the opponent-visible / ball-activity window. They are small apparent shifts and must not be treated as character or camera displacement; foreground/ball/background animation can bias global phase correlation. MotionGate still requires both endpoints high-confidence HUD and treats the estimate only as background-translation evidence."
+  },
+  "limits": [
+    "Only one short real match (single-player 极限大逃杀 迷雾危机, 20.6 s HUD, one skin/theme); short match had no character movement and mostly static camera.",
+    "Background translation is not character displacement: camera-follow motion may be opposite to character motion; no ball/character detection or absolute position claim.",
+    "Fixed 1920x1080 / 0 rotation clean-E0 observations; other resolutions, skins, themes, modes, versions and long matches are not validated.",
+    "Conservative fail-closed thresholds reject HUD frame pairs affected by opponent/ball animation (see invalid reason counts); invalid does not imply no motion.",
+    "Benchmark latency is offline single-machine observe() time; not end-to-end or real-time device latency."
+  ]
+}
