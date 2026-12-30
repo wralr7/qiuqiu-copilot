@@ -779,3 +779,168 @@ training_tutorials_m3s:
     - "训练失败自动点再玩一次/重开教学连续重试"
     - "保持 QiuQiuCleanE0 运行和当前登录/训练营状态供内核只读探测；不重启游戏进程"
   source: "docs/workstreams/m3s-continuous-tutorials.md"
+
+m7a_ld9_direct_joystick:
+  scope: "QiuQiuCleanE0 三角侧合教学；宿主 Ld9BoxHeadless 可写内存只写 anchor+0x38/+0x3C 两个 float32；4 次 400ms 可逆脉冲；无真实对局/手机/hook"
+  check_date: "2026-12-30"
+  evidence_level: tested
+  runtime_version: "19.7.3(83001217)"
+  base_apk: "19.6.0(1960)"
+  environment:
+    instance: "QiuQiuCleanE0"
+    adb_serial: "emulator-5556"
+    android_release: "9"
+    android_sdk: 28
+    screen: [1920, 1080]
+    host_process: "Ld9BoxHeadless.exe"
+    host_pid_at_test: 54880
+    game_process: "com.ztgame.bob"
+    game_pid_at_test: 2634
+    foreground_verified: true
+    settings_changed: false
+    account_changed: false
+    personal_identifiers_recorded: false
+  memory_scan:
+    tool: "tools/device_probe/ld9_internal_control.py"
+    tests: "tests/device/test_ld9_internal_control.py"
+    patterns:
+      anchor_hex: "D8 00 00 00 63 04 00 00"
+      self_feature_hex: "00 80 3B 44 00 00 80 3F 00 00 80 3F 00 00 00 00"
+      view_feature_hex: "00 00 48 44 FF FF FF FF"
+    observed_addresses_this_process:
+      anchor: "0xbd50b270"
+      self_feature_hit: "0x60ee40e8"
+      self_base: "0x60ee40e0"
+      view: "0x692beeb0"
+    observed_values:
+      joystick_before_after: [0.0, 0.0]
+      self_xyz: [-50.0, -50.0, 750.0]
+      view_range_initial: 17.137348
+      view_candidate_count: "2-3 (dynamic)"
+    offsets:
+      joystick_x: "anchor+0x38"
+      joystick_y: "anchor+0x3C"
+      self_base: "self_feature_hit-8"
+      self_fields: "x,y,radius = self_base+0x0..0xB"
+    scan_policy: "VirtualQueryEx writable committed; anchor and self_feature must each hit exactly once; missing/duplicate/read failure/non-finite fail-closed; addresses never hardcoded as long-term constants"
+    scanned_visible_gb: 2.84
+    excluded_writecombine_gb: 0.68
+    exclusion_reason: "ReadProcessMemory returns error 299 on PAGE_WRITECOMBINE (0x404) pages; PAGE_GUARD/NOCACHE also excluded; ordinary PAGE_READWRITE/COPY regions scanned"
+    read_retry: "up to 3 attempts per chunk for transient read errors, then fail-closed"
+    write_boundary: "only anchor+0x38 8 bytes (two float32); no other fields"
+  pulses:
+    duration_ms: 400
+    sample_ms: 50
+    max_pulses_allowed: 4
+    executed: 4
+    write_period_ms_observed: "20.5-21"
+    write_count_per_pulse: 19
+    write_latency_ms:
+      p50_range: [0.0648, 0.0755]
+      max_range: [0.114, 0.1373]
+    table:
+      - n: 1
+        start_local: "2026-12-30T15:38:02+08:00"
+        target: [0.5, 0.0]
+        writes: 19
+        self_before: [-50.0, -50.0]
+        self_after: [-50.0, -50.0]
+        radius_values: [750.0]
+        view_values: [16.866415]
+        zero_readback: [0.0, 0.0]
+        zero_verified: true
+        zeros_attempts: 1
+        active_tutorial: true
+        screenshot_before: "artifacts/m7a/02_before_pulse.png"
+        screenshot_after: "artifacts/m7a/03_after_pulse1.png"
+      - n: 2
+        start_local: "2026-12-30T15:39:03+08:00"
+        target: [-0.5, 0.0]
+        writes: 19
+        self_before: [-50.0, -50.0]
+        self_after: [-50.0, -50.0]
+        radius_values: [750.0]
+        view_values: [19.556131]
+        zero_readback: [0.0, 0.0]
+        zero_verified: true
+        zeros_attempts: 1
+        active_tutorial: true
+        screenshot_before: "artifacts/m7a/05_replay_before_pulse2.png"
+        screenshot_after: "artifacts/m7a/06_after_pulse2.png"
+      - n: 3
+        start_local: "2026-12-30T15:39:27+08:00"
+        target: [0.0, 0.5]
+        writes: 19
+        self_before: [-50.0, -50.0]
+        self_after: [-50.0, -50.0]
+        radius_values: [750.0]
+        view_values: [19.275928]
+        zero_readback: [0.0, 0.0]
+        zero_verified: true
+        zeros_attempts: 1
+        active_tutorial: true
+        screenshot_before: "artifacts/m7a/06_after_pulse2.png"
+        screenshot_after: "artifacts/m7a/07_after_pulse3.png"
+      - n: 4
+        start_local: "2026-12-30T15:39:52+08:00"
+        target: [0.0, -0.5]
+        writes: 19
+        self_before: [-50.0, -50.0]
+        self_after: [-50.0, -50.0]
+        radius_values: [750.0]
+        view_values: [18.99898, 18.99403, 18.991299]
+        zero_readback: [0.0, 0.0]
+        zero_verified: true
+        zeros_attempts: 1
+        active_tutorial: true
+        screenshot_before: "artifacts/m7a/07_after_pulse3.png"
+        screenshot_after: "artifacts/m7a/08_after_pulse4.png"
+    total_events:
+      target_writes: 76
+      zero_writes: 4
+      samples: 32
+      log: "artifacts/m7a/writes.jsonl"
+      all_write_offsets: ["0x38"]
+  observations:
+    self_coordinate_drift: 0.0
+    radius_changed: false
+    ball_split: false
+    visual_movement: "no visible movement; training count stayed 0/3"
+    tutorial_weight_label_decreased_while_radius_constant: true
+    view_range_dynamic: true
+    view_range_linked_to_joystick: "not demonstrated; fluctuated independent of pulse direction"
+    tutorial_timeout_during_test: true
+    tutorial_timeout_action: "tapped replay (750,960) once after natural 00:00 failure; stayed in tutorial"
+    exit_game: false
+    enter_real_match: false
+  conclusion:
+    writes_landed_and_zero_verified: true
+    movement_observed: false
+    attribution:
+      field: "anchor+0x38/+0x3C may be input cache/mirror requiring adjacent active/touch flag; flag outside allowed write boundary and untouched"
+      frequency: "19 writes/400ms (~48-50Hz), p50<0.08ms; polling frequency unlikely sole cause unless event/flag-triggered"
+      mechanism: "triangle side-merge tutorial may lock position / only allow split; self_feature hit-8 may be logical spawn anchor; no split observed"
+      overwrite_between_writes: "unverified; pulse samples self/view only, not interim joystick value"
+    boundary_respected: true
+    extra_1_0_pulse_tried: false
+    verified_for_version: []
+  next_direction:
+    - "M7B prioritize direct internal joystick/split/spit function adapter; vision only safety gate"
+    - "Static xref/call analysis of anchor object +0x38 reader and required active flags before writing other fields"
+    - "Add read-only joystick interim sampling to distinguish frame overwrite; test in free-movement context"
+    - "Keep QiuQiuCleanE0 running and foreground for kernel read-only probing"
+  artifacts_ignored:
+    - "artifacts/m7a/state_readonly.json"
+    - "artifacts/m7a/pulse_1.json"
+    - "artifacts/m7a/pulse_2.json"
+    - "artifacts/m7a/pulse_3.json"
+    - "artifacts/m7a/pulse_4.json"
+    - "artifacts/m7a/writes.jsonl"
+    - "artifacts/m7a/02_before_pulse.png"
+    - "artifacts/m7a/03_after_pulse1.png"
+    - "artifacts/m7a/04_timeout_after_pulse1.png"
+    - "artifacts/m7a/05_replay_before_pulse2.png"
+    - "artifacts/m7a/06_after_pulse2.png"
+    - "artifacts/m7a/07_after_pulse3.png"
+    - "artifacts/m7a/08_after_pulse4.png"
+  source: "docs/workstreams/m7a-ld9-direct-joystick.md"
