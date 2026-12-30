@@ -105,3 +105,9 @@
   - 结论：**手机端已可用内部字段/方法直接驱动三种核心动作**：`set_JostickDir(Vector3)` 移动、`SendDevide()` 分身、`set_skillFeedPress(bool)` 保持吐孢子（游戏自动循环）。全部经静态单例 + `il2cpp_runtime_invoke`，无需视觉/触摸主控；视觉仅作安全门。
 - 下一步：用 `set_skillFeedPress(true)` 保持 + `SendDevide()` 组合完成“吐孢子分身”3/3（步骤 3 连续分身/合球的方向角度需标定），每次失败定量归因并自动“再玩一次”；之后补三角/旋转与花式教学。
 - 手机当前状态：游戏 pid 2854 在“吐孢子分身”教学步骤 2、daemon 7893 活跃、hooklist ishook=true（槽位 `m7b_il2cpp_probe.js` 内容=probe7）、KernelSU root 活跃；未进真实对局。
+
+## 9. v8：整轮尝试与教学反馈（16:34:45–53，pid 5255，daemon 9589）
+
+- **教程字段发现**：`GameCoreCenter` 字段名含 teach/tutorial/guide/step/mission 的共 6 个：`CurTeachInfo`、`curGuideInfo`、`curTutorialSingleStepNotifyInfo`、`RestartTutorial`、`curTeachResult`、`curGuideResult` → 下轮读取其类型/值可程序化获知当前步骤与计数（闭环反馈）。
+- 实测（流程）：t0 `setJ(0.5,0,0)` 保持 1.5s → 0；此时教学已进入**步骤 2**（x2@02:40 显示“向对方连续点击吐孢子按钮，吐出孢子诱惑对方”，红色虚线箭头指向队友，0/3）。t≈1.8s `setFeed(true)` 1.4s → false：t2 `spitT=43.1394`、`feedPressB=1`，false 后 `feedPressB=0`、`spitT` 保持 43.1394。t≈3.6s `SendDevide()` 一次（`ret=0 exc=0`）：x3（6s）出现**两个“哈哈不说谎”玩家球并排 + 教学警告“注意分身的时机!”**，计数仍 0/3；x5（10s）恢复步骤 2 提示（吐孢子按钮高亮），0/3。`splitT/divideT/devideMin` 仍 0；t6（+4s）`_JostickDir=(-9.262,0.0100,0)`（游戏自身改写的异常大值，原因未明）。
+- 结论：v8 的移动→吐孢子→分身顺序可执行，但吐孢子仅保持 1.4s 后立即分身被教学判定“时机不对”（计数 0/3）。下一步：读 `CurTeachInfo/curGuideInfo/curTutorialSingleStepNotifyInfo` 等字段拿到步骤/计数反馈，再扫描 feed 保持时长/连续喂次数与 `SendDevide()` 触发时机（可能需等提示从“步骤2吐孢子”切到“按分身按钮”再分）；同时留意 `_JostickDir` 被游戏设为 -9.26 的现象并避免残留（必要时显式 setJ(0,0,0)）。
