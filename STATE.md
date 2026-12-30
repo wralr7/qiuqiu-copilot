@@ -41,14 +41,15 @@
 - **M5B situation reporter (`00caafc`):** offline deterministic Chinese report from fresh `WorldSnapshot` only; stale/future/unknown/low-confidence fail-closed without entity claims; counts visible entities only (`>=` confidence), ignores low-confidence/no-cell/unknown kind; eight-direction/distance only when explicit position space+dims, no UID/nickname leak, no LLM/device/network/actions; 27 tests, full core 1125 passed/2 skipped, ruff passed.
 - **M3Q live WorldSnapshot probe (`363ceb0`):** real read-only clean E0 12s latest-frame stream → `VisionSnapshotAdapter`; 357 expected/snapshots (0 missing), 158 accepted lobby (all entities empty, provider vision, unverified, mode unknown, stale false), 199 scheduler-skipped → UNKNOWN+stale fail-closed, all 199 after accepted fail-closed, 0 violations/errors, snapshot generation p95 0.122ms; zero touch/control socket/match, one 12s run, no entity/HUD/mode/profile/downstream control.
 - **M5C voice situation report (`9f3b316`):** `VoiceRuntime` optional `situation_provider/config`; `report_situation` stays planned/non-executable, returns M5B deterministic text for fresh snapshot or M5B fail-closed stale/unknown/low-confidence text; missing/None/raising/invalid provider returns fixed safe unavailable text; no dispatch/LLM/network/device, `announcement=None` (dynamic text not TTS-played), no old generic phrase; stop still preempts without calling provider; 20 tests, voice full 1147 passed, ruff passed.
+- **M4J human mic calibration (`9e0e9b7`):** first human WAV 16s from default Intel array was only ~−93.6 dBFS RMS / −63.6 dBFS peak (21.7 LSB16); real Silero+SenseVoice+VoiceRuntime across 11 raw/gain/gate conditions produced 3–4 VAD segments but ASR only `。/对。/嗯。`, 0/5 expected intents, 0 stop, 0 dispatch, no high-risk dispatch; decided not to enable runtime normalization; E6 remains blocked.
+- **M6A real-match observation (`d179b67`):** clean E0 test guest entered a real `极限大逃杀（迷雾危机）` single-player match (18 menu clicks total; in-match input locked after entry, 0 touch/control socket) after `巨星大逃杀` 百人竞技 closed Wed 12:06 (18:00 open) and classic match timed out ~60s; observed 20.6s HUD, 606 frames/29.4fps in 1774-frame H.264, 50 remaining, shield 0, result `因存活时间过短无段位积分变化`; no in-match control, ignored artifacts `artifacts/m6a/run3/`.
 
 ## Active cards
 
-- `docs/tasks/M6A-real-match-observation.md` — device worker, clean emulator test alt account: enter real match, menu input only, in-match read-only observation (no game control yet), E7 record.
-- `docs/tasks/M4J-real-microphone-human-calibration.md` — voice worker, PC only: analyze user's real human speech sample `ops/local/mic_human_test.wav`, VAD/ASR/stop/gating, bounded input normalization evaluation.
-- Core worker idle until M6A real-match frames are available for observation/detector work.
+- `docs/tasks/M6B-real-match-state-classifier.md` — core worker, offline: conservative real-match HUD/result/other state classifier + fail-closed gate from M6A ignored real frames.
+- Device/voice workers idle; user skipped second mic recording for now (E6 stays blocked).
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
-- **Still blocked:** E6 real microphone acceptance (first human sample very low level, analysis in progress); M5 advanced technique validation still pending real-match samples/E5.
+- **Still blocked:** E6 real microphone acceptance (human sample too low; user skipped second recording for now); M5 advanced technique validation still pending real-match samples/E5 and target mode availability.
 
 ## Lead-verified checks
 
