@@ -111,3 +111,12 @@
 - **教程字段发现**：`GameCoreCenter` 字段名含 teach/tutorial/guide/step/mission 的共 6 个：`CurTeachInfo`、`curGuideInfo`、`curTutorialSingleStepNotifyInfo`、`RestartTutorial`、`curTeachResult`、`curGuideResult` → 下轮读取其类型/值可程序化获知当前步骤与计数（闭环反馈）。
 - 实测（流程）：t0 `setJ(0.5,0,0)` 保持 1.5s → 0；此时教学已进入**步骤 2**（x2@02:40 显示“向对方连续点击吐孢子按钮，吐出孢子诱惑对方”，红色虚线箭头指向队友，0/3）。t≈1.8s `setFeed(true)` 1.4s → false：t2 `spitT=43.1394`、`feedPressB=1`，false 后 `feedPressB=0`、`spitT` 保持 43.1394。t≈3.6s `SendDevide()` 一次（`ret=0 exc=0`）：x3（6s）出现**两个“哈哈不说谎”玩家球并排 + 教学警告“注意分身的时机!”**，计数仍 0/3；x5（10s）恢复步骤 2 提示（吐孢子按钮高亮），0/3。`splitT/divideT/devideMin` 仍 0；t6（+4s）`_JostickDir=(-9.262,0.0100,0)`（游戏自身改写的异常大值，原因未明）。
 - 结论：v8 的移动→吐孢子→分身顺序可执行，但吐孢子仅保持 1.4s 后立即分身被教学判定“时机不对”（计数 0/3）。下一步：读 `CurTeachInfo/curGuideInfo/curTutorialSingleStepNotifyInfo` 等字段拿到步骤/计数反馈，再扫描 feed 保持时长/连续喂次数与 `SendDevide()` 触发时机（可能需等提示从“步骤2吐孢子”切到“按分身按钮”再分）；同时留意 `_JostickDir` 被游戏设为 -9.26 的现象并避免残留（必要时显式 setJ(0,0,0)）。
+
+## 10. v9：教程字段元数据与“3 次快速脉冲”配方尝试（16:36:54–16:37:00，pid 6689，daemon 11195）
+
+- 教程字段元数据（`GameCoreCenter` 实例字段）：
+  - `CurTeachInfo` @0xab8，类型 `usercmd.RetTeachSkillStep`，对局中非空；指针随进度变化：0x784fba1a50 → 0x784f4db870 → 0x784f504f90 → 0x784f526150。
+  - `curGuideInfo` @0xac0 `usercmd.RetGuideTeamEvent`（null）、`curTutorialSingleStepNotifyInfo` @0xac8 `usercmd.RetTutorialSingleStepNotify`（null）、`RestartTutorial` @0xad0 `System.Boolean`（false）、`curTeachResult` @0xae0 `usercmd.RetEndTeachRoom`（null）、`curGuideResult` @0xae8 同类型（null）。
+  - bridge 的 `String(Il2Cpp.Object)` 只给出类型名；下轮需枚举 `usercmd.RetTeachSkillStep` 的字段（步骤/次数/进度）并读取原始值。
+- 配方尝试（教学步骤 1 进入）：`setJ(0.5,0,0)` 1.2s → 0；随后 3 次 feed 脉冲（各 100ms on，间隔 180ms：16:36:56.326–56.416、56.600–56.697、56.877–56.973）；t2 `spitT=37.8803`（此后 t3/t4/t5 读数不变 → 3 次快速脉冲只产生了 1 次有效吐孢子，吐孢子存在冷却/门控）；等 0.85s 后 `SendDevide()`（16:36:58.032，exc=0）；t4/t5 截图 y4/y5 仍为单球、步骤 2 提示、0/3（分身未触发/不满足条件）；`splitT/divideT/devideMin` 仍 0。
+- 结论：100ms 脉冲/180ms 间隔太密，只记 1 次吐孢子；需按吐孢子冷却（观察约 0.5–1s 或更长）拉开脉冲间隔或保持喂直到满足数量；先枚举 `RetTeachSkillStep` 字段获得步骤/所需次数，再据此条件触发 `SendDevide()`，避免再凭猜测时机。
