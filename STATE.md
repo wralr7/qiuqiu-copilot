@@ -1,6 +1,6 @@
 # Project State
 
-- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 training-camp/voice/vision core merged; M4 training smart-macro/voice pipeline merged with one live controlled training-camp regression passed; **user authorized real matches on the test alt account and rank progression via real play on 2026-12-30**; active follow-ups: M6A real-match observation, M4J human-speech mic calibration (E6 still blocked); M5/M6 execution still observe→advise→assist only until verified.
+- **Phase:** M0–M2 complete (`v0.2.0-m2`); M3 training-camp/voice/vision core merged; M4 training smart-macro/voice pipeline merged with one live controlled training-camp regression passed; user authorized real matches earlier, then **directed on 2026-12-30 to pause real-match input and first master/tune training-camp basics + all remaining tutorials before two-AI teaming/self-room cooperation**; active: M3R joystick/settings failure analysis (device), M6J phone death-overlay P0 gate fix (core); E6 microphone partially positive but full gate pending.
 - **Version model:** base APK **19.6.0 (1960)**, signed `O=ztgame`; clean online runtime auto-hotfixes to **19.7.3(83001217)** — calibration profiles bind to the runtime version and record base APK separately.
 - **Target mode:** user "巨行星逃杀" = current client's official **巨星大逃杀** (2-player, start 1000 points; recommendation card inconsistently says 巨行星大逃杀). `巨行星`/`巨行星模式` is a separate mode; `团战巨行星` only appears in virtual-cursor settings and is not in the 15 playable modes.
 - **Branch:** `main`; public repo `https://github.com/wralr7/qiuqiu-copilot` (MIT).
@@ -60,9 +60,10 @@
 
 - `docs/tasks/M6J-phone-death-overlay-gate.md` — core worker, offline P0 fix: reject phone death/revive/spectator overlays using ignored M6I run2 frames; maintain normal HUD acceptance.
 - `docs/tasks/M3R-joystick-failure-analysis.md` — active device worker: quantitative joystick/settings root-cause analysis for 三角侧合/旋转合球 (and other failed attempts), one-variable controlled retests, settings restoration.
+- Real-match input paused per user; once training-camp basics/tutorials pass, next stage is two-AI teaming with the provided unlocked account + phone account in self-created team rooms.
 - Core/voice workers idle after merging M6H/M4L; phone hook packages disabled-user; phone stays logged into test account.
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
-- **Still blocked:** E6 full real-microphone acceptance (one good human sample now recovered; still need noise/distance/multi-trial validation); phone live control paused pending P0 death/revive overlay gate M6J and better displacement criterion; 三角侧合/旋转合球 tutorials only 1/3 each; fancy tutorials unlocked but not calibrated.
+- **Still blocked:** E6 full real-microphone acceptance (one good human sample now recovered; still need noise/distance/multi-trial validation); real-match input paused for training-camp mastery; 三角侧合/旋转合球 tutorials only 1/3 each; fancy tutorials unlocked but not calibrated; fixed-joystick base movement/control not yet validated with correct base.
 
 ## Lead-verified checks
 
