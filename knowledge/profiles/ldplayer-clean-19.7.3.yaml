@@ -351,6 +351,147 @@ training_tutorials_m3i:
   cleanup: "已 ldconsole quit --name QiuQiuCleanE0；runninglist 为空；adb devices -l 仅剩手机；无 scrcpy 残留进程"
   source: "docs/workstreams/m3-device-training.md"
 
+training_tutorials_m3p:
+  scope: "QiuQiuCleanE0 训练营 → 技战室；用户提供的训练营全开测试账号；仅教学，无匹配/真实对局"
+  check_date: "2026-12-30"
+  runtime_version: "19.7.3(83001217)"
+  account_login:
+    login_state: "succeeded_user_provided_unlocked_training_account"
+    login_path: "大厅 → 菜单 → 账号和设置 → 切换用户 → 添加用户 → 密码登录 → 同意协议 → 登录游戏"
+    login_notes: "默认弹窗为短信登录；切换密码登录后使用 UI 输入中文用户名和密码。中文用户名经临时 ADBKeyboard IME 通过系统 InputConnection 输入（系统 input text 对中文抛异常）；登录后卸载临时键盘并恢复 com.android.inputmethod.pinyin/.InputService。未绕过验证码或安全校验，未在文件/日志/报告/截图中记录凭据。"
+    persisted_after_relaunch: true
+    personal_identifiers_recorded: false
+    evidence: "artifacts/m3p/16_logged_in_lobby.png、51_relaunch.png、52_relaunch_lobby.png（仅 ignored）"
+  unlock_state_for_version: ["19.7.3(83001217)"]
+  unlock_state:
+    cooperative:
+      - name: "直线四分中合"
+        status: "未通过"
+        locked: false
+      - name: "四方四分中合"
+        status: "未通过"
+        locked: false
+      - name: "八分中合"
+        status: "评级 E；无锁"
+        locked: false
+      - name: "三角侧合"
+        status: "未通过；无锁"
+        locked: false
+      - name: "旋转合球"
+        status: "未通过；无锁"
+        locked: false
+    fancy:
+      - name: "侧胀"
+        status: "未通过；无锁"
+        locked: false
+      - name: "母体"
+        status: "未通过；无锁"
+        locked: false
+      - name: "弹射"
+        status: "未通过；无锁"
+        locked: false
+      - name: "双刷"
+        status: "A 徽章；无锁"
+        locked: false
+    evidence: "artifacts/m3p/19_technique_room.png、20_coop_list.png、21_coop_list_top.png、58_coop_list_rotation.png、35_triangle_detail.png、59_rotation_detail.png"
+  eight_part_merge:
+    card_name: "八分中合"
+    detail_text: "向队友侧方连续分身两次，再向队友所在垂直方向分身，然后将球快速中合给队友，合球速度更快。"
+    intro_video: "01:05（页1/2）；八分中合就是以八个分身快速进行合球合给队友的一种技巧；适用各种模式需要骗球/快速合球给队友；优点为将体重平均分为八份、每个分身体积更小更易引诱对手上钩，接球队友体积只需自身体积八分之一左右即可完成"
+    status: "completed"
+    target_text_observed: "完成八分中合3次:0/3 → 1/3 → 2/3 → 3/3"
+    completion_text_observed: "训练完成"
+    completion_badge_observed: "八分中合"
+    tutorial_steps_observed:
+      - "向队友侧方分身两次，再摇杆旋转90度向队友所在方向分身"
+      - "点击摇杆停球"
+      - "连续分身或吐孢子完成八分中合"
+    controls:
+      - "摇杆基准：(500,800)；分身按钮：(1827,973) DOWN 80ms→UP；停球：(320,880) DOWN 60ms→UP 不拖动"
+      - "队友在上/右上时，实测成功分段为 (500,800)→(618,779) 两次、随后 (500,800)→(479,682) 一次（均在基准点按下后移动并保持）"
+    recipe_verified:
+      - "步骤1：指针1 DOWN(500,800)→MOVE(618,779)→保持0.55s→指针2在(1827,973) DOWN80ms/UP→保持0.45s→UP；等待0.55s 后重复同一侧向起手一次；再等待0.65s；第三次指针1 DOWN(500,800)→MOVE(479,682)→保持0.55s→指针2分裂80ms→保持0.45s→UP；形成8球围绕队友并推进到‘点击摇杆停球’"
+      - "步骤2：在(320,880)轻点60ms不拖动；等待0.55s，推进到‘连续分身或吐孢子完成八分中合’"
+      - "步骤3：不碰摇杆，在(1827,973)连点分裂8次（每次DOWN80ms/UP，间隔170ms）；等待约2.8s出现操作成功、计数+1；再等约3.4s进入下一轮或训练完成页"
+      - "再玩一次会清零计数到0/3并恢复完整约4:57计时；单次超时显示‘训练失败’，失败页保留当前计数"
+    timing_observed:
+      - "M3P 复跑：第1次计数1/3，第2次2/3；短节奏在第3次失败/重置后，改用慢节奏等待（首两段间1.2s、段内保持0.55–0.65s）后第3次达成3/3并显示训练完成+八分中合徽章"
+      - "成功后约3s出现下一次训练开始；完成页出现‘返回’"
+    observed_failure_modes:
+      - "错误侧向/旋转：先向SE侧两次再直接转NE，会触发‘分身角度错误！’并重置新队友（计数不增加）"
+      - "第三段分裂或连点偶发漏触发：过快时只得到4球且步骤不前进；延长保持/间隔并先核对8球再停球"
+      - "步骤未完成时提前点停球/连点不会推进成功，可能进入重置；需严格依当前高亮步骤"
+      - "单次超时‘训练失败’保留计数；‘再玩一次’会清零并重开计时"
+    completion_verified: true
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+    evidence: "artifacts/m3p/22_eight_detail.png、23_eight_intro.png、24_eight_intro_later.png、25_eight_current.png、26_eight_scene.png、eight_attempt1/*、eight_attempt1b/*、eight_attempt2/*、eight_full/*、eight_final_round2/01_after_step1.png、02_after_rapid.png、03_done.png、eight_demo/eight_intro.h264"
+  triangle_side_merge:
+    card_name: "三角侧合"
+    detail_text: "轻拉摇杆进行分身，使所有分身集中于一个点，用于给单侧的队友快速合球，是高级技巧的常用基础操作。"
+    intro_video: "00:59（页1/2）；三角侧合就是在队友的侧面以一个三角形的形态集中将球合给队友的一种技巧；适用各种模式快速合球、需要侧涨的情况；优点合球精确、速度较快、各种模式均可使用"
+    status: "entered_and_counted_1_of_3_not_completed"
+    target_text_observed: "完成三角侧合3次:0/3 → 1/3"
+    tutorial_steps_observed:
+      - "向队友侧方连续分身两次"
+      - "连续向队友分身完成交叉合球"
+    controls:
+      - "摇杆基准：(500,800)；分身按钮：(1827,973) DOWN80ms→UP；摇杆阴影区参照 M3G：以按下点为圆心、轮盘暗影半径约120px、旋钮半径约37px；70px 偏移仍在阴影内"
+      - "第一轮（队友偏右上）步骤1成功方向：(500,800)→(620,803)，两次独立起手；每次保持0.65s后分裂80ms、保持0.4s后松指针1，两次间等待1.2s"
+      - "步骤2向队友方向小幅拉动：(500,800)→(449,752)（约70px，位于阴影内），保持0.45s，随后指针2在(1827,973)连续分裂10次（80ms down/up、170ms gap）"
+    recipe_verified:
+      - "步骤1两次侧向独立分身推进到‘连续向队友分身完成交叉合球’（已复现一次；坐标和timing见上）"
+      - "步骤2小幅向队友方向保持并在阴影内连续分身10次，真实计数到1/3并出现‘第2次训练开始！’（已复现一次）"
+      - "M3P 未完成 3/3：第2轮队友换到左侧后，相同节奏的第二次侧向分裂触发‘分身方向错误！’，未稳定解出跨队友方位的完整配方"
+    observed_failure_modes:
+      - "队友换到左侧时，向NW两段触发‘分身方向错误！’；向SW后追加分裂同样触发‘分身方向错误！’"
+      - "同一次按住摇杆中两次分裂点击（0.4s间隔）只产生2球；连续两次独立起手若间隔过短偶发第二次漏触发"
+      - "离开教学确认会退出游戏到桌面；重新进入后部分训练进度不保留"
+      - "单次超时‘训练失败’保留当前1/3；‘再玩一次’清零0/3并重置约4:57计时"
+    completion_verified: false
+    actions_verified_for_version: ["19.7.3(83001217)"]
+    evidence_level: tested
+    verified_for_version: []
+    evidence: "artifacts/m3p/35_triangle_detail.png、36_triangle_intro.png、37_triangle_intro_later.png、38_triangle_scene.png、triangle_attempt1/*、triangle_angle_try/01_after_step1.png、during_after10.png、after_success.png、triangle_full/r1_after_step1.png、triangle_r2_nw/*、triangle_r2_cont/*、triangle_round2_sw/*、triangle_demo/triangle_intro.h264"
+  rotation_merge:
+    card_name: "旋转合球"
+    detail_text: "环绕队友进行连续三次分身，当分身围绕队友时进行中合，在移动实现快速合球，可用于吞噬对手或定向的快速逃跑。"
+    intro_video: "00:59（页1/2）；旋转合球就是一种在队友身边围绕着分身然后合给队友的一种技巧；适用各种模式下的移动合体情况；优点为移动合球过程中能最大限度吃掉周围彩豆、为双刷的基础合球技巧"
+    status: "entered_and_counted_1_of_3_not_completed"
+    target_text_observed: "完成旋转合球3次:0/3 → 1/3"
+    tutorial_steps_observed:
+      - "环绕队友进行连续三次分身（每次分身后将摇杆旋转约45度）"
+      - "点击摇杆停球"
+      - "连续分身或吐孢子完成旋转中合"
+    controls:
+      - "摇杆基准：(500,800)；分身按钮：(1827,973)；停球：(320,880) 60ms"
+      - "第1轮（队友在右上，起始指向队友）：同一指针1连续保持，方向依次为 (579,709)→(619,792)→(591,879)（每次约顺时针45°），每次移动后停0.55s并用指针2分裂80ms，分裂后停0.55s再旋转"
+    recipe_verified:
+      - "步骤1：上述同一指针三次旋转分裂后，画面出现8球围绕队友并推进到‘点击摇杆停球’"
+      - "步骤2：在(320,880)轻点60ms并等待0.55s，推进到‘连续分身或吐孢子完成旋转中合’"
+      - "步骤3：不碰摇杆在(1827,973)连点8次（80ms/170ms），等待约2.8s计数1/3并出现‘第2次训练开始！’"
+      - "未完成3/3：第2轮队友换到左上后，重新按队友方位计算三段方向，第三段后仅4球，追加同方向分裂触发‘分身角度错误！’（计数保持1/3）"
+    observed_failure_modes:
+      - "换队友方位后未按新几何重新分段或旋转角度偏离约45°时触发‘分身角度错误！’"
+      - "三连旋转期间偶发某次分裂漏触发（如只得到4球）；不可在未确认8球/步骤推进前继续停球"
+      - "步骤3需尽快连续分裂；超过倒计时会显示‘训练失败’"
+    completion_verified: false
+    actions_verified_for_version: ["19.7.3(83001217)"]
+    evidence_level: tested
+    verified_for_version: []
+    evidence: "artifacts/m3p/59_rotation_detail.png、60_rotation_intro.png、61_rotation_intro_later.png、62_rotation_scene.png、rotation_attempt1/after_split1.png、after_split2.png、after_split3.png、after_release.png、after_stop.png、after_rapid.png、next_round.png、rotation_r2/after_release.png、after_extra_split.png、rotation_demo/rotation_intro.h264"
+  fancy_unlock_only:
+    status: "unlock_state_observed_only_no_calibration"
+    items:
+      - "侧胀：未通过；无锁"
+      - "母体：未通过；无锁"
+      - "弹射：未通过；无锁"
+      - "双刷：A 徽章；无锁"
+    calibration_attempted: false
+    verified_for_version: []
+  cleanup: "已 ldconsole quit --name QiuQiuCleanE0；runninglist 为空；adb devices -l 仅剩手机；无 scrcpy 残留进程；临时 ADBKeyboard 已卸载并恢复系统拼音输入法"
+  source: "docs/workstreams/m3p-unlocked-coop.md"
+
 observed_failure_modes:
   - "训练计时约3分钟；超时显示‘训练失败’和目标0/3"
   - "非当前教学步骤的操作会显示‘请按教学指示操作！’并可能重置/忽略后续输入"
