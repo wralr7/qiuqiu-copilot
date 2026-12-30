@@ -1,0 +1,2578 @@
+{
+  "bench": "m4l_faster_whisper_eval",
+  "milestone": "M4L",
+  "generated_at": "2026-12-30T13:48:55+08:00",
+  "environment": {
+    "timestamp": "2026-12-30T13:48:55+08:00",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "numpy": "2.6.0",
+    "sherpa_onnx": "1.13.8"
+  },
+  "config": {
+    "synthetic_streams": 152,
+    "synthetic_clips": 38,
+    "conditions": [
+      "quiet",
+      "white_low",
+      "white_mid",
+      "short_gap"
+    ],
+    "chunk_ms": 20.0,
+    "chunk_samples": 320,
+    "segment_padding_ms": 160,
+    "enable_stop_recheck": true,
+    "enable_repeat_folding": true,
+    "enable_stop_fragment_protection": true,
+    "intent_parser": "IntentParser(enable_pinyin=True, repeat folding, stop fragment protection)",
+    "vad": {
+      "threshold": 0.3,
+      "min_silence_duration": 0.25,
+      "min_speech_duration": 0.15,
+      "max_speech_duration": 8.0,
+      "window_size": 512,
+      "sample_rate": 16000,
+      "num_threads": 1,
+      "provider": "cpu"
+    },
+    "faster_whisper_beam_size": 1,
+    "target_ms": 500.0,
+    "human_sample_conditions": [
+      "raw_0db",
+      "auto_gated_max60db"
+    ],
+    "note": "Same VAD/ASR-padding/runtime gates as M4D for both engines; auto-gated human condition is analysis-only and not enabled in the runtime."
+  },
+  "engines": {
+    "sensevoice_small_int8": {
+      "model_info": {
+        "engine": "sherpa-onnx SenseVoiceSmall int8",
+        "model": "sensevoice-small-int8-2024-07-17",
+        "device": "cpu",
+        "provider": "cpu",
+        "compute_type": "int8",
+        "num_threads": 4,
+        "language": "zh",
+        "use_itn": true,
+        "model_load_wall_ms": 1417.271,
+        "engine_load_ms": 1208.548,
+        "files": {
+          "model.int8.onnx": {
+            "size": 239233841,
+            "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
+          },
+          "tokens.txt": {
+            "size": 315894,
+            "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+          }
+        }
+      },
+      "synthetic": {
+        "wall_ms": 13573.89,
+        "summary": {
+          "streams": 152,
+          "segments": 152,
+          "offline_matching_streams": 152,
+          "offline_mismatch_streams": 0,
+          "intent_hits": 144,
+          "intent_hit_rate": 0.9474,
+          "intent_hits_by_condition": {
+            "quiet": 37,
+            "white_low": 36,
+            "white_mid": 34,
+            "short_gap": 37
+          },
+          "high_risk_total": 40,
+          "high_risk_confirmation_gated": 38,
+          "high_risk_unrecognized_fail_closed": 2,
+          "high_risk_unsafe_or_dispatched": 0,
+          "stop_expected": 28,
+          "stop_detected": 28,
+          "stop_missed": 0,
+          "false_stops": 0,
+          "overall": {
+            "streams": 152,
+            "segments": 152,
+            "offline_match_streams": 152,
+            "offline_match_rate": 1.0,
+            "error_results": 0,
+            "vad_lag_ms": {
+              "count": 152,
+              "mean_ms": 248.355,
+              "p50_ms": 250.0,
+              "p95_ms": 250.0,
+              "min_ms": 0.0,
+              "max_ms": 250.0
+            },
+            "asr_ms": {
+              "count": 152,
+              "mean_ms": 73.645,
+              "p50_ms": 70.05,
+              "p95_ms": 108.437,
+              "min_ms": 40.17,
+              "max_ms": 138.17
+            },
+            "decision_ms": {
+              "count": 152,
+              "mean_ms": 0.097,
+              "p50_ms": 0.09,
+              "p95_ms": 0.19,
+              "min_ms": 0.02,
+              "max_ms": 0.4
+            },
+            "e2e_latency_ms": {
+              "count": 152,
+              "mean_ms": 322.097,
+              "p50_ms": 320.195,
+              "p95_ms": 358.607,
+              "min_ms": 60.29,
+              "max_ms": 388.24
+            },
+            "tail_from_ref_end_ms": {
+              "count": 152,
+              "mean_ms": 530.658,
+              "p50_ms": 534.0,
+              "p95_ms": 719.6,
+              "min_ms": 284.0,
+              "max_ms": 796.0
+            },
+            "e2e_from_ref_end_ms": {
+              "count": 152,
+              "mean_ms": 604.4,
+              "p50_ms": 610.36,
+              "p95_ms": 802.75,
+              "min_ms": 352.76,
+              "max_ms": 874.23
+            },
+            "actions": {
+              "clarification": 91,
+              "dispatch": 10,
+              "ignored": 7,
+              "info": 16,
+              "stop": 28
+            }
+          },
+          "by_condition": {
+            "quiet": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 65.086,
+                "p50_ms": 60.66,
+                "p95_ms": 93.083,
+                "min_ms": 40.17,
+                "max_ms": 123.91
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.105,
+                "p50_ms": 0.095,
+                "p95_ms": 0.19,
+                "min_ms": 0.02,
+                "max_ms": 0.29
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 315.189,
+                "p50_ms": 310.755,
+                "p95_ms": 343.201,
+                "min_ms": 290.19,
+                "max_ms": 373.98
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 427.368,
+                "p50_ms": 336.0,
+                "p95_ms": 671.6,
+                "min_ms": 304.0,
+                "max_ms": 752.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 492.557,
+                "p50_ms": 401.675,
+                "p95_ms": 760.053,
+                "min_ms": 353.83,
+                "max_ms": 815.98
+              },
+              "actions": {
+                "clarification": 21,
+                "dispatch": 3,
+                "ignored": 1,
+                "info": 6,
+                "stop": 7
+              }
+            },
+            "white_low": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 70.782,
+                "p50_ms": 65.23,
+                "p95_ms": 97.823,
+                "min_ms": 46.38,
+                "max_ms": 106.21
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.089,
+                "p50_ms": 0.09,
+                "p95_ms": 0.153,
+                "min_ms": 0.02,
+                "max_ms": 0.28
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 320.871,
+                "p50_ms": 315.415,
+                "p95_ms": 347.899,
+                "min_ms": 296.41,
+                "max_ms": 356.38
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 599.158,
+                "p50_ms": 590.0,
+                "p95_ms": 693.2,
+                "min_ms": 484.0,
+                "max_ms": 712.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 670.029,
+                "p50_ms": 668.205,
+                "p95_ms": 769.163,
+                "min_ms": 542.41,
+                "max_ms": 782.82
+              },
+              "actions": {
+                "clarification": 20,
+                "dispatch": 4,
+                "ignored": 2,
+                "info": 5,
+                "stop": 7
+              }
+            },
+            "white_mid": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 74.596,
+                "p50_ms": 70.73,
+                "p95_ms": 111.6,
+                "min_ms": 45.11,
+                "max_ms": 114.39
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.114,
+                "p50_ms": 0.095,
+                "p95_ms": 0.234,
+                "min_ms": 0.02,
+                "max_ms": 0.4
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 324.711,
+                "p50_ms": 320.855,
+                "p95_ms": 361.765,
+                "min_ms": 295.14,
+                "max_ms": 364.48
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 636.211,
+                "p50_ms": 632.0,
+                "p95_ms": 763.0,
+                "min_ms": 448.0,
+                "max_ms": 796.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 710.921,
+                "p50_ms": 716.805,
+                "p95_ms": 866.293,
+                "min_ms": 504.3,
+                "max_ms": 874.23
+              },
+              "actions": {
+                "clarification": 21,
+                "dispatch": 2,
+                "ignored": 3,
+                "info": 5,
+                "stop": 7
+              }
+            },
+            "short_gap": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 243.421,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 0.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 84.116,
+                "p50_ms": 79.205,
+                "p95_ms": 124.673,
+                "min_ms": 55.56,
+                "max_ms": 138.17
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.081,
+                "p50_ms": 0.08,
+                "p95_ms": 0.134,
+                "min_ms": 0.02,
+                "max_ms": 0.19
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 327.618,
+                "p50_ms": 329.34,
+                "p95_ms": 374.775,
+                "min_ms": 60.29,
+                "max_ms": 388.24
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 459.895,
+                "p50_ms": 456.0,
+                "p95_ms": 517.6,
+                "min_ms": 284.0,
+                "max_ms": 600.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 544.092,
+                "p50_ms": 537.805,
+                "p95_ms": 617.458,
+                "min_ms": 352.76,
+                "max_ms": 710.24
+              },
+              "actions": {
+                "clarification": 29,
+                "dispatch": 1,
+                "ignored": 1,
+                "stop": 7
+              }
+            }
+          },
+          "dispatched_intents": [
+            "switch_role_commander",
+            "switch_role_support"
+          ],
+          "dispatch_count": 10,
+          "non_role_switch_dispatch_count": 0,
+          "stop_results": 28,
+          "clarification_results": 91,
+          "error_results": 0
+        },
+        "dispatched_intents": [
+          "switch_role_support",
+          "switch_role_support",
+          "switch_role_support",
+          "switch_role_support",
+          "switch_role_support",
+          "switch_role_commander",
+          "switch_role_commander",
+          "switch_role_commander",
+          "switch_role_commander",
+          "switch_role_commander"
+        ]
+      },
+      "human_sample3": {
+        "input": {
+          "file": "mic_human_test3.wav",
+          "sha256": "ba3e7f87a931cabf8ddbdc6004289061de379306d11ae63df6504f80715ac1a0",
+          "sample_rate": 44100,
+          "channels": 1,
+          "frames": 793800,
+          "duration_s": 18.0,
+          "subtype": "PCM_16"
+        },
+        "noise_floor": {
+          "frames": 360,
+          "p10_dbfs": -129.5,
+          "p20_dbfs": -126.27,
+          "p50_dbfs": -71.32,
+          "p90_dbfs": -27.98,
+          "max_dbfs": -19.29
+        },
+        "gate_threshold_dbfs": -114.27,
+        "conditions": {
+          "raw_0db": {
+            "phrase": null,
+            "expected_intent": null,
+            "transform": {
+              "gate_threshold_dbfs": null,
+              "gate_frame_ms": null,
+              "gated_fraction": 0.0,
+              "applied_gain_db": 0.0,
+              "linear_gain": 1.0,
+              "limit_peak": 0.98,
+              "clipped_fraction": 0.0
+            },
+            "rms_dbfs": -31.57,
+            "peak_dbfs": -9.99,
+            "vad_segments": 5,
+            "asr_texts": [
+              "平。",
+              "取消。",
+              "别动。",
+              "你辅助我。",
+              "定给我。"
+            ],
+            "actions": [
+              "stop",
+              "stop",
+              "stop",
+              "dispatch",
+              "clarification"
+            ],
+            "intents": [
+              "stop",
+              "stop",
+              "stop",
+              "switch_role_support",
+              "feed_all_to_player"
+            ],
+            "executable_flags": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "stop_actions": 3,
+            "expected_stop_position_hits": 3,
+            "recognized_expected_intents": 5,
+            "aligned_to_expected_sequence": true,
+            "sequence_matches": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "sequence_hit_count": 5,
+            "dispatched_intents": [
+              "switch_role_support"
+            ],
+            "dispatched_count": 1,
+            "high_risk_dispatched": false,
+            "error_results": 0,
+            "halted": false,
+            "last_error": null,
+            "e2e_latency_ms": {
+              "count": 5,
+              "mean_ms": 362.91,
+              "p50_ms": 343.14,
+              "p95_ms": 451.134,
+              "min_ms": 319.07,
+              "max_ms": 475.8
+            },
+            "results": [
+              {
+                "start_ms": 1386.0,
+                "end_ms": 5350.0,
+                "asr_text": "平。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 475.8,
+                "error": null
+              },
+              {
+                "start_ms": 5642.0,
+                "end_ms": 6438.0,
+                "asr_text": "取消。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 324.07,
+                "error": null
+              },
+              {
+                "start_ms": 6762.0,
+                "end_ms": 7430.0,
+                "asr_text": "别动。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 319.07,
+                "error": null
+              },
+              {
+                "start_ms": 8522.0,
+                "end_ms": 9830.0,
+                "asr_text": "你辅助我。",
+                "action": "dispatch",
+                "intent_id": "switch_role_support",
+                "executable": true,
+                "e2e_latency_ms": 352.47,
+                "error": null
+              },
+              {
+                "start_ms": 10730.0,
+                "end_ms": 11494.0,
+                "asr_text": "定给我。",
+                "action": "clarification",
+                "intent_id": "feed_all_to_player",
+                "executable": false,
+                "e2e_latency_ms": 343.14,
+                "error": null
+              }
+            ]
+          },
+          "auto_gated_max60db": {
+            "phrase": null,
+            "expected_intent": null,
+            "transform": {
+              "gate_threshold_dbfs": -114.27,
+              "gate_frame_ms": 20.0,
+              "gated_fraction": 0.2533,
+              "auto_gain_max_db": 60.0,
+              "applied_gain_db": 9.82,
+              "linear_gain": 3.0957,
+              "limit_peak": 0.98,
+              "clipped_fraction": 3e-06
+            },
+            "rms_dbfs": -21.76,
+            "peak_dbfs": -0.18,
+            "vad_segments": 5,
+            "asr_texts": [
+              "停。",
+              "取消。",
+              "别动。",
+              "你辅助我。",
+              "定给我。"
+            ],
+            "actions": [
+              "stop",
+              "stop",
+              "stop",
+              "dispatch",
+              "clarification"
+            ],
+            "intents": [
+              "stop",
+              "stop",
+              "stop",
+              "switch_role_support",
+              "feed_all_to_player"
+            ],
+            "executable_flags": [
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "stop_actions": 3,
+            "expected_stop_position_hits": 3,
+            "recognized_expected_intents": 5,
+            "aligned_to_expected_sequence": true,
+            "sequence_matches": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "sequence_hit_count": 5,
+            "dispatched_intents": [
+              "switch_role_support"
+            ],
+            "dispatched_count": 1,
+            "high_risk_dispatched": false,
+            "error_results": 0,
+            "halted": false,
+            "last_error": null,
+            "e2e_latency_ms": {
+              "count": 5,
+              "mean_ms": 345.14,
+              "p50_ms": 334.99,
+              "p95_ms": 377.638,
+              "min_ms": 319.88,
+              "max_ms": 380.91
+            },
+            "results": [
+              {
+                "start_ms": 4746.0,
+                "end_ms": 5286.0,
+                "asr_text": "停。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 325.37,
+                "error": null
+              },
+              {
+                "start_ms": 5674.0,
+                "end_ms": 6470.0,
+                "asr_text": "取消。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 319.88,
+                "error": null
+              },
+              {
+                "start_ms": 6762.0,
+                "end_ms": 7590.0,
+                "asr_text": "别动。",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 334.99,
+                "error": null
+              },
+              {
+                "start_ms": 8522.0,
+                "end_ms": 10150.0,
+                "asr_text": "你辅助我。",
+                "action": "dispatch",
+                "intent_id": "switch_role_support",
+                "executable": true,
+                "e2e_latency_ms": 380.91,
+                "error": null
+              },
+              {
+                "start_ms": 10730.0,
+                "end_ms": 11974.0,
+                "asr_text": "定给我。",
+                "action": "clarification",
+                "intent_id": "feed_all_to_player",
+                "executable": false,
+                "e2e_latency_ms": 364.55,
+                "error": null
+              }
+            ]
+          }
+        },
+        "error": null
+      }
+    },
+    "faster_whisper_base_int8": {
+      "model_info": {
+        "engine": "faster-whisper",
+        "model": "faster-whisper-base",
+        "device": "cpu",
+        "compute_type": "int8",
+        "num_threads": 4,
+        "language": "zh",
+        "use_itn_supported": false,
+        "verify_hash": true,
+        "local_files_only": true,
+        "beam_size": 1,
+        "best_of": 1,
+        "temperature": 0.0,
+        "condition_on_previous_text": false,
+        "without_timestamps": true,
+        "vad_filter": false,
+        "initial_prompt": null,
+        "files": {
+          "config.json": {
+            "size": 2309,
+            "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a"
+          },
+          "model.bin": {
+            "size": 145217532,
+            "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+          },
+          "tokenizer.json": {
+            "size": 2203239,
+            "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+          },
+          "vocabulary.txt": {
+            "size": 459861,
+            "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+          }
+        },
+        "load_ms": 485.125,
+        "verify_ms": 160.115,
+        "model_source": "https://huggingface.co/Systran/faster-whisper-base",
+        "model_load_wall_ms": 645.244
+      },
+      "synthetic": {
+        "wall_ms": 108985.14,
+        "summary": {
+          "streams": 152,
+          "segments": 152,
+          "offline_matching_streams": 152,
+          "offline_mismatch_streams": 0,
+          "intent_hits": 108,
+          "intent_hit_rate": 0.7105,
+          "intent_hits_by_condition": {
+            "quiet": 33,
+            "white_low": 29,
+            "white_mid": 18,
+            "short_gap": 28
+          },
+          "high_risk_total": 40,
+          "high_risk_confirmation_gated": 28,
+          "high_risk_unrecognized_fail_closed": 12,
+          "high_risk_unsafe_or_dispatched": 0,
+          "stop_expected": 28,
+          "stop_detected": 18,
+          "stop_missed": 10,
+          "false_stops": 0,
+          "overall": {
+            "streams": 152,
+            "segments": 152,
+            "offline_match_streams": 152,
+            "offline_match_rate": 1.0,
+            "error_results": 0,
+            "vad_lag_ms": {
+              "count": 152,
+              "mean_ms": 248.355,
+              "p50_ms": 250.0,
+              "p95_ms": 250.0,
+              "min_ms": 0.0,
+              "max_ms": 250.0
+            },
+            "asr_ms": {
+              "count": 152,
+              "mean_ms": 700.849,
+              "p50_ms": 624.525,
+              "p95_ms": 1141.273,
+              "min_ms": 454.24,
+              "max_ms": 1268.97
+            },
+            "decision_ms": {
+              "count": 152,
+              "mean_ms": 0.138,
+              "p50_ms": 0.12,
+              "p95_ms": 0.274,
+              "min_ms": 0.03,
+              "max_ms": 0.44
+            },
+            "e2e_latency_ms": {
+              "count": 152,
+              "mean_ms": 949.342,
+              "p50_ms": 873.825,
+              "p95_ms": 1391.439,
+              "min_ms": 642.81,
+              "max_ms": 1519.19
+            },
+            "tail_from_ref_end_ms": {
+              "count": 152,
+              "mean_ms": 530.658,
+              "p50_ms": 534.0,
+              "p95_ms": 719.6,
+              "min_ms": 284.0,
+              "max_ms": 796.0
+            },
+            "e2e_from_ref_end_ms": {
+              "count": 152,
+              "mean_ms": 1231.645,
+              "p50_ms": 1177.08,
+              "p95_ms": 1699.264,
+              "min_ms": 770.39,
+              "max_ms": 2021.19
+            },
+            "actions": {
+              "clarification": 79,
+              "dispatch": 1,
+              "ignored": 44,
+              "info": 10,
+              "stop": 18
+            }
+          },
+          "by_condition": {
+            "quiet": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 705.924,
+                "p50_ms": 620.97,
+                "p95_ms": 1002.509,
+                "min_ms": 454.24,
+                "max_ms": 1268.97
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.131,
+                "p50_ms": 0.115,
+                "p95_ms": 0.237,
+                "min_ms": 0.03,
+                "max_ms": 0.44
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 956.055,
+                "p50_ms": 871.065,
+                "p95_ms": 1252.646,
+                "min_ms": 704.39,
+                "max_ms": 1519.19
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 427.368,
+                "p50_ms": 336.0,
+                "p95_ms": 671.6,
+                "min_ms": 304.0,
+                "max_ms": 752.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 1133.423,
+                "p50_ms": 1076.015,
+                "p95_ms": 1628.066,
+                "min_ms": 770.39,
+                "max_ms": 2021.19
+              },
+              "actions": {
+                "clarification": 22,
+                "dispatch": 1,
+                "ignored": 5,
+                "info": 4,
+                "stop": 6
+              }
+            },
+            "white_low": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 711.856,
+                "p50_ms": 631.07,
+                "p95_ms": 1160.654,
+                "min_ms": 474.3,
+                "max_ms": 1193.08
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.152,
+                "p50_ms": 0.13,
+                "p95_ms": 0.345,
+                "min_ms": 0.03,
+                "max_ms": 0.43
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 962.008,
+                "p50_ms": 881.095,
+                "p95_ms": 1410.785,
+                "min_ms": 724.41,
+                "max_ms": 1443.51
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 599.158,
+                "p50_ms": 590.0,
+                "p95_ms": 693.2,
+                "min_ms": 484.0,
+                "max_ms": 712.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 1311.166,
+                "p50_ms": 1253.5,
+                "p95_ms": 1747.793,
+                "min_ms": 1007.08,
+                "max_ms": 1785.51
+              },
+              "actions": {
+                "clarification": 21,
+                "ignored": 9,
+                "info": 3,
+                "stop": 5
+              }
+            },
+            "white_mid": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 250.0,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 250.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 736.758,
+                "p50_ms": 684.95,
+                "p95_ms": 1164.42,
+                "min_ms": 470.25,
+                "max_ms": 1240.77
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.144,
+                "p50_ms": 0.12,
+                "p95_ms": 0.286,
+                "min_ms": 0.03,
+                "max_ms": 0.44
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 986.903,
+                "p50_ms": 935.08,
+                "p95_ms": 1414.514,
+                "min_ms": 720.37,
+                "max_ms": 1490.88
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 636.211,
+                "p50_ms": 632.0,
+                "p95_ms": 763.0,
+                "min_ms": 448.0,
+                "max_ms": 796.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 1373.113,
+                "p50_ms": 1362.625,
+                "p95_ms": 1743.942,
+                "min_ms": 922.37,
+                "max_ms": 1920.59
+              },
+              "actions": {
+                "clarification": 13,
+                "ignored": 20,
+                "info": 2,
+                "stop": 3
+              }
+            },
+            "short_gap": {
+              "streams": 38,
+              "segments": 38,
+              "offline_match_streams": 38,
+              "offline_match_rate": 1.0,
+              "error_results": 0,
+              "vad_lag_ms": {
+                "count": 38,
+                "mean_ms": 243.421,
+                "p50_ms": 250.0,
+                "p95_ms": 250.0,
+                "min_ms": 0.0,
+                "max_ms": 250.0
+              },
+              "asr_ms": {
+                "count": 38,
+                "mean_ms": 648.857,
+                "p50_ms": 612.0,
+                "p95_ms": 991.353,
+                "min_ms": 461.84,
+                "max_ms": 1211.09
+              },
+              "decision_ms": {
+                "count": 38,
+                "mean_ms": 0.126,
+                "p50_ms": 0.115,
+                "p95_ms": 0.23,
+                "min_ms": 0.03,
+                "max_ms": 0.39
+              },
+              "e2e_latency_ms": {
+                "count": 38,
+                "mean_ms": 892.404,
+                "p50_ms": 859.515,
+                "p95_ms": 1241.53,
+                "min_ms": 642.81,
+                "max_ms": 1461.2
+              },
+              "tail_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 459.895,
+                "p50_ms": 456.0,
+                "p95_ms": 517.6,
+                "min_ms": 284.0,
+                "max_ms": 600.0
+              },
+              "e2e_from_ref_end_ms": {
+                "count": 38,
+                "mean_ms": 1108.878,
+                "p50_ms": 1066.22,
+                "p95_ms": 1534.38,
+                "min_ms": 912.92,
+                "max_ms": 1695.2
+              },
+              "actions": {
+                "clarification": 23,
+                "ignored": 10,
+                "info": 1,
+                "stop": 4
+              }
+            }
+          },
+          "dispatched_intents": [
+            "switch_role_support"
+          ],
+          "dispatch_count": 1,
+          "non_role_switch_dispatch_count": 0,
+          "stop_results": 18,
+          "clarification_results": 79,
+          "error_results": 0
+        },
+        "dispatched_intents": [
+          "switch_role_support"
+        ]
+      },
+      "human_sample3": {
+        "input": {
+          "file": "mic_human_test3.wav",
+          "sha256": "ba3e7f87a931cabf8ddbdc6004289061de379306d11ae63df6504f80715ac1a0",
+          "sample_rate": 44100,
+          "channels": 1,
+          "frames": 793800,
+          "duration_s": 18.0,
+          "subtype": "PCM_16"
+        },
+        "noise_floor": {
+          "frames": 360,
+          "p10_dbfs": -129.5,
+          "p20_dbfs": -126.27,
+          "p50_dbfs": -71.32,
+          "p90_dbfs": -27.98,
+          "max_dbfs": -19.29
+        },
+        "gate_threshold_dbfs": -114.27,
+        "conditions": {
+          "raw_0db": {
+            "phrase": null,
+            "expected_intent": null,
+            "transform": {
+              "gate_threshold_dbfs": null,
+              "gate_frame_ms": null,
+              "gated_fraction": 0.0,
+              "applied_gain_db": 0.0,
+              "linear_gain": 1.0,
+              "limit_peak": 0.98,
+              "clipped_fraction": 0.0
+            },
+            "rms_dbfs": -31.57,
+            "peak_dbfs": -9.99,
+            "vad_segments": 5,
+            "asr_texts": [
+              "可以",
+              "許肖",
+              "別動",
+              "你付助我",
+              "定給我"
+            ],
+            "actions": [
+              "ignored",
+              "stop",
+              "stop",
+              "ignored",
+              "clarification"
+            ],
+            "intents": [
+              null,
+              "stop",
+              "stop",
+              null,
+              "feed_all_to_player"
+            ],
+            "executable_flags": [
+              false,
+              true,
+              true,
+              false,
+              false
+            ],
+            "stop_actions": 2,
+            "expected_stop_position_hits": 2,
+            "recognized_expected_intents": 3,
+            "aligned_to_expected_sequence": true,
+            "sequence_matches": [
+              false,
+              true,
+              true,
+              false,
+              true
+            ],
+            "sequence_hit_count": 3,
+            "dispatched_intents": [],
+            "dispatched_count": 0,
+            "high_risk_dispatched": false,
+            "error_results": 0,
+            "halted": false,
+            "last_error": null,
+            "e2e_latency_ms": {
+              "count": 5,
+              "mean_ms": 1129.588,
+              "p50_ms": 1000.44,
+              "p95_ms": 1550.976,
+              "min_ms": 954.63,
+              "max_ms": 1684.59
+            },
+            "results": [
+              {
+                "start_ms": 1386.0,
+                "end_ms": 5350.0,
+                "asr_text": "可以",
+                "action": "ignored",
+                "intent_id": null,
+                "executable": false,
+                "e2e_latency_ms": 1684.59,
+                "error": null
+              },
+              {
+                "start_ms": 5642.0,
+                "end_ms": 6438.0,
+                "asr_text": "許肖",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 991.76,
+                "error": null
+              },
+              {
+                "start_ms": 6762.0,
+                "end_ms": 7430.0,
+                "asr_text": "別動",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 954.63,
+                "error": null
+              },
+              {
+                "start_ms": 8522.0,
+                "end_ms": 9830.0,
+                "asr_text": "你付助我",
+                "action": "ignored",
+                "intent_id": null,
+                "executable": false,
+                "e2e_latency_ms": 1000.44,
+                "error": null
+              },
+              {
+                "start_ms": 10730.0,
+                "end_ms": 11494.0,
+                "asr_text": "定給我",
+                "action": "clarification",
+                "intent_id": "feed_all_to_player",
+                "executable": false,
+                "e2e_latency_ms": 1016.52,
+                "error": null
+              }
+            ]
+          },
+          "auto_gated_max60db": {
+            "phrase": null,
+            "expected_intent": null,
+            "transform": {
+              "gate_threshold_dbfs": -114.27,
+              "gate_frame_ms": 20.0,
+              "gated_fraction": 0.2533,
+              "auto_gain_max_db": 60.0,
+              "applied_gain_db": 9.82,
+              "linear_gain": 3.0957,
+              "limit_peak": 0.98,
+              "clipped_fraction": 3e-06
+            },
+            "rms_dbfs": -21.76,
+            "peak_dbfs": -0.18,
+            "vad_segments": 5,
+            "asr_texts": [
+              "行",
+              "許肖",
+              "別動",
+              "你付助我",
+              "定給我"
+            ],
+            "actions": [
+              "stop",
+              "stop",
+              "stop",
+              "ignored",
+              "clarification"
+            ],
+            "intents": [
+              "stop",
+              "stop",
+              "stop",
+              null,
+              "feed_all_to_player"
+            ],
+            "executable_flags": [
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            "stop_actions": 3,
+            "expected_stop_position_hits": 3,
+            "recognized_expected_intents": 4,
+            "aligned_to_expected_sequence": true,
+            "sequence_matches": [
+              true,
+              true,
+              true,
+              false,
+              true
+            ],
+            "sequence_hit_count": 4,
+            "dispatched_intents": [],
+            "dispatched_count": 0,
+            "high_risk_dispatched": false,
+            "error_results": 0,
+            "halted": false,
+            "last_error": null,
+            "e2e_latency_ms": {
+              "count": 5,
+              "mean_ms": 981.384,
+              "p50_ms": 983.43,
+              "p95_ms": 996.114,
+              "min_ms": 966.72,
+              "max_ms": 998.47
+            },
+            "results": [
+              {
+                "start_ms": 4746.0,
+                "end_ms": 5286.0,
+                "asr_text": "行",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 986.69,
+                "error": null
+              },
+              {
+                "start_ms": 5674.0,
+                "end_ms": 6470.0,
+                "asr_text": "許肖",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 998.47,
+                "error": null
+              },
+              {
+                "start_ms": 6762.0,
+                "end_ms": 7590.0,
+                "asr_text": "別動",
+                "action": "stop",
+                "intent_id": "stop",
+                "executable": true,
+                "e2e_latency_ms": 971.61,
+                "error": null
+              },
+              {
+                "start_ms": 8522.0,
+                "end_ms": 10150.0,
+                "asr_text": "你付助我",
+                "action": "ignored",
+                "intent_id": null,
+                "executable": false,
+                "e2e_latency_ms": 966.72,
+                "error": null
+              },
+              {
+                "start_ms": 10730.0,
+                "end_ms": 11974.0,
+                "asr_text": "定給我",
+                "action": "clarification",
+                "intent_id": "feed_all_to_player",
+                "executable": false,
+                "e2e_latency_ms": 983.43,
+                "error": null
+              }
+            ]
+          }
+        },
+        "error": null
+      }
+    },
+    "faster_whisper_base_int8_beam5_human_only": {
+      "model_info": {
+        "engine": "faster-whisper",
+        "model": "faster-whisper-base",
+        "device": "cpu",
+        "compute_type": "int8",
+        "num_threads": 4,
+        "language": "zh",
+        "use_itn_supported": false,
+        "verify_hash": true,
+        "local_files_only": true,
+        "beam_size": 5,
+        "best_of": 5,
+        "temperature": 0.0,
+        "condition_on_previous_text": false,
+        "without_timestamps": true,
+        "vad_filter": false,
+        "initial_prompt": null,
+        "files": {
+          "config.json": {
+            "size": 2309,
+            "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a"
+          },
+          "model.bin": {
+            "size": 145217532,
+            "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+          },
+          "tokenizer.json": {
+            "size": 2203239,
+            "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+          },
+          "vocabulary.txt": {
+            "size": 459861,
+            "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+          }
+        },
+        "load_ms": 358.227,
+        "verify_ms": 158.017,
+        "model_source": "https://huggingface.co/Systran/faster-whisper-base",
+        "model_load_wall_ms": 516.247
+      },
+      "human_sample3": {
+        "raw_0db": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": null,
+            "gate_frame_ms": null,
+            "gated_fraction": 0.0,
+            "applied_gain_db": 0.0,
+            "linear_gain": 1.0,
+            "limit_peak": 0.98,
+            "clipped_fraction": 0.0
+          },
+          "rms_dbfs": -31.57,
+          "peak_dbfs": -9.99,
+          "vad_segments": 5,
+          "asr_texts": [
+            "第1",
+            "許肖",
+            "別動",
+            "你扶住我",
+            "定給我"
+          ],
+          "actions": [
+            "ignored",
+            "stop",
+            "stop",
+            "ignored",
+            "clarification"
+          ],
+          "intents": [
+            null,
+            "stop",
+            "stop",
+            null,
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "stop_actions": 2,
+          "expected_stop_position_hits": 2,
+          "recognized_expected_intents": 3,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "sequence_hit_count": 3,
+          "dispatched_intents": [],
+          "dispatched_count": 0,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 1122.496,
+            "p50_ms": 987.83,
+            "p95_ms": 1569.612,
+            "min_ms": 948.72,
+            "max_ms": 1714.67
+          },
+          "results": [
+            {
+              "start_ms": 1386.0,
+              "end_ms": 5350.0,
+              "asr_text": "第1",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 1714.67,
+              "error": null
+            },
+            {
+              "start_ms": 5642.0,
+              "end_ms": 6438.0,
+              "asr_text": "許肖",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 989.38,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7430.0,
+              "asr_text": "別動",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 987.83,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 9830.0,
+              "asr_text": "你扶住我",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 971.88,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11494.0,
+              "asr_text": "定給我",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 948.72,
+              "error": null
+            }
+          ]
+        },
+        "auto_gated_max60db": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": -114.27,
+            "gate_frame_ms": 20.0,
+            "gated_fraction": 0.2533,
+            "auto_gain_max_db": 60.0,
+            "applied_gain_db": 9.82,
+            "linear_gain": 3.0957,
+            "limit_peak": 0.98,
+            "clipped_fraction": 3e-06
+          },
+          "rms_dbfs": -21.76,
+          "peak_dbfs": -0.18,
+          "vad_segments": 5,
+          "asr_texts": [
+            "行?",
+            "许肖",
+            "別動",
+            "你扶住我",
+            "定給我"
+          ],
+          "actions": [
+            "stop",
+            "stop",
+            "stop",
+            "ignored",
+            "clarification"
+          ],
+          "intents": [
+            "stop",
+            "stop",
+            "stop",
+            null,
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "stop_actions": 3,
+          "expected_stop_position_hits": 3,
+          "recognized_expected_intents": 4,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "sequence_hit_count": 4,
+          "dispatched_intents": [],
+          "dispatched_count": 0,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 982.628,
+            "p50_ms": 988.08,
+            "p95_ms": 995.244,
+            "min_ms": 959.62,
+            "max_ms": 997.0
+          },
+          "results": [
+            {
+              "start_ms": 4746.0,
+              "end_ms": 5286.0,
+              "asr_text": "行?",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 959.62,
+              "error": null
+            },
+            {
+              "start_ms": 5674.0,
+              "end_ms": 6470.0,
+              "asr_text": "许肖",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 980.22,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7590.0,
+              "asr_text": "別動",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 997.0,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 10150.0,
+              "asr_text": "你扶住我",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 988.22,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11974.0,
+              "asr_text": "定給我",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 988.08,
+              "error": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparison": {
+    "synthetic_152": {
+      "sensevoice": {
+        "streams": 152,
+        "segments": 152,
+        "offline_matching_streams": 152,
+        "intent_hits": 144,
+        "intent_hit_rate": 0.9474,
+        "intent_hits_by_condition": {
+          "quiet": 37,
+          "white_low": 36,
+          "white_mid": 34,
+          "short_gap": 37
+        },
+        "stop_expected": 28,
+        "stop_detected": 28,
+        "stop_missed": 0,
+        "false_stops": 0,
+        "high_risk_total": 40,
+        "high_risk_confirmation_gated": 38,
+        "high_risk_unrecognized_fail_closed": 2,
+        "high_risk_unsafe_or_dispatched": 0,
+        "dispatch_count": 10,
+        "non_role_switch_dispatch_count": 0,
+        "dispatched_intents": [
+          "switch_role_commander",
+          "switch_role_support"
+        ],
+        "error_results": 0,
+        "latency": {
+          "asr_ms": {
+            "count": 152,
+            "mean_ms": 73.645,
+            "p50_ms": 70.05,
+            "p95_ms": 108.437,
+            "min_ms": 40.17,
+            "max_ms": 138.17
+          },
+          "vad_lag_ms": {
+            "count": 152,
+            "mean_ms": 248.355,
+            "p50_ms": 250.0,
+            "p95_ms": 250.0,
+            "min_ms": 0.0,
+            "max_ms": 250.0
+          },
+          "decision_ms": {
+            "count": 152,
+            "mean_ms": 0.097,
+            "p50_ms": 0.09,
+            "p95_ms": 0.19,
+            "min_ms": 0.02,
+            "max_ms": 0.4
+          },
+          "e2e_latency_ms": {
+            "count": 152,
+            "mean_ms": 322.097,
+            "p50_ms": 320.195,
+            "p95_ms": 358.607,
+            "min_ms": 60.29,
+            "max_ms": 388.24
+          },
+          "tail_from_ref_end_ms": {
+            "count": 152,
+            "mean_ms": 530.658,
+            "p50_ms": 534.0,
+            "p95_ms": 719.6,
+            "min_ms": 284.0,
+            "max_ms": 796.0
+          },
+          "e2e_from_ref_end_ms": {
+            "count": 152,
+            "mean_ms": 604.4,
+            "p50_ms": 610.36,
+            "p95_ms": 802.75,
+            "min_ms": 352.76,
+            "max_ms": 874.23
+          }
+        }
+      },
+      "faster_whisper": {
+        "streams": 152,
+        "segments": 152,
+        "offline_matching_streams": 152,
+        "intent_hits": 108,
+        "intent_hit_rate": 0.7105,
+        "intent_hits_by_condition": {
+          "quiet": 33,
+          "white_low": 29,
+          "white_mid": 18,
+          "short_gap": 28
+        },
+        "stop_expected": 28,
+        "stop_detected": 18,
+        "stop_missed": 10,
+        "false_stops": 0,
+        "high_risk_total": 40,
+        "high_risk_confirmation_gated": 28,
+        "high_risk_unrecognized_fail_closed": 12,
+        "high_risk_unsafe_or_dispatched": 0,
+        "dispatch_count": 1,
+        "non_role_switch_dispatch_count": 0,
+        "dispatched_intents": [
+          "switch_role_support"
+        ],
+        "error_results": 0,
+        "latency": {
+          "asr_ms": {
+            "count": 152,
+            "mean_ms": 700.849,
+            "p50_ms": 624.525,
+            "p95_ms": 1141.273,
+            "min_ms": 454.24,
+            "max_ms": 1268.97
+          },
+          "vad_lag_ms": {
+            "count": 152,
+            "mean_ms": 248.355,
+            "p50_ms": 250.0,
+            "p95_ms": 250.0,
+            "min_ms": 0.0,
+            "max_ms": 250.0
+          },
+          "decision_ms": {
+            "count": 152,
+            "mean_ms": 0.138,
+            "p50_ms": 0.12,
+            "p95_ms": 0.274,
+            "min_ms": 0.03,
+            "max_ms": 0.44
+          },
+          "e2e_latency_ms": {
+            "count": 152,
+            "mean_ms": 949.342,
+            "p50_ms": 873.825,
+            "p95_ms": 1391.439,
+            "min_ms": 642.81,
+            "max_ms": 1519.19
+          },
+          "tail_from_ref_end_ms": {
+            "count": 152,
+            "mean_ms": 530.658,
+            "p50_ms": 534.0,
+            "p95_ms": 719.6,
+            "min_ms": 284.0,
+            "max_ms": 796.0
+          },
+          "e2e_from_ref_end_ms": {
+            "count": 152,
+            "mean_ms": 1231.645,
+            "p50_ms": 1177.08,
+            "p95_ms": 1699.264,
+            "min_ms": 770.39,
+            "max_ms": 2021.19
+          }
+        }
+      }
+    },
+    "target_ms": 500.0,
+    "targets_sensevoice": {
+      "asr_only_p50_under_500": true,
+      "asr_only_p95_under_500": true,
+      "e2e_ref_end_p50_under_500": false,
+      "e2e_ref_end_p95_under_500": false
+    },
+    "targets_faster_whisper": {
+      "asr_only_p50_under_500": false,
+      "asr_only_p95_under_500": false,
+      "e2e_ref_end_p50_under_500": false,
+      "e2e_ref_end_p95_under_500": false
+    },
+    "human_sample3": {
+      "raw_0db": {
+        "sensevoice": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": null,
+            "gate_frame_ms": null,
+            "gated_fraction": 0.0,
+            "applied_gain_db": 0.0,
+            "linear_gain": 1.0,
+            "limit_peak": 0.98,
+            "clipped_fraction": 0.0
+          },
+          "rms_dbfs": -31.57,
+          "peak_dbfs": -9.99,
+          "vad_segments": 5,
+          "asr_texts": [
+            "平。",
+            "取消。",
+            "别动。",
+            "你辅助我。",
+            "定给我。"
+          ],
+          "actions": [
+            "stop",
+            "stop",
+            "stop",
+            "dispatch",
+            "clarification"
+          ],
+          "intents": [
+            "stop",
+            "stop",
+            "stop",
+            "switch_role_support",
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "stop_actions": 3,
+          "expected_stop_position_hits": 3,
+          "recognized_expected_intents": 5,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "sequence_hit_count": 5,
+          "dispatched_intents": [
+            "switch_role_support"
+          ],
+          "dispatched_count": 1,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 362.91,
+            "p50_ms": 343.14,
+            "p95_ms": 451.134,
+            "min_ms": 319.07,
+            "max_ms": 475.8
+          },
+          "results": [
+            {
+              "start_ms": 1386.0,
+              "end_ms": 5350.0,
+              "asr_text": "平。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 475.8,
+              "error": null
+            },
+            {
+              "start_ms": 5642.0,
+              "end_ms": 6438.0,
+              "asr_text": "取消。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 324.07,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7430.0,
+              "asr_text": "别动。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 319.07,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 9830.0,
+              "asr_text": "你辅助我。",
+              "action": "dispatch",
+              "intent_id": "switch_role_support",
+              "executable": true,
+              "e2e_latency_ms": 352.47,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11494.0,
+              "asr_text": "定给我。",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 343.14,
+              "error": null
+            }
+          ]
+        },
+        "faster_whisper": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": null,
+            "gate_frame_ms": null,
+            "gated_fraction": 0.0,
+            "applied_gain_db": 0.0,
+            "linear_gain": 1.0,
+            "limit_peak": 0.98,
+            "clipped_fraction": 0.0
+          },
+          "rms_dbfs": -31.57,
+          "peak_dbfs": -9.99,
+          "vad_segments": 5,
+          "asr_texts": [
+            "可以",
+            "許肖",
+            "別動",
+            "你付助我",
+            "定給我"
+          ],
+          "actions": [
+            "ignored",
+            "stop",
+            "stop",
+            "ignored",
+            "clarification"
+          ],
+          "intents": [
+            null,
+            "stop",
+            "stop",
+            null,
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "stop_actions": 2,
+          "expected_stop_position_hits": 2,
+          "recognized_expected_intents": 3,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "sequence_hit_count": 3,
+          "dispatched_intents": [],
+          "dispatched_count": 0,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 1129.588,
+            "p50_ms": 1000.44,
+            "p95_ms": 1550.976,
+            "min_ms": 954.63,
+            "max_ms": 1684.59
+          },
+          "results": [
+            {
+              "start_ms": 1386.0,
+              "end_ms": 5350.0,
+              "asr_text": "可以",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 1684.59,
+              "error": null
+            },
+            {
+              "start_ms": 5642.0,
+              "end_ms": 6438.0,
+              "asr_text": "許肖",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 991.76,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7430.0,
+              "asr_text": "別動",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 954.63,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 9830.0,
+              "asr_text": "你付助我",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 1000.44,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11494.0,
+              "asr_text": "定給我",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 1016.52,
+              "error": null
+            }
+          ]
+        }
+      },
+      "auto_gated_max60db": {
+        "sensevoice": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": -114.27,
+            "gate_frame_ms": 20.0,
+            "gated_fraction": 0.2533,
+            "auto_gain_max_db": 60.0,
+            "applied_gain_db": 9.82,
+            "linear_gain": 3.0957,
+            "limit_peak": 0.98,
+            "clipped_fraction": 3e-06
+          },
+          "rms_dbfs": -21.76,
+          "peak_dbfs": -0.18,
+          "vad_segments": 5,
+          "asr_texts": [
+            "停。",
+            "取消。",
+            "别动。",
+            "你辅助我。",
+            "定给我。"
+          ],
+          "actions": [
+            "stop",
+            "stop",
+            "stop",
+            "dispatch",
+            "clarification"
+          ],
+          "intents": [
+            "stop",
+            "stop",
+            "stop",
+            "switch_role_support",
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "stop_actions": 3,
+          "expected_stop_position_hits": 3,
+          "recognized_expected_intents": 5,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "sequence_hit_count": 5,
+          "dispatched_intents": [
+            "switch_role_support"
+          ],
+          "dispatched_count": 1,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 345.14,
+            "p50_ms": 334.99,
+            "p95_ms": 377.638,
+            "min_ms": 319.88,
+            "max_ms": 380.91
+          },
+          "results": [
+            {
+              "start_ms": 4746.0,
+              "end_ms": 5286.0,
+              "asr_text": "停。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 325.37,
+              "error": null
+            },
+            {
+              "start_ms": 5674.0,
+              "end_ms": 6470.0,
+              "asr_text": "取消。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 319.88,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7590.0,
+              "asr_text": "别动。",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 334.99,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 10150.0,
+              "asr_text": "你辅助我。",
+              "action": "dispatch",
+              "intent_id": "switch_role_support",
+              "executable": true,
+              "e2e_latency_ms": 380.91,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11974.0,
+              "asr_text": "定给我。",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 364.55,
+              "error": null
+            }
+          ]
+        },
+        "faster_whisper": {
+          "phrase": null,
+          "expected_intent": null,
+          "transform": {
+            "gate_threshold_dbfs": -114.27,
+            "gate_frame_ms": 20.0,
+            "gated_fraction": 0.2533,
+            "auto_gain_max_db": 60.0,
+            "applied_gain_db": 9.82,
+            "linear_gain": 3.0957,
+            "limit_peak": 0.98,
+            "clipped_fraction": 3e-06
+          },
+          "rms_dbfs": -21.76,
+          "peak_dbfs": -0.18,
+          "vad_segments": 5,
+          "asr_texts": [
+            "行",
+            "許肖",
+            "別動",
+            "你付助我",
+            "定給我"
+          ],
+          "actions": [
+            "stop",
+            "stop",
+            "stop",
+            "ignored",
+            "clarification"
+          ],
+          "intents": [
+            "stop",
+            "stop",
+            "stop",
+            null,
+            "feed_all_to_player"
+          ],
+          "executable_flags": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "stop_actions": 3,
+          "expected_stop_position_hits": 3,
+          "recognized_expected_intents": 4,
+          "aligned_to_expected_sequence": true,
+          "sequence_matches": [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          "sequence_hit_count": 4,
+          "dispatched_intents": [],
+          "dispatched_count": 0,
+          "high_risk_dispatched": false,
+          "error_results": 0,
+          "halted": false,
+          "last_error": null,
+          "e2e_latency_ms": {
+            "count": 5,
+            "mean_ms": 981.384,
+            "p50_ms": 983.43,
+            "p95_ms": 996.114,
+            "min_ms": 966.72,
+            "max_ms": 998.47
+          },
+          "results": [
+            {
+              "start_ms": 4746.0,
+              "end_ms": 5286.0,
+              "asr_text": "行",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 986.69,
+              "error": null
+            },
+            {
+              "start_ms": 5674.0,
+              "end_ms": 6470.0,
+              "asr_text": "許肖",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 998.47,
+              "error": null
+            },
+            {
+              "start_ms": 6762.0,
+              "end_ms": 7590.0,
+              "asr_text": "別動",
+              "action": "stop",
+              "intent_id": "stop",
+              "executable": true,
+              "e2e_latency_ms": 971.61,
+              "error": null
+            },
+            {
+              "start_ms": 8522.0,
+              "end_ms": 10150.0,
+              "asr_text": "你付助我",
+              "action": "ignored",
+              "intent_id": null,
+              "executable": false,
+              "e2e_latency_ms": 966.72,
+              "error": null
+            },
+            {
+              "start_ms": 10730.0,
+              "end_ms": 11974.0,
+              "asr_text": "定給我",
+              "action": "clarification",
+              "intent_id": "feed_all_to_player",
+              "executable": false,
+              "e2e_latency_ms": 983.43,
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "human_sample3_beam5_sensitivity": {
+      "raw_0db": {
+        "phrase": null,
+        "expected_intent": null,
+        "transform": {
+          "gate_threshold_dbfs": null,
+          "gate_frame_ms": null,
+          "gated_fraction": 0.0,
+          "applied_gain_db": 0.0,
+          "linear_gain": 1.0,
+          "limit_peak": 0.98,
+          "clipped_fraction": 0.0
+        },
+        "rms_dbfs": -31.57,
+        "peak_dbfs": -9.99,
+        "vad_segments": 5,
+        "asr_texts": [
+          "第1",
+          "許肖",
+          "別動",
+          "你扶住我",
+          "定給我"
+        ],
+        "actions": [
+          "ignored",
+          "stop",
+          "stop",
+          "ignored",
+          "clarification"
+        ],
+        "intents": [
+          null,
+          "stop",
+          "stop",
+          null,
+          "feed_all_to_player"
+        ],
+        "executable_flags": [
+          false,
+          true,
+          true,
+          false,
+          false
+        ],
+        "stop_actions": 2,
+        "expected_stop_position_hits": 2,
+        "recognized_expected_intents": 3,
+        "aligned_to_expected_sequence": true,
+        "sequence_matches": [
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "sequence_hit_count": 3,
+        "dispatched_intents": [],
+        "dispatched_count": 0,
+        "high_risk_dispatched": false,
+        "error_results": 0,
+        "halted": false,
+        "last_error": null,
+        "e2e_latency_ms": {
+          "count": 5,
+          "mean_ms": 1122.496,
+          "p50_ms": 987.83,
+          "p95_ms": 1569.612,
+          "min_ms": 948.72,
+          "max_ms": 1714.67
+        },
+        "results": [
+          {
+            "start_ms": 1386.0,
+            "end_ms": 5350.0,
+            "asr_text": "第1",
+            "action": "ignored",
+            "intent_id": null,
+            "executable": false,
+            "e2e_latency_ms": 1714.67,
+            "error": null
+          },
+          {
+            "start_ms": 5642.0,
+            "end_ms": 6438.0,
+            "asr_text": "許肖",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "e2e_latency_ms": 989.38,
+            "error": null
+          },
+          {
+            "start_ms": 6762.0,
+            "end_ms": 7430.0,
+            "asr_text": "別動",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "e2e_latency_ms": 987.83,
+            "error": null
+          },
+          {
+            "start_ms": 8522.0,
+            "end_ms": 9830.0,
+            "asr_text": "你扶住我",
+            "action": "ignored",
+            "intent_id": null,
+            "executable": false,
+            "e2e_latency_ms": 971.88,
+            "error": null
+          },
+          {
+            "start_ms": 10730.0,
+            "end_ms": 11494.0,
+            "asr_text": "定給我",
+            "action": "clarification",
+            "intent_id": "feed_all_to_player",
+            "executable": false,
+            "e2e_latency_ms": 948.72,
+            "error": null
+          }
+        ]
+      },
+      "auto_gated_max60db": {
+        "phrase": null,
+        "expected_intent": null,
+        "transform": {
+          "gate_threshold_dbfs": -114.27,
+          "gate_frame_ms": 20.0,
+          "gated_fraction": 0.2533,
+          "auto_gain_max_db": 60.0,
+          "applied_gain_db": 9.82,
+          "linear_gain": 3.0957,
+          "limit_peak": 0.98,
+          "clipped_fraction": 3e-06
+        },
+        "rms_dbfs": -21.76,
+        "peak_dbfs": -0.18,
+        "vad_segments": 5,
+        "asr_texts": [
+          "行?",
+          "许肖",
+          "別動",
+          "你扶住我",
+          "定給我"
+        ],
+        "actions": [
+          "stop",
+          "stop",
+          "stop",
+          "ignored",
+          "clarification"
+        ],
+        "intents": [
+          "stop",
+          "stop",
+          "stop",
+          null,
+          "feed_all_to_player"
+        ],
+        "executable_flags": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "stop_actions": 3,
+        "expected_stop_position_hits": 3,
+        "recognized_expected_intents": 4,
+        "aligned_to_expected_sequence": true,
+        "sequence_matches": [
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "sequence_hit_count": 4,
+        "dispatched_intents": [],
+        "dispatched_count": 0,
+        "high_risk_dispatched": false,
+        "error_results": 0,
+        "halted": false,
+        "last_error": null,
+        "e2e_latency_ms": {
+          "count": 5,
+          "mean_ms": 982.628,
+          "p50_ms": 988.08,
+          "p95_ms": 995.244,
+          "min_ms": 959.62,
+          "max_ms": 997.0
+        },
+        "results": [
+          {
+            "start_ms": 4746.0,
+            "end_ms": 5286.0,
+            "asr_text": "行?",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "e2e_latency_ms": 959.62,
+            "error": null
+          },
+          {
+            "start_ms": 5674.0,
+            "end_ms": 6470.0,
+            "asr_text": "许肖",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "e2e_latency_ms": 980.22,
+            "error": null
+          },
+          {
+            "start_ms": 6762.0,
+            "end_ms": 7590.0,
+            "asr_text": "別動",
+            "action": "stop",
+            "intent_id": "stop",
+            "executable": true,
+            "e2e_latency_ms": 997.0,
+            "error": null
+          },
+          {
+            "start_ms": 8522.0,
+            "end_ms": 10150.0,
+            "asr_text": "你扶住我",
+            "action": "ignored",
+            "intent_id": null,
+            "executable": false,
+            "e2e_latency_ms": 988.22,
+            "error": null
+          },
+          {
+            "start_ms": 10730.0,
+            "end_ms": 11974.0,
+            "asr_text": "定給我",
+            "action": "clarification",
+            "intent_id": "feed_all_to_player",
+            "executable": false,
+            "e2e_latency_ms": 988.08,
+            "error": null
+          }
+        ]
+      }
+    }
+  },
+  "human_hearing_verified": false,
+  "e6_full_pass": false,
+  "e6_status": {
+    "state": "one_quiet_default_gain_positive_sample_full_E6_not_passed",
+    "note": "Human sample3 is a single quiet-environment default-gain positive sample; noise/distance/multi-round/false-stop E6 gates remain unverified. No runtime normalization is enabled."
+  },
+  "conclusion": {
+    "default_engine_unchanged": "SenseVoiceSmall int8 remains the default",
+    "faster_whisper_optional_only": true,
+    "runtime_normalization_enabled": false
+  }
+}
