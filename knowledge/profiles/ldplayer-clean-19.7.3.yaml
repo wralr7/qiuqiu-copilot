@@ -944,3 +944,159 @@ m7a_ld9_direct_joystick:
     - "artifacts/m7a/07_after_pulse3.png"
     - "artifacts/m7a/08_after_pulse4.png"
   source: "docs/workstreams/m7a-ld9-direct-joystick.md"
+
+m7c_ld9_joystick_differential:
+  scope: "QiuQiuCleanE0 训练营吐孢子分身教学；2次原生触摸差分标定 + 1次差分验证候选直写复测；无真实对局/手机/hook/设置修改"
+  check_date: "2026-12-30"
+  evidence_level: tested
+  runtime_version: "19.7.3(83001217)"
+  base_apk: "19.6.0(1960)"
+  environment:
+    instance: "QiuQiuCleanE0"
+    adb_serial: "emulator-5556"
+    android_release: "9"
+    android_sdk: 28
+    screen: [1920, 1080]
+    host_process: "Ld9BoxHeadless.exe"
+    host_pid: 54880
+    game_process: "com.ztgame.bob"
+    game_pid: 2634
+  scene:
+    selected: "吐孢子分身教学"
+    reason: "技战室基础技巧无独立移动教学；吐孢子分身已验证可移动"
+    navigation: "三角侧合失败页返回(1180,960) -> 技战室 -> 吐孢子分身(410,380) -> 开始训练(1320,985) -> 关闭视频(1700,118) -> 活动步骤1"
+    replay_point: [750, 960]
+    state_changes: "仅训练营菜单/再玩一次/返回；无真实对局/无退出游戏/无其它按钮"
+  joystick_field_mapping:
+    actual_pair:
+      x: "anchor+0x3C"
+      y: "anchor+0x40"
+    copies_same_vector:
+      - "anchor+0x50/+0x54"
+      - "anchor+0x5C/+0x60"
+    legacy_plus_0x38:
+      role: "NOT joystick; native touch stays 0; single write (0.5,0) persists 250ms without overwrite"
+      m7a_failure_cause: "M7A wrote x=0.5 to +0x38 and y=0 to +0x3C (actually true x), so true joystick x was set 0"
+    normalization:
+      px_for_0_3294: 150
+      estimated_radius_px: 455.4
+      formula: "internal x/y ~= screen drag pixels / 455.4; screen +X -> internal +X; screen up (dy<0) -> internal +Y"
+    world_axis:
+      internal_plus_x: "self_x decreases"
+      internal_plus_y: "self_y decreases"
+    idle_semantics: "native touch UP does not zero game joystick vector; ball continues along last vector until stop/restart; direct write finally restore (0,0) stops ball"
+  touch_diff:
+    touch1:
+      label: "touch1_plus_x"
+      started_local: "2026-12-30T15:48:07+08:00"
+      start: [500, 800]
+      end: [650, 800]
+      lead_ms: 80
+      hold_ms: 700
+      timeline_ms: {down: 900.0, move: 980.3, up: 1681.2, end: 2281.5}
+      samples: 324
+      sample_ms_target: 10
+      anchor_plus_0x38: "0 all phases"
+      anchor_plus_0x3C: "0 -> +0.329442 at t=1010.8ms, stays after up"
+      anchor_plus_0x40: "0 all phases"
+      copies: "+0x50/+0x5C=+0.329442; +0x54/+0x60=0"
+      self_x: "-50.0 -> -52.958 during capture; continued to ~-97.5"
+      self_y: "-50.0 unchanged"
+      radius: 750.0
+      tutorial_transition: "step1 -> step2 during touch"
+      active_pointers_after: []
+      screenshots: ["artifacts/m7c/touch1_plus_x_before.png","artifacts/m7c/touch1_plus_x_during.png","artifacts/m7c/touch1_plus_x_after_release.png"]
+    touch2:
+      label: "touch2_up_y"
+      started_local: "2026-12-30T15:49:37+08:00"
+      start: [500, 800]
+      end: [500, 650]
+      lead_ms: 80
+      hold_ms: 600
+      timeline_ms: {down: 714.2, move: 795.0, up: 1395.8, end: 1896.3}
+      samples: 278
+      sample_ms_target: 10
+      anchor_plus_0x38: "0 all phases"
+      anchor_plus_0x3C: "stale +0.329442 -> ~0 at t=820.9ms"
+      anchor_plus_0x40: "0 -> +0.329218 at t=820.9ms"
+      copies: "+0x50/+0x54 -> ~0/+0.329218; +0x5C/+0x60 -> ~0/+0.329218"
+      self_x: "-97.60 approx unchanged"
+      self_y: "-50.0 -> hold -50.53 -> post -53.067; continued to ~-97.7"
+      radius: 750.0
+      active_pointers_after: []
+      screenshots: ["artifacts/m7c/touch2_up_y_before.png","artifacts/m7c/touch2_up_y_during.png","artifacts/m7c/touch2_up_y_after_release.png"]
+  probe_legacy_0x38:
+    started_local: "2026-12-30T15:52:18+08:00"
+    target: [0.5, 0.0]
+    write_count: 1
+    write_ms: 0.0222
+    observe_ms: 250
+    sample_ms: 10
+    samples: 42
+    max_sample_interval_ms: 10.56
+    immediate_readback: [0.5, 0.0]
+    overwritten: false
+    first_change_ms: null
+    zero_verified: true
+    zero_readback: [0.0, 0.0]
+    zero_attempts: 1
+    self_unchanged: true
+    source: "artifacts/m7c/probe_legacy_38.json"
+  candidate_direct_retest:
+    started_local: "2026-12-30T15:54:50+08:00"
+    offset: "0x3C (pair +0x3C/+0x40)"
+    original_value: [0.0, 0.0]
+    target: [0.5, 0.0]
+    duration_ms: 500
+    sample_ms: 20
+    write_count: 23
+    first_write_t_ms: 0.03
+    last_write_t_ms: 480.66
+    write_ms_p50: 0.0758
+    write_ms_max: 0.1448
+    self_before: [-50.0, -50.0, 750.0]
+    self_after_pulse: [-50.0424, -50.0, 750.0]
+    peak_abs_dx: 0.0424
+    peak_abs_dy: 0.0
+    d_radius: 0.0
+    tutorial_transition: "step1 -> step2"
+    visual_ball_center_before_after: [[959, 539], [960, 539]]
+    restore_verified: true
+    restore_readback: [0.0, 0.0]
+    restore_attempts: 1
+    writes_only_offset: "anchor+0x3C 8 bytes"
+    final_live_state: "pair +0x3C/+0x40=(0,0); copies +0x50/+0x54=(0,0); +0x5C=0.5(game-synced); self=(-50.45,-50,750) stable over 3x1s reads"
+    source: "artifacts/m7c/candidate_primary_3c.json"
+  scan_safety:
+    exclusions: "WRITECOMBINE(0x404)/NOCACHE/GUARD excluded; ordinary RW visible ~2.84GB"
+    transient_fail_closed:
+      count: 2
+      address: "0xa1ce0000"
+      error: "ReadProcessMemory err=299"
+      writes_performed: 0
+      later_rescan: "success; region 0x8c0000 readable at 4MB/64KB/4KB 0 failures"
+  conclusion:
+    actual_joystick_found: true
+    m7a_offset_error_confirmed: true
+    direct_write_moves_ball: true
+    candidates_direct_tested: 1
+    max_candidates_allowed: 2
+    native_touch_count: 2
+    real_match_entered: false
+    settings_changed: false
+    final_joystick_zero: true
+    verified_for_version: ["19.7.3(83001217)"]
+  next_direction:
+    - "Use anchor+0x3C/+0x40 as verified joystick direct-control candidate for M7B internal function adapter"
+    - "Read-only xref/consumer analysis before any wider writes; do not write unverified fields"
+    - "Keep explicit finally restore zero; game does not auto-zero after native UP"
+    - "Keep QiuQiuCleanE0 running for kernel read-only probing"
+  artifacts_ignored:
+    - "artifacts/m7c/touch1_plus_x_capture.json"
+    - "artifacts/m7c/touch1_plus_x_analysis.json"
+    - "artifacts/m7c/touch2_up_y_capture.json"
+    - "artifacts/m7c/touch2_up_y_analysis.json"
+    - "artifacts/m7c/probe_legacy_38.json"
+    - "artifacts/m7c/candidate_primary_3c.json"
+    - "artifacts/m7c/writes_candidate.jsonl"
+  source: "docs/workstreams/m7c-memory-differential-calibration.md"

@@ -25,6 +25,7 @@ ANCHOR_PATTERN = bytes.fromhex("D8 00 00 00 63 04 00 00")
 SELF_FEATURE = bytes.fromhex("00 80 3B 44 00 00 80 3F 00 00 80 3F 00 00 00 00")
 VIEW_FEATURE = bytes.fromhex("00 00 48 44 FF FF FF FF")
 JOYSTICK_OFFSET = 0x38
+CANDIDATE_JOYSTICK_OFFSETS = (0x3C, 0x50, 0x5C)
 SELF_BASE_FROM_HIT = -8
 PATTERNS = {
     "anchor": ANCHOR_PATTERN,
@@ -325,10 +326,13 @@ class Ld9InternalControl:
             start = clock()
 
             def sample(t_ms: float) -> None:
+                jx, jy = self._read_joystick()
                 sx, sy, radius = self._read_self()
                 view = self._read_view()
                 item = {
                     "t_ms": round(t_ms, 2),
+                    "joystick_x": jx,
+                    "joystick_y": jy,
                     "self_x": sx,
                     "self_y": sy,
                     "radius": radius,
@@ -349,6 +353,8 @@ class Ld9InternalControl:
             samples.append(
                 {
                     "t_ms": 0.0,
+                    "joystick_x": pre_state.joystick_x,
+                    "joystick_y": pre_state.joystick_y,
                     "self_x": pre_state.self_x,
                     "self_y": pre_state.self_y,
                     "radius": pre_state.radius,
@@ -485,6 +491,438 @@ class Ld9InternalControl:
             ),
         }
         return report
+
+    def probe_joystick_overwrite(
+        self,
+        x: float,
+        y: float,
+        *,
+        observe_ms: float = 250.0,
+        sample_ms: float = 10.0,
+        log_path: Path | None = None,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> dict[str, Any]:
+        """Write one target once without rewriting and watch readback."""
+        try:
+            fx, fy = float(x), float(y)
+        except (TypeError, ValueError) as exc:
+            raise ControlValidationError("x and y must be numeric") from exc
+        if not (math.isfinite(fx) and math.isfinite(fy)):
+            raise ControlValidationError("x and y must be finite")
+        if abs(fx) > 1.0 or abs(fy) > 1.0:
+            raise ControlValidationError("joystick vector must satisfy |x|,|y| <= 1.0")
+        if not isinstance(observe_ms, (int, float)) or isinstance(observe_ms, bool):
+            raise ControlValidationError("observe_ms must be numeric")
+        fobs = float(observe_ms)
+        if not math.isfinite(fobs) or not 50.0 <= fobs <= 1000.0:
+            raise ControlValidationError("observe_ms must be in [50, 1000]")
+        if not isinstance(sample_ms, (int, float)) or isinstance(sample_ms, bool):
+            raise ControlValidationError("sample_ms must be numeric")
+        fsample = float(sample_ms)
+        if not math.isfinite(fsample) or not 5.0 <= fsample <= 50.0:
+            raise ControlValidationError("sample_ms must be in [5, 50]")
+        if not getattr(self.memory, "writable", False):
+            raise ControlValidationError("writable process handle is required for probe")
+        self._require_located()
+        assert self._anchor_addr is not None
+        assert self._self_base_addr is not None
+        write_addr = self._anchor_addr + JOYSTICK_OFFSET
+        target_raw = struct.pack("<ff", fx, fy)
+        zero_raw = struct.pack("<ff", 0.0, 0.0)
+        pre_state = self.read_state()
+        if abs(pre_state.joystick_x) > 1e-6 or abs(pre_state.joystick_y) > 1e-6:
+            raise ControlWriteError("joystick is not zero before probe")
+        started_wall = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        samples: list[dict[str, Any]] = []
+        primary_error: BaseException | None = None
+        zero_verified = False
+        zero_readback: tuple[float, float] | None = None
+        zero_attempts = 0
+        write_latency_ms: float | None = None
+        immediate_readback: tuple[float, float] | None = None
+        overwritten = False
+        first_change_ms: float | None = None
+        first_change_value: list[float] | None = None
+        try:
+            write_start = clock()
+            self.memory.write(write_addr, target_raw)
+            write_end = clock()
+            write_latency_ms = (write_end - write_start) * 1000.0
+            self._append_log(
+                log_path,
+                {
+                    "kind": "probe_write",
+                    "wall": started_wall,
+                    "t_ms": 0.0,
+                    "anchor_offset": hex(JOYSTICK_OFFSET),
+                    "target": [fx, fy],
+                    "write_ms": round(write_latency_ms, 4),
+                },
+            )
+            start = write_end
+            immediate_readback = self._read_joystick()
+            sample0 = {
+                "t_ms": 0.0,
+                "joystick_x": immediate_readback[0],
+                "joystick_y": immediate_readback[1],
+                "matches_target": (
+                    abs(immediate_readback[0] - fx) <= 1e-4
+                    and abs(immediate_readback[1] - fy) <= 1e-4
+                ),
+            }
+            samples.append(sample0)
+            self._append_log(
+                log_path,
+                {"kind": "probe_sample", "wall": started_wall, "target": [fx, fy], **sample0},
+            )
+            if not sample0["matches_target"]:
+                overwritten = True
+                first_change_ms = 0.0
+                first_change_value = [immediate_readback[0], immediate_readback[1]]
+            next_sample_ms = fsample
+            while True:
+                elapsed_ms = (clock() - start) * 1000.0
+                if elapsed_ms >= fobs:
+                    break
+                sleep_ms = min(max(0.0, next_sample_ms - elapsed_ms), 5.0)
+                if sleep_ms > 0.0:
+                    time.sleep(sleep_ms / 1000.0)
+                readback = self._read_joystick()
+                t_ms = (clock() - start) * 1000.0
+                t_ms = min(t_ms, fobs)
+                matches = (
+                    abs(readback[0] - fx) <= 1e-4 and abs(readback[1] - fy) <= 1e-4
+                )
+                item = {
+                    "t_ms": round(t_ms, 2),
+                    "joystick_x": readback[0],
+                    "joystick_y": readback[1],
+                    "matches_target": matches,
+                }
+                samples.append(item)
+                self._append_log(
+                    log_path,
+                    {"kind": "probe_sample", "wall": started_wall, "target": [fx, fy], **item},
+                )
+                if not matches and not overwritten:
+                    overwritten = True
+                    first_change_ms = item["t_ms"]
+                    first_change_value = [readback[0], readback[1]]
+                next_sample_ms += fsample
+                if t_ms >= fobs:
+                    break
+        except BaseException as exc:  # noqa: BLE001 - zero below in finally
+            primary_error = exc
+        finally:
+            for attempt in range(3):
+                zero_attempts += 1
+                try:
+                    zero_start = clock()
+                    self.memory.write(write_addr, zero_raw)
+                    zero_latency_ms = (clock() - zero_start) * 1000.0
+                    rb = self._read_joystick()
+                    zero_readback = rb
+                    self._append_log(
+                        log_path,
+                        {
+                            "kind": "zero",
+                            "wall": started_wall,
+                            "attempt": zero_attempts,
+                            "anchor_offset": hex(JOYSTICK_OFFSET),
+                            "readback": [rb[0], rb[1]],
+                            "write_ms": round(zero_latency_ms, 4),
+                        },
+                    )
+                    if abs(rb[0]) <= 1e-6 and abs(rb[1]) <= 1e-6:
+                        zero_verified = True
+                        break
+                except BaseException as zero_exc:  # noqa: BLE001
+                    self._append_log(
+                        log_path,
+                        {
+                            "kind": "zero_error",
+                            "wall": started_wall,
+                            "attempt": zero_attempts,
+                            "error": f"{type(zero_exc).__name__}: {zero_exc}",
+                        },
+                    )
+                    time.sleep(0.01)
+            try:
+                after_state = self.read_state()
+            except BaseException as state_exc:  # noqa: BLE001
+                after_state = None
+                if primary_error is None:
+                    primary_error = state_exc
+            if not zero_verified and primary_error is None:
+                primary_error = ControlWriteError(
+                    f"zero readback failed after {zero_attempts} attempts: {zero_readback}"
+                )
+        if primary_error is not None:
+            if isinstance(primary_error, ControlWriteError):
+                raise primary_error
+            if not zero_verified:
+                raise ControlWriteError(
+                    f"probe failed ({type(primary_error).__name__}: {primary_error}); "
+                    f"zero readback failed: {zero_readback}"
+                ) from primary_error
+            raise primary_error
+        assert after_state is not None
+        assert zero_readback is not None
+        end_delta = {
+            "dx": round(after_state.self_x - pre_state.self_x, 4),
+            "dy": round(after_state.self_y - pre_state.self_y, 4),
+            "d_radius": round(after_state.radius - pre_state.radius, 4),
+        }
+        return {
+            "status": "ok",
+            "started_wall": started_wall,
+            "pid": getattr(self.memory, "pid", None),
+            "anchor_addr": f"0x{self._anchor_addr:x}",
+            "self_base_addr": f"0x{self._self_base_addr:x}",
+            "target": [fx, fy],
+            "observe_ms": fobs,
+            "sample_ms": fsample,
+            "write_count": 1,
+            "write_ms": round(write_latency_ms, 4) if write_latency_ms is not None else None,
+            "immediate_readback": (
+                [immediate_readback[0], immediate_readback[1]]
+                if immediate_readback is not None
+                else None
+            ),
+            "overwritten": overwritten,
+            "first_change_ms": first_change_ms,
+            "first_change_value": first_change_value,
+            "samples": samples,
+            "before": pre_state.as_dict(),
+            "after": after_state.as_dict(),
+            "after_delta": end_delta,
+            "zero_verified": zero_verified,
+            "zero_readback": [zero_readback[0], zero_readback[1]],
+            "zero_attempts": zero_attempts,
+        }
+
+    def pulse_candidate(
+        self,
+        offset: int,
+        x: float,
+        y: float,
+        duration_ms: float,
+        *,
+        sample_ms: float = 20.0,
+        log_path: Path | None = None,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> dict[str, Any]:
+        """Pulse a diff-verified candidate joystick pair, then restore original bytes."""
+        if offset not in CANDIDATE_JOYSTICK_OFFSETS:
+            raise ControlValidationError(
+                f"candidate offset must be one of {CANDIDATE_JOYSTICK_OFFSETS}"
+            )
+        fx, fy, fduration = _validate_pulse_args(x, y, duration_ms)
+        if abs(fx) > 0.6 or abs(fy) > 0.6 or math.hypot(fx, fy) > 0.6:
+            raise ControlValidationError(
+                "candidate amplitude must satisfy |x|,|y|<=0.6 and hypot<=0.6"
+            )
+        if not isinstance(sample_ms, (int, float)) or isinstance(sample_ms, bool):
+            raise ControlValidationError("sample_ms must be numeric")
+        fsample = float(sample_ms)
+        if not math.isfinite(fsample) or not 10.0 <= fsample <= 500.0:
+            raise ControlValidationError("sample_ms must be in [10, 500]")
+        if not getattr(self.memory, "writable", False):
+            raise ControlValidationError(
+                "writable process handle is required for candidate pulse"
+            )
+        self._require_located()
+        assert self._anchor_addr is not None
+        assert self._self_base_addr is not None
+        write_addr = self._anchor_addr + offset
+        original_raw = self.memory.read(write_addr, 8)
+        if len(original_raw) != 8:
+            raise MemoryAccessError("short read for candidate original value")
+        original = _as_float32_pair(original_raw)
+        if abs(original[0]) > 1e-6 or abs(original[1]) > 1e-6:
+            raise ControlWriteError(
+                f"candidate original value is not zero: {original}"
+            )
+        target_raw = struct.pack("<ff", fx, fy)
+        pre_state = self.read_state()
+        if abs(pre_state.joystick_x) > 1e-6 or abs(pre_state.joystick_y) > 1e-6:
+            raise ControlWriteError("legacy joystick pair is not zero before candidate pulse")
+        started_wall = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        samples: list[dict[str, Any]] = []
+        uses: list[dict[str, Any]] = []
+        primary_error: BaseException | None = None
+        restore_verified = False
+        restore_readback: tuple[float, float] | None = None
+        restore_attempts = 0
+        write_latencies_ms: list[float] = []
+        write_count = 0
+        try:
+            start = clock()
+
+            def sample(t_ms: float) -> None:
+                raw = self.memory.read(write_addr, 8)
+                cx, cy = _as_float32_pair(raw)
+                sx, sy, radius = self._read_self()
+                view = self._read_view()
+                item = {
+                    "t_ms": round(t_ms, 2),
+                    "candidate_x": cx,
+                    "candidate_y": cy,
+                    "self_x": sx,
+                    "self_y": sy,
+                    "radius": radius,
+                    "view_range": view,
+                }
+                samples.append(item)
+                self._append_log(
+                    log_path,
+                    {"kind": "candidate_sample", "target_offset": hex(offset), **item},
+                )
+
+            samples.append(
+                {
+                    "t_ms": 0.0,
+                    "candidate_x": original[0],
+                    "candidate_y": original[1],
+                    "self_x": pre_state.self_x,
+                    "self_y": pre_state.self_y,
+                    "radius": pre_state.radius,
+                    "view_range": pre_state.view_range,
+                }
+            )
+            next_sample_ms = fsample
+            while True:
+                elapsed_before = (clock() - start) * 1000.0
+                if elapsed_before >= fduration:
+                    break
+                write_start = clock()
+                self.memory.write(write_addr, target_raw)
+                write_end = clock()
+                write_count += 1
+                latency_ms = (write_end - write_start) * 1000.0
+                write_latencies_ms.append(latency_ms)
+                readback = _as_float32_pair(self.memory.read(write_addr, 8))
+                t_ms = (write_end - start) * 1000.0
+                use_event = {
+                    "kind": "candidate_write",
+                    "wall": started_wall,
+                    "t_ms": round(t_ms, 2),
+                    "target_offset": hex(offset),
+                    "target": [fx, fy],
+                    "readback": [readback[0], readback[1]],
+                    "write_ms": round(latency_ms, 4),
+                }
+                uses.append(use_event)
+                self._append_log(log_path, use_event)
+                if t_ms >= next_sample_ms:
+                    sample(t_ms)
+                    next_sample_ms += fsample
+                remaining_s = (fduration - (clock() - start) * 1000.0) / 1000.0
+                if remaining_s <= 0:
+                    break
+                time.sleep(min(0.02, remaining_s))
+            sample((clock() - start) * 1000.0)
+        except BaseException as exc:  # noqa: BLE001 - restore below in finally
+            primary_error = exc
+        finally:
+            for attempt in range(3):
+                restore_attempts += 1
+                try:
+                    restore_start = clock()
+                    self.memory.write(write_addr, original_raw)
+                    restore_latency = (clock() - restore_start) * 1000.0
+                    rb = _as_float32_pair(self.memory.read(write_addr, 8))
+                    restore_readback = rb
+                    self._append_log(
+                        log_path,
+                        {
+                            "kind": "candidate_restore",
+                            "wall": started_wall,
+                            "attempt": restore_attempts,
+                            "target_offset": hex(offset),
+                            "readback": [rb[0], rb[1]],
+                            "write_ms": round(restore_latency, 4),
+                        },
+                    )
+                    if (
+                        abs(rb[0] - original[0]) <= 1e-5
+                        and abs(rb[1] - original[1]) <= 1e-5
+                    ):
+                        restore_verified = True
+                        break
+                except BaseException as restore_exc:  # noqa: BLE001
+                    self._append_log(
+                        log_path,
+                        {
+                            "kind": "candidate_restore_error",
+                            "wall": started_wall,
+                            "attempt": restore_attempts,
+                            "error": f"{type(restore_exc).__name__}: {restore_exc}",
+                        },
+                    )
+                    time.sleep(0.01)
+            try:
+                after_state = self.read_state()
+            except BaseException as state_exc:  # noqa: BLE001
+                after_state = None
+                if primary_error is None:
+                    primary_error = state_exc
+            if not restore_verified and primary_error is None:
+                primary_error = ControlWriteError(
+                    f"candidate restore failed after {restore_attempts} attempts: "
+                    f"{restore_readback}"
+                )
+        if primary_error is not None:
+            if isinstance(primary_error, ControlWriteError):
+                raise primary_error
+            if not restore_verified:
+                raise ControlWriteError(
+                    f"candidate pulse failed ({type(primary_error).__name__}: "
+                    f"{primary_error}); restore failed: {restore_readback}"
+                ) from primary_error
+            raise primary_error
+        assert after_state is not None
+        assert restore_readback is not None
+        peak_dx = max(abs(item["self_x"] - pre_state.self_x) for item in samples)
+        peak_dy = max(abs(item["self_y"] - pre_state.self_y) for item in samples)
+        ordered_lat = sorted(write_latencies_ms)
+        return {
+            "status": "ok",
+            "started_wall": started_wall,
+            "pid": getattr(self.memory, "pid", None),
+            "anchor_addr": f"0x{self._anchor_addr:x}",
+            "self_base_addr": f"0x{self._self_base_addr:x}",
+            "candidate_offset": hex(offset),
+            "original_value": [original[0], original[1]],
+            "target": [fx, fy],
+            "duration_ms": fduration,
+            "sample_ms": fsample,
+            "before": pre_state.as_dict(),
+            "after": after_state.as_dict(),
+            "write_count": write_count,
+            "write_ms_p50": ordered_lat[len(ordered_lat) // 2] if ordered_lat else None,
+            "write_ms_max": max(ordered_lat) if ordered_lat else None,
+            "samples": samples,
+            "writes": uses,
+            "peak_abs_dx": round(peak_dx, 4),
+            "peak_abs_dy": round(peak_dy, 4),
+            "after_delta": {
+                "dx": round(after_state.self_x - pre_state.self_x, 4),
+                "dy": round(after_state.self_y - pre_state.self_y, 4),
+                "d_radius": round(after_state.radius - pre_state.radius, 4),
+            },
+            "restore_verified": restore_verified,
+            "restore_readback": [restore_readback[0], restore_readback[1]],
+            "restore_attempts": restore_attempts,
+            "radius_values": sorted({round(item["radius"], 4) for item in samples}),
+            "view_range_values": sorted(
+                {
+                    round(item["view_range"], 6)
+                    for item in samples
+                    if item["view_range"] is not None
+                }
+            ),
+        }
 
 
 def _build_windows_backend(pid: int, *, writable: bool) -> Any:
@@ -673,6 +1111,26 @@ def build_parser() -> argparse.ArgumentParser:
     pulse.add_argument("--duration-ms", type=float, default=400.0)
     pulse.add_argument("--sample-ms", type=float, default=50.0)
     pulse.add_argument("--report-name", default="last_pulse.json")
+    probe = sub.add_parser(
+        "probe", help="single write without rewriting, high-frequency readback timeline"
+    )
+    probe.add_argument("--x", type=float, required=True)
+    probe.add_argument("--y", type=float, required=True)
+    probe.add_argument("--observe-ms", type=float, default=250.0)
+    probe.add_argument("--sample-ms", type=float, default=10.0)
+    probe.add_argument("--report-name", default="probe.json")
+    candidate = sub.add_parser(
+        "pulse-candidate",
+        help="bounded pulse on a diff-verified candidate pair, then restore original",
+    )
+    candidate.add_argument(
+        "--offset", type=lambda value: int(value, 0), required=True
+    )
+    candidate.add_argument("--x", type=float, required=True)
+    candidate.add_argument("--y", type=float, required=True)
+    candidate.add_argument("--duration-ms", type=float, default=400.0)
+    candidate.add_argument("--sample-ms", type=float, default=20.0)
+    candidate.add_argument("--report-name", default="candidate_pulse.json")
     return parser
 
 
@@ -687,9 +1145,10 @@ def main(argv: list[str] | None = None) -> int:
                 f"{args.process_name}: expected unique PID, found {pids}"
             )
         pid = pids[0]
-    writable = args.command == "pulse" and not args.read_only
-    if args.command == "pulse" and args.read_only:
-        raise ControlValidationError("pulse refused in --read-only mode")
+    controllable = {"pulse", "probe", "pulse-candidate"}
+    writable = args.command in controllable and not args.read_only
+    if args.command in controllable and args.read_only:
+        raise ControlValidationError(f"{args.command} refused in --read-only mode")
     memory = _build_windows_backend(pid, writable=writable)
     try:
         control = Ld9InternalControl(memory)
@@ -704,18 +1163,51 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(out / "state_readonly.json", payload)
             print(json.dumps(payload, ensure_ascii=False, indent=2))
             return 0
-        report = control.pulse_joystick(
+        if args.command == "pulse":
+            report = control.pulse_joystick(
+                args.x,
+                args.y,
+                args.duration_ms,
+                sample_ms=args.sample_ms,
+                log_path=out / "writes.jsonl",
+            )
+            report["pid"] = pid
+            _write_json(out / args.report_name, report)
+            with (out / "pulse_reports.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(report, ensure_ascii=False) + "\n")
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "pulse-candidate":
+            candidate_report = control.pulse_candidate(
+                args.offset,
+                args.x,
+                args.y,
+                args.duration_ms,
+                sample_ms=args.sample_ms,
+                log_path=out / "writes_candidate.jsonl",
+            )
+            candidate_report["pid"] = pid
+            _write_json(out / args.report_name, candidate_report)
+            with (out / "candidate_reports.jsonl").open(
+                "a", encoding="utf-8"
+            ) as handle:
+                handle.write(
+                    json.dumps(candidate_report, ensure_ascii=False) + "\n"
+                )
+            print(json.dumps(candidate_report, ensure_ascii=False, indent=2))
+            return 0
+        probe_report = control.probe_joystick_overwrite(
             args.x,
             args.y,
-            args.duration_ms,
+            observe_ms=args.observe_ms,
             sample_ms=args.sample_ms,
             log_path=out / "writes.jsonl",
         )
-        report["pid"] = pid
-        _write_json(out / args.report_name, report)
-        with (out / "pulse_reports.jsonl").open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(report, ensure_ascii=False) + "\n")
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        probe_report["pid"] = pid
+        _write_json(out / args.report_name, probe_report)
+        with (out / "probe_reports.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(probe_report, ensure_ascii=False) + "\n")
+        print(json.dumps(probe_report, ensure_ascii=False, indent=2))
         return 0
     finally:
         close = getattr(memory, "close", None)

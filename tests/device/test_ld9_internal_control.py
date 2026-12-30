@@ -35,6 +35,8 @@ class FakeMemory:
         self.writes: list[tuple[int, bytes]] = []
         self.write_calls = 0
         self.read_failures_remaining = 0
+        self.clear_joystick_after_reads: int | None = None
+        self._joystick_reads_after_write = 0
         self.fail_write_numbers: set[int] = set()
         self.zero_fail_after_pulse = False
         self.pulse_seen = False
@@ -69,6 +71,16 @@ class FakeMemory:
         if self.read_failures_remaining > 0:
             self.read_failures_remaining -= 1
             raise self.module.MemoryAccessError("injected transient read failure")
+        if (
+            address == self.anchor_addr + self.module.JOYSTICK_OFFSET
+            and size == 8
+            and self.clear_joystick_after_reads is not None
+            and self.pulse_seen
+        ):
+            self._joystick_reads_after_write += 1
+            if self._joystick_reads_after_write >= self.clear_joystick_after_reads:
+                self._write_raw(address, struct.pack("<ff", 0.0, 0.0))
+                self.clear_joystick_after_reads = None
         start = address - self.base
         if start < 0 or start + size > len(self.data):
             raise self.module.MemoryAccessError("fake read out of bounds")
@@ -86,6 +98,7 @@ class FakeMemory:
             x, y = struct.unpack("<ff", data)
             if x != 0.0 or y != 0.0:
                 self.pulse_seen = True
+                self._joystick_reads_after_write = 0
                 if self.write_responder:
                     sx, sy, radius = struct.unpack(
                         "<fff", self.read(self.self_base, 12)
@@ -208,6 +221,13 @@ def test_pulse_writes_only_joystick_pair_and_always_zeroes(tmp_path: Path) -> No
     assert report["after"]["joystick_x"] == 0.0
     assert report["after"]["joystick_y"] == 0.0
     assert report["peak_abs_dx"] > 0.0
+    assert all(
+        "joystick_x" in item and "joystick_y" in item for item in report["samples"]
+    )
+    assert any(
+        item["joystick_x"] == 0.5 and item["joystick_y"] == 0.0
+        for item in report["samples"]
+    )
     assert report["after"]["radius"] == 750.0
     assert report["write_count"] >= 2
     expected_addr = memory.anchor_addr + module.JOYSTICK_OFFSET
@@ -257,3 +277,102 @@ def test_read_only_backend_refuses_pulse() -> None:
     with pytest.raises(module.ControlValidationError):
         control.pulse_joystick(0.5, 0.0, 50.0)
     assert memory.writes == []
+
+
+def test_probe_detects_overwrite_and_zeroes() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    memory.clear_joystick_after_reads = 2
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    report = control.probe_joystick_overwrite(
+        0.5, 0.0, observe_ms=60.0, sample_ms=10.0
+    )
+    assert report["status"] == "ok"
+    assert report["write_count"] == 1
+    assert report["overwritten"] is True
+    assert report["first_change_ms"] is not None
+    assert report["first_change_ms"] >= 0.0
+    assert report["zero_verified"] is True
+    assert report["after"]["joystick_x"] == 0.0
+    expected_addr = memory.anchor_addr + module.JOYSTICK_OFFSET
+    assert all(address == expected_addr for address, _ in memory.writes)
+    assert memory.writes[-1][1] == struct.pack("<ff", 0.0, 0.0)
+
+
+def test_probe_reports_no_overwrite_and_zeroes() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    report = control.probe_joystick_overwrite(
+        0.5, 0.0, observe_ms=50.0, sample_ms=10.0
+    )
+    assert report["status"] == "ok"
+    assert report["overwritten"] is False
+    assert report["first_change_ms"] is None
+    assert report["immediate_readback"] == [0.5, 0.0]
+    assert report["zero_verified"] is True
+    assert all("joystick_x" in sample for sample in report["samples"])
+    expected_addr = memory.anchor_addr + module.JOYSTICK_OFFSET
+    assert all(address == expected_addr for address, _ in memory.writes)
+
+
+def test_probe_rejects_invalid_observe_and_read_only() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    with pytest.raises(module.ControlValidationError):
+        control.probe_joystick_overwrite(0.5, 0.0, observe_ms=20.0)
+    memory.writable = False
+    with pytest.raises(module.ControlValidationError):
+        control.probe_joystick_overwrite(0.5, 0.0, observe_ms=50.0)
+    assert memory.writes == []
+
+
+def test_candidate_pulse_restricts_offsets_amplitude_and_restores() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    with pytest.raises(module.ControlValidationError):
+        control.pulse_candidate(0x40, 0.5, 0.0, 50.0)
+    with pytest.raises(module.ControlValidationError):
+        control.pulse_candidate(0x3C, 0.61, 0.0, 50.0)
+    assert memory.writes == []
+    report = control.pulse_candidate(0x3C, 0.5, 0.0, 70.0, sample_ms=20.0)
+    assert report["status"] == "ok"
+    assert report["candidate_offset"] == "0x3c"
+    assert report["original_value"] == [0.0, 0.0]
+    assert report["restore_verified"] is True
+    assert report["restore_readback"] == [0.0, 0.0]
+    assert all("candidate_x" in item for item in report["samples"])
+    expected_addr = memory.anchor_addr + 0x3C
+    assert memory.writes
+    assert all(address == expected_addr for address, _ in memory.writes)
+    assert memory.writes[-1][1] == struct.pack("<ff", 0.0, 0.0)
+
+
+def test_candidate_pulse_rejects_nonzero_original() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    memory._write_raw(memory.anchor_addr + 0x50, struct.pack("<ff", 0.2, 0.0))
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    with pytest.raises(module.ControlWriteError):
+        control.pulse_candidate(0x50, 0.5, 0.0, 50.0)
+    assert memory.writes == []
+
+
+def test_candidate_pulse_restores_after_write_exception() -> None:
+    module = _load_tool()
+    memory = FakeMemory(module)
+    memory.fail_write_numbers = {2}
+    control = _control(module, memory)
+    control.read_state(rescan=True)
+    with pytest.raises(module.MemoryAccessError):
+        control.pulse_candidate(0x3C, 0.5, 0.0, 70.0, sample_ms=20.0)
+    raw = memory.read(memory.anchor_addr + 0x3C, 8)
+    assert struct.unpack("<ff", raw) == (0.0, 0.0)
+    assert memory.writes[-1][1] == struct.pack("<ff", 0.0, 0.0)
