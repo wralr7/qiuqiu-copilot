@@ -8,6 +8,7 @@ Build an AI teammate that plays its own 《球球大作战》 account alongside 
 2. **Training-camp basics** (M3): movement, stop, split, spit, center spit, four-part/ eight-part center merge, triangle side merge, rotation merge.
 3. **Team basics and advanced techniques** (M4-M5): feed/merge commands, support/commander roles, then four-quarter hook, outer wrap, bow-and-arrow and other researched moves.
 4. **Live 巨行星逃杀/真实对局** (M6): observe → advise → assist → full cooperation. On 2026-12-30 the user explicitly authorized entering real matches on the test alt account and allowed rank progression through real play; still keep stop-all/release safety and never blind-fire unverified split/spit/feed actions.
+   - User also directed testing on the **physical phone** (test alt logged in) for ordinary 巨逃/百人模式, and explicitly authorized reversibly turning off interfering modules/apps on that phone. Keep personal username/UID/device serial out of tracked files.
 
 Never start game control training while the current task card is still a research task. Research may propose experiments; it must not silently turn them into live actions.
 
