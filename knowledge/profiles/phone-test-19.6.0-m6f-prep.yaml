@@ -1,0 +1,297 @@
+schema_version: 1
+profile_id: phone-test-19.6.0-m6f-prep
+kind: phone_real_match_preparation_candidate
+generated_on: "2026-12-30"
+evidence_level: tested
+scope: "物理手机测试小号；巨星大逃杀（经典）只读基线；可逆关闭第三方注入/hook；未启用任何对局控制"
+
+base_apk:
+  package: "com.ztgame.bob"
+  version_name: "19.6.0"
+  version_code: 1960
+  installed_on: "physical_phone"
+  evidence_level: tested
+
+runtime:
+  observed_ui_version: "19.7.3(83001217)"
+  observed_ui_version_source: "游戏内账号和设置页底部版本号"
+  version_model_note: "base APK 19.6.0 启动后运行态为 19.7.3(83001217)"
+  verified_for_version: ["19.7.3(83001217)"]
+
+account:
+  state: "logged_in_test_alt"
+  evidence: "启动后直接进入游戏大厅并保持测试账号登录态；账号设置页显示切换用户界面；未记录任何昵称、UID、用户名或手机序列号"
+  personal_identifiers_recorded: false
+  social_follow: "skipped_optional; no username written to tracked files"
+
+environment:
+  device_type: "physical_phone"
+  model: "Xiaomi 23078RKD5C"
+  adb_serial: "PHONE_SERIAL"
+  android_release: "15"
+  android_sdk: 35
+  native_orientation: "portrait"
+  native_screen_size: [1220, 2712]
+  density_dpi: 480
+  game_orientation: "landscape"
+  logical_display_size: [2712, 1220]
+  display_rotation: "ROTATION_90"
+  scrcpy_version: "3.3.4"
+  video_only_capture: true
+  capture_control_socket_present: false
+  verified_for_version: ["19.7.3(83001217)"]
+
+hook_cleanup:
+  authorization: "用户明确授权在物理手机上可逆关闭有影响的第三方注入/hook 模块"
+  policy: "仅 am force-stop + pm disable-user --user 0；不卸载、不 pm clear、不改系统关键包"
+  uninstall_count: 0
+  clear_data_count: 0
+  unrelated_disabled_packages_untouched:
+    - "com.snda.wifilocating"
+    - "com.android.stk"
+    - "com.android.devicelockcontroller"
+  target_packages_before:
+    - package: "com.luoren.injector"
+      version_name: "1.0.0"
+      enabled_before: 0
+      stopped_before: true
+    - package: "com.lockball.xposed"
+      version_name: "0.1.0"
+      enabled_before: 0
+      stopped_before: true
+    - package: "org.lsposed.manager"
+      version_name: "2.0.1"
+      enabled_before: 0
+      stopped_before: false
+      running_process_before: true
+    - package: "org.lsposed.corepatch"
+      version_name: "1.0"
+      enabled_before: 0
+      stopped_before: true
+    - package: "me.jsonet.jshook"
+      version_name: "1.3.1"
+      enabled_before: 0
+      stopped_before: false
+    - package: "com.wengui.hook"
+      version_name: "0.5.4"
+      enabled_before: 0
+      stopped_before: true
+    - package: "top.hookvip.pro"
+      version_name: "4.1.7"
+      enabled_before: 0
+      stopped_before: true
+    - package: "com.tianshu.injector"
+      version_name: "2026.11.22"
+      enabled_before: 0
+      stopped_before: true
+    - package: "com.platinmods.injector"
+      version_name: "7.4.0"
+      enabled_before: 0
+      stopped_before: true
+  actions:
+    - "对上述 9 个包逐包执行 am force-stop"
+    - "对上述 9 个包逐包执行 pm disable-user --user 0，均返回 new state: disabled-user"
+    - "重启一次并使 LSPosed/注入模块不再加载；重启至 sys.boot_completed=1 耗时 38.5 秒"
+  after_reboot:
+    all_target_packages_installed: true
+    all_target_packages_enabled_state: 3
+    all_target_packages_stopped: true
+    enabled_state_meaning: "PackageManager DISABLED_USER (dumpsys enabled=3)"
+    hook_processes_found: 0
+    pm_list_packages_d_contains_all_targets: true
+    game_launched_after_cleanup: true
+    game_launch_foreground: "com.ztgame.bob/com.unity3d.player.UnityPlayerActivity"
+    game_launch_evidence: "冷启动 Status ok, LaunchState COLD, TotalTime 2813 ms; 登录态大厅可见"
+  retained_state: "本轮结束后 9 个包保持 disabled-user；未卸载"
+  restore_commands:
+    - "adb -s PHONE_SERIAL shell pm enable com.luoren.injector"
+    - "adb -s PHONE_SERIAL shell pm enable com.lockball.xposed"
+    - "adb -s PHONE_SERIAL shell pm enable org.lsposed.manager"
+    - "adb -s PHONE_SERIAL shell pm enable org.lsposed.corepatch"
+    - "adb -s PHONE_SERIAL shell pm enable me.jsonet.jshook"
+    - "adb -s PHONE_SERIAL shell pm enable com.wengui.hook"
+    - "adb -s PHONE_SERIAL shell pm enable top.hookvip.pro"
+    - "adb -s PHONE_SERIAL shell pm enable com.tianshu.injector"
+    - "adb -s PHONE_SERIAL shell pm enable com.platinmods.injector"
+  evidence_level: tested
+  verified_for_version: ["19.7.3(83001217)"]
+
+video_to_input_mapping:
+  adb_screenshot_size: [2712, 1220]
+  input_coordinate_space: [2712, 1220]
+  scrcpy_video_header:
+    codec: "h264"
+    width: 2712
+    height: 1224
+  scrcpy_decoded_frame:
+    width: 2712
+    height: 1224
+    valid_video_rows_half_open: [2, 1222]
+    valid_video_y_inclusive: [2, 1221]
+    top_padding_px: 2
+    bottom_padding_px: 2
+  quarter_turns_clockwise_to_screen: 0
+  frame_to_screen: "x_screen = x_video; y_screen = y_video - 2; valid only for y_video in [2, 1221]"
+  screen_to_frame: "x_video = x_screen; y_video = y_screen + 2; x_screen in [0, 2711]; y_screen in [0, 1219]"
+  mapping_note: "视频无需额外旋转；ADB 截图与逻辑显示为 2712x1220。scrcpy 3.3.4 视频上下各有 2 行编码填充，不能把 1224 行直接当成输入高度"
+  input_verification: "ADB input tap 使用逻辑坐标 2712x1220；实测 (2594,68) 打开菜单、(2525,685) 打开账号和设置、(1325,560) 打开模式选择、(1352,1022) 点击开始比赛，均命中预期 UI"
+  scrcpy_touch_mapping_verified: false
+  scrcpy_touch_note: "所有录像均为 ScrcpySession(video=True, control=False)，未验证 scrcpy 触摸协议在手机上的坐标映射"
+  evidence_level: tested
+  verified_for_version: ["19.7.3(83001217)"]
+
+hud_classifier_compatibility:
+  classifier: "qiuqiu.vision.match_state.ConservativeMatchStateClassifier"
+  gate: "qiuqiu.vision.match_state.MatchStateGate"
+  expected_geometry: "1920x1080 / rotation 0"
+  tested_frame_shapes_hwc:
+    - [1220, 2712, 3]
+    - [1224, 2712, 3]
+  tested_sources:
+    - "ADB screenshot (1220x2712)"
+    - "scrcpy decoded raw frame (1224x2712)"
+    - "scrcpy valid-content crop 2:1222 (1220x2712)"
+  classifier_result:
+    state: "unknown"
+    confidence: 0.0
+    reason: "unsupported_frame_geometry"
+    evidence: "frame_shape recorded as [1220,2712] or [1224,2712]"
+  gate_result:
+    allowed: false
+    state: "unknown"
+    confidence: 0.0
+    reason: "low_confidence"
+  resized_to_expected_geometry: false
+  thresholds_relaxed: false
+  verdict: "手机原生几何不兼容 M6B 固定 1920x1080 分类器；fail-closed，禁止据此启用移动/停止"
+  evidence_level: tested
+  verified_for_version: []
+
+mode_availability_observations:
+  - id: giant_escape
+    label: "巨星大逃杀"
+    entry_observed:
+      - "大厅模式选择 -> 全部玩法（当前可玩 15 个玩法）-> 巨星大逃杀"
+    variants_seen: ["经典", "百人竞技"]
+    open_state:
+      classic: "可用；点击经典后开始比赛按钮亮起；本轮已只读进入真实对局"
+      hundred_player: "2026-12-30 周三 13:38 +08:00 点击百人竞技时按钮置灰，未进入；未尝试绕过"
+    open_hours_text_observed:
+      - "百人竞技每日18-次日1点开放"
+      - "周末、节假日12-次日1点开放"
+    evidence: "artifacts/m6f/09_bairen_status_phone.png"
+    evidence_level: tested
+    verified_for_version: ["19.7.3(83001217)"]
+
+read_only_match_observation:
+  attempt_id: "m6f_phone_classic_readonly"
+  mode_label: "巨星大逃杀"
+  variant: "经典"
+  queue_result: "matched"
+  queue_ui_observed: "2026-12-30T13:38:52.729+08:00 截图显示 巨星大逃杀 58/100 正在匹配中 00:01；视频约 13:38:58.98 显示 100/100 与 游戏即将开始"
+  loading_observed: "视频约 13:39:00.48 仍为加载中"
+  hud_first_visible_estimate: "约 2026-12-30T13:39:00.73+08:00（视频 11.75s 样本首次显示 HUD；11.50s 仍加载中）"
+  team_ui_observed: "HUD 顶部有队友栏；未记录队友或本机玩家昵称/UID"
+  live_hud_observed:
+    top_left: ["防护盾: 0", "队友栏"]
+    top_right: ["FPS: 71-72", "网络延迟约 31-78 ms", "剩余人数", "安全区小地图", "观战人数: 0"]
+    bottom: ["左下摇杆圆盘", "右下闪电形按钮（未触发）", "右下短横线形按钮（未触发）"]
+  remaining_people_observed_sequence:
+    - "约13:39:13 剩余人数: 100"
+    - "约13:39:53 剩余人数: 92"
+    - "约13:40:19 剩余人数: 68"
+    - "约13:40:43 剩余人数: 50"
+    - "约13:41:15 剩余人数: 24"
+    - "约13:42:11 剩余人数: 12"
+  in_match_events_observed:
+    - "约13:39:31 出现 30 秒未操作提示；未发送恢复活跃输入"
+    - "约13:40:19 出现危险区域提示与红色危险区"
+    - "约13:40:43 出现 剩下50人 与 复活倒计时提示"
+    - "约13:41:15 出现 可以复活了 / 立即复活 按钮；未点击"
+    - "约13:42:11 仍有 可以复活了 提示与 15 秒后危险区域即将扩散 文案；未点击"
+  result:
+    visible_at: "2026-12-30T13:43:19.420+08:00"
+    text_observed:
+      - "表现不错！再接再厉"
+      - "第4名"
+      - "点击屏幕继续"
+    post_result_input_sent: false
+    rank_points_or_skill_rating_change: "unknown_not_visible_on_result_overlay; 未点击结算继续，不推断积分/技巧评级变化"
+  hud_visible_until_at_least: "2026-12-30T13:42:11.183+08:00"
+  hud_observed_span_at_least_s: 190.5
+  input_boundary:
+    menu_taps_total: 9
+    last_input_local: "2026-12-30T13:38:51.090+08:00 (开始比赛)"
+    input_lock_created_local: "2026-12-30T13:38:51.398+08:00"
+    taps_after_input_lock: 0
+    post_lock_guard_check: "exit 2, reason=inputs_locked"
+    in_match_inputs: 0
+    movement_attempts: 0
+    down_count: 0
+    move_count: 0
+    up_count: 0
+    split_count: 0
+    spit_count: 0
+    feed_count: 0
+    attack_count: 0
+    scrcpy_control_socket_present: false
+    video_touch_input_sent: 0
+  video_capture:
+    file: "artifacts/m6f/classic_observe/classic_capture.h264"
+    duration_s: 100.601
+    packets_total: 2942
+    config_packets: 1
+    keyframe_packets: 5
+    frame_packets: 2941
+    pts_duplicate_count: 0
+    pts_regression_count: 0
+    pts_span_s: 99.404
+    read_error: null
+    session_cleanup_closed: true
+    session_cleanup_error: null
+  evidence_level: tested
+  verified_for_version: []
+
+controls:
+  verified_in_match_controls: []
+  movement_candidates:
+    moved_from_emulator: false
+    gate_block_reason: "M6B classifier unsupported_frame_geometry / gate low_confidence"
+    note: "本卡未执行任何手机对局控制；不将 emulator 坐标、阈值或时序迁移到手机"
+
+evidence_index:
+  raw_media_ignored_only: true
+  before_inventory: "artifacts/m6f/phone_inventory_before.json"
+  disable_log: "artifacts/m6f/hook_disable_log.json"
+  after_inventory: "artifacts/m6f/phone_inventory_after.json"
+  mapping_evidence: "artifacts/m6f/scrcpy_probe2/mapping_check.json"
+  hud_geometry_check: "artifacts/m6f/hud_geometry_check.json"
+  menu_inputs: "artifacts/m6f/menu/menu_inputs.jsonl"
+  classic_menu_inputs: "artifacts/m6f/classic_menu/menu_inputs.jsonl"
+  input_lock: "artifacts/m6f/classic_menu/input_lock.json"
+  lock_guard_check: "artifacts/m6f/classic_menu/lock_guard_check.json"
+  classic_capture_summary: "artifacts/m6f/classic_observe/classic_capture_summary.json"
+  classic_video_timeline: "artifacts/m6f/classic_observe/video_timeline.json"
+  key_screenshots:
+    - "artifacts/m6f/02_game_launch.png"
+    - "artifacts/m6f/04_account_settings.png"
+    - "artifacts/m6f/09_bairen_status_phone.png"
+    - "artifacts/m6f/10_classic_lobby_phone.png"
+    - "artifacts/m6f/classic_observe/00_after_start.png"
+    - "artifacts/m6f/classic_observe/01_queue_15s.png"
+    - "artifacts/m6f/classic_observe/08_after_wait.png"
+
+unknowns_and_limitations:
+  - "手机原生 2712x1220/视频 2712x1224 与 M6B 固定 1920x1080 不兼容；门禁未放行，导致本轮未执行任何移动/停止试跑，不报告位移或门禁到动作延迟。"
+  - "未缩放手机帧硬套 1920x1080，也未放宽 max_age/confidence；若后续要做手机 HUD，需新建版本化手机阈值/几何卡并单独验证。"
+  - "scrcpy control=False，未验证 scrcpy 触摸协议坐标；仅验证 ADB input tap 逻辑坐标 2712x1220 与菜单命中。"
+  - "视频到截图映射在静态账号设置画面按垂直裁剪偏移验证；对局动态画面像素差受运动与时间不同步影响，不作为逐像素对齐证据。"
+  - "对局结果只显示第4名与点击屏幕继续；未在结算画面发送输入，因此段位积分/技巧评级变化未知。"
+  - "百人竞技在周三 13:38 关闭；18:00 后由后续任务复跑。"
+  - "可选社交关注未执行：未在跟踪文件中使用或记录用户名，避免中文输入与账号额外操作风险。"
+  - "9 个第三方注入/hook 包保持 disabled-user；恢复需用户明确要求后按 restore_commands 执行。"
+
+next_questions:
+  - "18:00 后复测 巨星大逃杀 -> 百人竞技 的开放文案、队列与只读 HUD 基线。"
+  - "为手机 2712x1220 建立独立的 HUD 几何/特征标定（不直接从 1920x1080 线性缩放套阈值），通过高置信离线与录屏验证后再评估受控移动。"
+  - "若未来允许手机受控动作，先验证 scrcpy 或 ADB 输入坐标、安全区、停止/释放路径及 stop_all 清理，再从 1 次最小动作开始。"
