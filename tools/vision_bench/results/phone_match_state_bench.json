@@ -1,0 +1,821 @@
+{
+  "benchmark": "M6G-phone-hud-gate",
+  "generated_at_utc": "2026-12-30T05:58:35.898530+00:00",
+  "host": {
+    "platform": "Windows",
+    "python": "3.14.10",
+    "numpy": "2.6.0",
+    "av": "19.1.0"
+  },
+  "source": {
+    "kind": "ignored_m6f_phone_classic_observe",
+    "h264_bytes": 48008989,
+    "packets_total": 2942,
+    "config_packets": 1,
+    "keyframe_packets": 5,
+    "frame_packets": 2941,
+    "decoded_frames": 2941,
+    "raw_video_width": 2712,
+    "raw_video_height": 1224,
+    "effective_width": 2712,
+    "effective_height": 1220,
+    "padding_top_rows": 2,
+    "padding_bottom_rows": 2,
+    "first_pts_ms": 213066.875,
+    "last_pts_ms": 312470.395,
+    "pts_span_ms": 99403.52,
+    "raw_media_committed": false,
+    "control_socket_present": false,
+    "touch_input_sent": 0
+  },
+  "geometry_policy": "Raw scrcpy 2712x1224 frames are cropped rows [2,1222) to 2712x1220; observe() accepts effective 2712x1220 only and other geometries fail closed unsupported_frame_geometry (no resize).",
+  "config": {
+    "min_confidence": 0.6,
+    "min_result_panel_blue": 0.7,
+    "min_result_title_white": 0.09,
+    "min_result_rank_white": 0.03,
+    "min_hud_minimap_green": 0.007,
+    "min_hud_minimap_dark_green": 0.004,
+    "min_hud_shield_white": 0.025,
+    "min_hud_mic_white": 0.05,
+    "min_hud_remain_white": 0.02,
+    "min_other_bright_green": 0.48,
+    "min_loading_dark": 0.78,
+    "min_loading_center_white": 0.015,
+    "max_loading_remain_white": 0.02,
+    "max_loading_shield_white": 0.01
+  },
+  "labeling": {
+    "source": "visual audit + ignored M6F video_timeline stats and packet PTS",
+    "audited_phases": [
+      {
+        "phase": "lobby_menu",
+        "start_frame": 0,
+        "end_frame": 66,
+        "frame_count": 66,
+        "start_elapsed_ms": 0.0,
+        "end_elapsed_ms": 2380.798,
+        "expected_family": "other"
+      },
+      {
+        "phase": "intro_transition",
+        "start_frame": 66,
+        "end_frame": 74,
+        "frame_count": 8,
+        "start_elapsed_ms": 2455.021,
+        "end_elapsed_ms": 3134.694,
+        "expected_family": "other"
+      },
+      {
+        "phase": "queue_matching",
+        "start_frame": 74,
+        "end_frame": 281,
+        "frame_count": 207,
+        "start_elapsed_ms": 3176.556,
+        "end_elapsed_ms": 10203.49,
+        "expected_family": "other"
+      },
+      {
+        "phase": "loading_dark",
+        "start_frame": 281,
+        "end_frame": 292,
+        "frame_count": 11,
+        "start_elapsed_ms": 10274.761,
+        "end_elapsed_ms": 10939.81,
+        "expected_family": "other"
+      },
+      {
+        "phase": "hud",
+        "start_frame": 292,
+        "end_frame": 2941,
+        "frame_count": 2649,
+        "start_elapsed_ms": 11051.136,
+        "end_elapsed_ms": 99403.52,
+        "expected_family": "hud"
+      }
+    ],
+    "video_boundary_notes": "Audited boundaries: lobby -> intro at frame 66, intro -> green queue at 74, queue -> dark loading at 281, loading -> HUD at 292. The 4th-place result overlay is not present in the video; it was captured later by an ignored 2712x1220 ADB screenshot.",
+    "screenshot_alias_notes": "Screenshot aliases anonymize local filenames; labels were visually audited (HUD labels override misleading capture-time aliases)."
+  },
+  "metrics": {
+    "video_frames": 2941,
+    "audited_hud_frames": 2649,
+    "hud_detected_as_hud": 2649,
+    "hud_accept_rate": 1.0,
+    "non_hud_frames": 292,
+    "false_hud_on_non_hud": 0,
+    "phase_other_metrics": {
+      "lobby_menu": {
+        "frames": 66,
+        "false_hud_frames": 0,
+        "predicted": {
+          "unknown": 66
+        }
+      },
+      "intro_transition": {
+        "frames": 8,
+        "false_hud_frames": 0,
+        "predicted": {
+          "unknown": 8
+        }
+      },
+      "queue_matching": {
+        "frames": 207,
+        "false_hud_frames": 0,
+        "predicted": {
+          "loading_or_menu": 207
+        }
+      },
+      "loading_dark": {
+        "frames": 11,
+        "false_hud_frames": 0,
+        "predicted": {
+          "loading_or_menu": 11
+        }
+      }
+    },
+    "queue_matching_frames": 207,
+    "queue_matching_detected_loading_or_menu": 207,
+    "loading_dark_frames": 11,
+    "loading_dark_detected_loading_or_menu": 11,
+    "video_unknown_frames": 74,
+    "video_result_or_overlay_frames": 0,
+    "result_frames_in_video": 0,
+    "screenshots": {
+      "total_defined": 20,
+      "available": 20,
+      "hud_screenshots": 7,
+      "hud_detected_as_hud": 7,
+      "hud_missed": 0,
+      "result_screenshots": 1,
+      "result_detected_as_result": 1,
+      "false_hud_on_result_screenshots": 0,
+      "false_result_on_hud_screenshots": 0,
+      "other_screenshots": 12,
+      "false_hud_on_other_screenshots": 0,
+      "other_screenshots_unsupported_geometry": 2,
+      "false_result_on_other_screenshots": 0
+    }
+  },
+  "state_counts_video": {
+    "in_match_hud": 2649,
+    "result_or_overlay": 0,
+    "loading_or_menu": 218,
+    "unknown": 74
+  },
+  "reason_counts_video": {
+    "hud_layout_matched": 2649,
+    "loading_screen_matched": 11,
+    "no_rule_matched": 74,
+    "queue_or_menu_matched": 207
+  },
+  "video_confusion": {
+    "lobby_menu": {
+      "unknown": 66
+    },
+    "intro_transition": {
+      "unknown": 8
+    },
+    "queue_matching": {
+      "loading_or_menu": 207
+    },
+    "loading_dark": {
+      "loading_or_menu": 11
+    },
+    "hud": {
+      "in_match_hud": 2649
+    }
+  },
+  "segments": [
+    {
+      "state": "unknown",
+      "start_frame": 0,
+      "end_frame": 74,
+      "frame_count": 74,
+      "start_elapsed_ms": 0.0,
+      "end_elapsed_ms": 3134.694,
+      "duration_ms": 3134.694,
+      "confidence_min": 0.0,
+      "confidence_mean": 0.0,
+      "confidence_max": 0.0,
+      "reasons": [
+        "no_rule_matched"
+      ]
+    },
+    {
+      "state": "loading_or_menu",
+      "start_frame": 74,
+      "end_frame": 292,
+      "frame_count": 218,
+      "start_elapsed_ms": 3176.556,
+      "end_elapsed_ms": 10939.81,
+      "duration_ms": 7763.254,
+      "confidence_min": 0.607838,
+      "confidence_mean": 0.709476,
+      "confidence_max": 0.744838,
+      "reasons": [
+        "loading_screen_matched",
+        "queue_or_menu_matched"
+      ]
+    },
+    {
+      "state": "in_match_hud",
+      "start_frame": 292,
+      "end_frame": 2941,
+      "frame_count": 2649,
+      "start_elapsed_ms": 11051.136,
+      "end_elapsed_ms": 99403.52,
+      "duration_ms": 88352.384,
+      "confidence_min": 0.734024,
+      "confidence_mean": 0.75883,
+      "confidence_max": 0.883938,
+      "reasons": [
+        "hud_layout_matched"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_state": "unknown",
+      "to_state": "loading_or_menu",
+      "from_frame": 73,
+      "to_frame": 74,
+      "from_elapsed_ms": 3134.694,
+      "to_elapsed_ms": 3176.556,
+      "gap_ms": 41.862
+    },
+    {
+      "from_state": "loading_or_menu",
+      "to_state": "in_match_hud",
+      "from_frame": 291,
+      "to_frame": 292,
+      "from_elapsed_ms": 10939.81,
+      "to_elapsed_ms": 11051.136,
+      "gap_ms": 111.326
+    }
+  ],
+  "confidence": {
+    "by_predicted_state": {
+      "in_match_hud": {
+        "count": 2649,
+        "min": 0.734,
+        "mean": 0.759,
+        "max": 0.884
+      },
+      "loading_or_menu": {
+        "count": 218,
+        "min": 0.608,
+        "mean": 0.709,
+        "max": 0.745
+      },
+      "unknown": {
+        "count": 74,
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      }
+    },
+    "by_phase_and_state": {
+      "hud:in_match_hud": {
+        "count": 2649,
+        "min": 0.734,
+        "mean": 0.759,
+        "max": 0.884
+      },
+      "intro_transition:unknown": {
+        "count": 8,
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "loading_dark:loading_or_menu": {
+        "count": 11,
+        "min": 0.608,
+        "mean": 0.608,
+        "max": 0.608
+      },
+      "lobby_menu:unknown": {
+        "count": 66,
+        "min": 0.0,
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "queue_matching:loading_or_menu": {
+        "count": 207,
+        "min": 0.691,
+        "mean": 0.715,
+        "max": 0.745
+      }
+    }
+  },
+  "latency_ms": {
+    "count": 2941,
+    "min": 10.713,
+    "p50": 19.793,
+    "p95": 26.694,
+    "p99": 31.107,
+    "max": 47.011,
+    "mean": 20.007,
+    "measurement": "offline observe_video_frame (crop+features+rules) per frame"
+  },
+  "decode_wall_s": 92.655,
+  "boundary_samples": [
+    {
+      "frame": 0,
+      "elapsed_ms": 0.0,
+      "audited_phase": "lobby_menu",
+      "predicted_state": "unknown",
+      "predicted_reason": "no_rule_matched",
+      "confidence": 0.0,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 0.0047,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.7285,
+        "result_title_white_fraction": 0.1295,
+        "result_rank_bright_fraction": 0.0057,
+        "loading_center_white_fraction": 0.0008,
+        "full_bright_green_fraction": 0.0053,
+        "full_dark_fraction": 0.4695
+      }
+    },
+    {
+      "frame": 65,
+      "elapsed_ms": 2380.798,
+      "audited_phase": "lobby_menu",
+      "predicted_state": "unknown",
+      "predicted_reason": "no_rule_matched",
+      "confidence": 0.0,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 0.0005,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.7283,
+        "result_title_white_fraction": 0.1296,
+        "result_rank_bright_fraction": 0.0055,
+        "loading_center_white_fraction": 0.0009,
+        "full_bright_green_fraction": 0.0037,
+        "full_dark_fraction": 0.4695
+      }
+    },
+    {
+      "frame": 66,
+      "elapsed_ms": 2455.021,
+      "audited_phase": "intro_transition",
+      "predicted_state": "unknown",
+      "predicted_reason": "no_rule_matched",
+      "confidence": 0.0,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 1.0,
+        "mic_white_fraction": 1.0,
+        "remain_white_fraction": 1.0,
+        "result_panel_blue_fraction": 0.0,
+        "result_title_white_fraction": 1.0,
+        "result_rank_bright_fraction": 0.1745,
+        "loading_center_white_fraction": 0.1701,
+        "full_bright_green_fraction": 0.0031,
+        "full_dark_fraction": 0.0228
+      }
+    },
+    {
+      "frame": 73,
+      "elapsed_ms": 3134.694,
+      "audited_phase": "intro_transition",
+      "predicted_state": "unknown",
+      "predicted_reason": "no_rule_matched",
+      "confidence": 0.0,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 1.0,
+        "mic_white_fraction": 1.0,
+        "remain_white_fraction": 1.0,
+        "result_panel_blue_fraction": 0.0,
+        "result_title_white_fraction": 1.0,
+        "result_rank_bright_fraction": 0.1745,
+        "loading_center_white_fraction": 0.1702,
+        "full_bright_green_fraction": 0.0,
+        "full_dark_fraction": 0.0224
+      }
+    },
+    {
+      "frame": 74,
+      "elapsed_ms": 3176.556,
+      "audited_phase": "queue_matching",
+      "predicted_state": "loading_or_menu",
+      "predicted_reason": "queue_or_menu_matched",
+      "confidence": 0.73666,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 0.1462,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.0,
+        "result_title_white_fraction": 0.0291,
+        "result_rank_bright_fraction": 0.0772,
+        "loading_center_white_fraction": 0.0751,
+        "full_bright_green_fraction": 0.9114,
+        "full_dark_fraction": 0.0225
+      }
+    },
+    {
+      "frame": 280,
+      "elapsed_ms": 10203.49,
+      "audited_phase": "queue_matching",
+      "predicted_state": "loading_or_menu",
+      "predicted_reason": "queue_or_menu_matched",
+      "confidence": 0.701742,
+      "evidence": {
+        "minimap_green_fraction": 0.8895,
+        "minimap_dark_green_fraction": 0.0006,
+        "shield_white_fraction": 0.2182,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.0431,
+        "result_title_white_fraction": 0.0454,
+        "result_rank_bright_fraction": 0.9547,
+        "loading_center_white_fraction": 0.2652,
+        "full_bright_green_fraction": 0.8047,
+        "full_dark_fraction": 0.0114
+      }
+    },
+    {
+      "frame": 281,
+      "elapsed_ms": 10274.761,
+      "audited_phase": "loading_dark",
+      "predicted_state": "loading_or_menu",
+      "predicted_reason": "loading_screen_matched",
+      "confidence": 0.607853,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 0.0,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.0866,
+        "result_title_white_fraction": 0.0,
+        "result_rank_bright_fraction": 0.0297,
+        "loading_center_white_fraction": 0.0261,
+        "full_bright_green_fraction": 0.0,
+        "full_dark_fraction": 0.9945
+      }
+    },
+    {
+      "frame": 291,
+      "elapsed_ms": 10939.81,
+      "audited_phase": "loading_dark",
+      "predicted_state": "loading_or_menu",
+      "predicted_reason": "loading_screen_matched",
+      "confidence": 0.60843,
+      "evidence": {
+        "minimap_green_fraction": 0.0,
+        "minimap_dark_green_fraction": 0.0,
+        "shield_white_fraction": 0.0,
+        "mic_white_fraction": 0.0,
+        "remain_white_fraction": 0.0,
+        "result_panel_blue_fraction": 0.0847,
+        "result_title_white_fraction": 0.0,
+        "result_rank_bright_fraction": 0.0301,
+        "loading_center_white_fraction": 0.0274,
+        "full_bright_green_fraction": 0.0,
+        "full_dark_fraction": 0.996
+      }
+    },
+    {
+      "frame": 292,
+      "elapsed_ms": 11051.136,
+      "audited_phase": "hud",
+      "predicted_state": "in_match_hud",
+      "predicted_reason": "hud_layout_matched",
+      "confidence": 0.755089,
+      "evidence": {
+        "minimap_green_fraction": 0.0508,
+        "minimap_dark_green_fraction": 0.42,
+        "shield_white_fraction": 0.0788,
+        "mic_white_fraction": 0.1021,
+        "remain_white_fraction": 0.0895,
+        "result_panel_blue_fraction": 0.2435,
+        "result_title_white_fraction": 0.0146,
+        "result_rank_bright_fraction": 0.096,
+        "loading_center_white_fraction": 0.0854,
+        "full_bright_green_fraction": 0.0087,
+        "full_dark_fraction": 0.8737
+      }
+    },
+    {
+      "frame": 2940,
+      "elapsed_ms": 99403.52,
+      "audited_phase": "hud",
+      "predicted_state": "in_match_hud",
+      "predicted_reason": "hud_layout_matched",
+      "confidence": 0.734666,
+      "evidence": {
+        "minimap_green_fraction": 0.0297,
+        "minimap_dark_green_fraction": 0.023,
+        "shield_white_fraction": 0.057,
+        "mic_white_fraction": 0.0942,
+        "remain_white_fraction": 0.0779,
+        "result_panel_blue_fraction": 0.0238,
+        "result_title_white_fraction": 0.048,
+        "result_rank_bright_fraction": 0.0643,
+        "loading_center_white_fraction": 0.0589,
+        "full_bright_green_fraction": 0.0035,
+        "full_dark_fraction": 0.9278
+      }
+    }
+  ],
+  "screenshots": {
+    "entries": [
+      {
+        "alias": "classic_observe_00",
+        "collection": "classic_observe",
+        "intended_label": "queue_matching",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "loading_or_menu",
+        "predicted_reason": "queue_or_menu_matched",
+        "confidence": 0.73676
+      },
+      {
+        "alias": "classic_observe_01",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.742647
+      },
+      {
+        "alias": "classic_observe_02",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.742561
+      },
+      {
+        "alias": "classic_observe_03",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.750728
+      },
+      {
+        "alias": "classic_observe_04",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.74359
+      },
+      {
+        "alias": "classic_observe_05",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.744949
+      },
+      {
+        "alias": "classic_observe_06",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.742733
+      },
+      {
+        "alias": "classic_observe_07",
+        "collection": "classic_observe",
+        "intended_label": "hud",
+        "expected_family": "hud",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "in_match_hud",
+        "predicted_reason": "hud_layout_matched",
+        "confidence": 0.676804
+      },
+      {
+        "alias": "classic_observe_08",
+        "collection": "classic_observe",
+        "intended_label": "result_overlay_4th_place",
+        "expected_family": "result",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "result_or_overlay",
+        "predicted_reason": "result_panel_matched",
+        "confidence": 0.647985
+      },
+      {
+        "alias": "root_00",
+        "collection": "root",
+        "intended_label": "portrait_lock_screen",
+        "expected_family": "other",
+        "available": true,
+        "width": 1220,
+        "height": 2712,
+        "supported_geometry": false,
+        "predicted_state": "unknown",
+        "predicted_reason": "unsupported_frame_geometry",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_01",
+        "collection": "root",
+        "intended_label": "portrait_keyguard",
+        "expected_family": "other",
+        "available": true,
+        "width": 1220,
+        "height": 2712,
+        "supported_geometry": false,
+        "predicted_state": "unknown",
+        "predicted_reason": "unsupported_frame_geometry",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_02",
+        "collection": "root",
+        "intended_label": "lobby",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_03",
+        "collection": "root",
+        "intended_label": "menu_overlay",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_04",
+        "collection": "root",
+        "intended_label": "settings_menu",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_05",
+        "collection": "root",
+        "intended_label": "lobby",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_06",
+        "collection": "root",
+        "intended_label": "mode_selector_menu",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "loading_or_menu",
+        "predicted_reason": "queue_or_menu_matched",
+        "confidence": 0.612824
+      },
+      {
+        "alias": "root_07",
+        "collection": "root",
+        "intended_label": "all_modes_menu",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_08",
+        "collection": "root",
+        "intended_label": "bairen_lobby",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_09",
+        "collection": "root",
+        "intended_label": "bairen_status",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      },
+      {
+        "alias": "root_10",
+        "collection": "root",
+        "intended_label": "classic_lobby",
+        "expected_family": "other",
+        "available": true,
+        "width": 2712,
+        "height": 1220,
+        "supported_geometry": true,
+        "predicted_state": "unknown",
+        "predicted_reason": "no_rule_matched",
+        "confidence": 0.0
+      }
+    ],
+    "summary": {
+      "total_defined": 20,
+      "available": 20,
+      "hud_screenshots": 7,
+      "hud_detected_as_hud": 7,
+      "hud_missed": 0,
+      "result_screenshots": 1,
+      "result_detected_as_result": 1,
+      "false_hud_on_result_screenshots": 0,
+      "false_result_on_hud_screenshots": 0,
+      "other_screenshots": 12,
+      "false_hud_on_other_screenshots": 0,
+      "other_screenshots_unsupported_geometry": 2,
+      "false_result_on_other_screenshots": 0
+    }
+  },
+  "limitations": [
+    "One real phone session/classic match (2712x1220 / ROTATION_90, runtime 19.7.3); other modes, skins, themes, resolutions, rotations and versions are not validated.",
+    "Video covers 2941 frames (100.6 s capture / 99.4 s PTS span): lobby/menu, intro transition, green queue, dark loading and HUD; the single 4th-place result overlay is a separate ignored 2712x1220 ADB screenshot taken after the recording ended.",
+    "Only page-level HUD/result/loading/other state; no entity, UID, nickname, coordinate, mode, weight/score, rank or skill-rating detection.",
+    "Conservative rules intentionally leave lobby/menu and intro frames UNKNOWN (fail-closed); UNKNOWN does not mean no game content.",
+    "Latency is offline single-machine observe_video_frame timing, not end-to-end device or real-time guarantee.",
+    "Raw scrcpy frames are 2712x1224 with 2-row top/bottom padding; only explicit crop rows [2,1222) is supported; other geometries are rejected without scaling."
+  ]
+}
