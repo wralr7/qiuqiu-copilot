@@ -49,8 +49,8 @@
 
 ## Active cards
 
-- No active worker card. Scheduled task `schedule-0f476c63-a5e6-4478-8f4d-6e1959b43f91` at 18:03 local will wake this session to tell the device worker to retry M6C in the evening open window (`巨星大逃杀`/百人竞技 if available).
-- User chose to skip further microphone recording for now; E6 real microphone remains blocked.
+- `docs/tasks/M6E-match-capture-analyzer.md` — core worker, offline: auto-segment M6A real-match H.264 + packet timeline into E7 summary using M6B/M6D; no device.
+- Device/voice workers idle; scheduled task `schedule-0f476c63-a5e6-4478-8f4d-6e1959b43f91` at 18:03 local will wake this session to retry M6C in the evening open window (`巨星大逃杀`/百人竞技 if available). User chose to skip further microphone recording for now; E6 real microphone remains blocked.
 - **User authorization (2026-12-30):** real matches on the test alt account are allowed, including rank progression through real play. Keep stop-all safety and no blind-fire unverified split/spit/feed actions.
 - **Still blocked:** E6 real microphone acceptance (human sample too low; user skipped further recording for now); M6 live movement/rank data pending evening matchmaking; M5 advanced technique validation pending real-match samples/E5 and target mode availability.
 
