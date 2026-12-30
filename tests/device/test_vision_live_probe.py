@@ -28,6 +28,7 @@ from qiuqiu.vision.scrcpy_adapter import (
     ScrcpyVisionOutcome,
 )
 from qiuqiu.vision.screen_state import ScreenObservation, ScreenPage
+from qiuqiu.vision.snapshot_adapter import VisionSnapshotAdapter
 from qiuqiu.world.models import GameUiState
 
 
@@ -117,11 +118,16 @@ class FakeAdapter:
         accepted: bool = True,
         reason: str = "ok",
         page: ScreenPage = ScreenPage.LOBBY,
+        accepted_sequence: list[bool] | None = None,
     ) -> None:
         self.aligned_clock = aligned_clock
         self.accepted = accepted
         self.reason = reason
         self.page = page
+        self.accepted_sequence = (
+            list(accepted_sequence) if accepted_sequence is not None else None
+        )
+        self.frame_index = 0
         self.raw_packets: list[bytes] = []
         self.closed = False
         self.config_size = 0
@@ -143,8 +149,18 @@ class FakeAdapter:
                 config_size=self.config_size,
             )
 
+        if self.accepted_sequence is not None:
+            frame_index = self.frame_index
+            self.frame_index += 1
+            frame_accepted = (
+                self.accepted_sequence[frame_index]
+                if frame_index < len(self.accepted_sequence)
+                else self.accepted
+            )
+        else:
+            frame_accepted = self.accepted
         now_ms = self.aligned_clock()
-        if self.accepted:
+        if frame_accepted:
             observation = ScreenObservation(
                 timestamp_ms=pts_ms,
                 ui_state=GameUiState.LOBBY,
@@ -162,6 +178,11 @@ class FakeAdapter:
                 evidence={"reason": "synthetic_reject"},
             )
             live_reason = LiveFrameReason.UNKNOWN_STATE
+        frame_reason = (
+            self.reason
+            if frame_accepted or self.reason != "ok"
+            else "unknown_state"
+        )
         live_result = LiveVisionFrameResult(
             pts_ms=pts_ms,
             now_ms=now_ms,
@@ -169,7 +190,7 @@ class FakeAdapter:
             width=1920,
             height=1080,
             observation=observation,
-            accepted=self.accepted,
+            accepted=frame_accepted,
             reason=live_reason,
             is_key_frame=meta.is_key_frame,
         )
@@ -179,8 +200,8 @@ class FakeAdapter:
             pts_ms=pts_ms,
             is_config=False,
             is_key_frame=meta.is_key_frame,
-            accepted=self.accepted,
-            reason=self.reason,
+            accepted=frame_accepted,
+            reason=frame_reason,
             live_result=live_result,
             observation=observation,
             config_size=self.config_size,
@@ -259,6 +280,15 @@ class FakeGatedAdapter:
 
     def close(self) -> None:
         self.closed = True
+
+
+class ExplodingSnapshotAdapter:
+    max_age_ms = 500
+    min_confidence = 0.60
+    require_profile = False
+
+    def observe(self, source: Any, *, now_ms: int | None = None) -> Any:
+        raise RuntimeError("snapshot adapter exploded")
 
 
 def test_aligned_clock_requires_alignment_and_uses_local_monotonic() -> None:
@@ -464,6 +494,7 @@ def test_probe_loop_config_keyframe_frame_records_stats_and_closes_adapter() -> 
     assert report["final_classifier"]["index"] == 3
     assert len(adapter.raw_packets) == 3
     assert len(adapter.raw_packets[0]) == len(_packet(500_000, b"cfg!", config=True))
+    assert report["snapshot"] == {"enabled": False}
 
 
 def test_probe_loop_page_unknown_is_not_blocked_and_reason_counted() -> None:
@@ -669,6 +700,332 @@ def test_latest_frame_adapter_marks_config_non_frame_without_skipping_it() -> No
     assert inner_adapter.raw_packets == [raw]
     assert inner.calls == []
     assert gate.skipped_calls == 0
+
+
+def test_m3q_snapshot_probe_publishes_entity_free_accepted_world_snapshot() -> None:
+    clock = FakeClock()
+    raw_stream = b"".join(
+        [
+            _packet(500_000, b"cfg!", config=True),
+            _packet(500_000, b"\x00\x00\x00\x01\x65key", key=True),
+            _packet(510_000, b"\x00\x00\x00\x01\x41p"),
+            _packet(520_000, b"\x00\x00\x00\x01\x41q"),
+        ]
+    )
+    sock = ScriptedSocket(
+        _chunks(raw_stream, 3),
+        clock=clock,
+        advance_per_recv_s=0.001,
+    )
+    aligned = AlignedMonotonicClock(clock=clock)
+    adapter = FakeAdapter(aligned)
+    snapshot_adapter = VisionSnapshotAdapter(max_age_ms=500, min_confidence=0.60)
+    report = run_vision_probe(
+        sock,
+        adapter=adapter,
+        aligned_clock=aligned,
+        snapshot_adapter=snapshot_adapter,
+        duration_s=0.05,
+        hard_timeout_s=0.2,
+        min_packets=2,
+        min_frames=1,
+        max_packets=4,
+        idle_timeout_s=1.0,
+        poll_s=0.25,
+        clock=clock,
+    )
+    assert adapter.closed is True
+    assert report["status"] == "ok"
+    assert report["blocked_reasons"] == []
+    assert report["snapshot"]["enabled"] is True
+    assert report["snapshot"]["config"] == {
+        "max_age_ms": 500,
+        "min_confidence": 0.6,
+        "profile": None,
+        "require_profile": False,
+    }
+    assert report["snapshot"]["counts"] == {
+        "frames_expected": 3,
+        "snapshots_total": 3,
+        "accepted": 3,
+        "rejected": 0,
+        "missing": 0,
+        "live_accepted_but_snapshot_rejected": 0,
+        "scheduler_skipped": 0,
+        "scheduler_skipped_snapshot_accepted": 0,
+        "rejected_after_accepted": 0,
+        "rejected_after_accepted_fail_closed": 0,
+        "fail_closed_violations": 0,
+        "error_count": 0,
+    }
+    assert report["snapshot"]["reason_counts"] == {"ok": 3}
+    assert report["snapshot"]["ui_state_counts"] == {"lobby": 3}
+    assert report["snapshot"]["accepted_ui_state_counts"] == {"lobby": 3}
+    assert report["snapshot"]["provider_counts"] == {"vision": 3}
+    assert report["snapshot"]["provider_verified_counts"] == {"false": 3}
+    assert report["snapshot"]["stale_counts"] == {"false": 3}
+    assert report["snapshot"]["mode_counts"] == {"unknown": 3}
+    assert report["snapshot"]["entities_nonempty_count"] == 0
+    assert report["snapshot"]["entities_max"] == 0
+    assert report["snapshot"]["game_profile_present_count"] == 0
+    assert report["snapshot"]["timestamp_ms"]["count"] == 3
+    assert report["snapshot"]["accepted_timestamp_ms"]["max"] == 520.0
+    assert report["snapshot"]["snapshot_age_ms"]["count"] == 3
+    assert report["snapshot"]["snapshot_age_ms"]["min"] >= 0.0
+    assert report["snapshot"]["snapshot_age_ms"]["max"] <= 10.0
+    assert report["snapshot"]["accepted_snapshot_age_ms"]["min"] >= 0.0
+    assert report["snapshot"]["accepted_snapshot_age_ms"]["max"] <= 10.0
+    assert report["snapshot"]["generation_ms"]["count"] == 3
+    assert report["packets"][0]["snapshot"] is None
+    snapshot = report["packets"][1]["snapshot"]
+    assert snapshot["accepted"] is True
+    assert snapshot["ui_state"] == "lobby"
+    assert snapshot["mode"] == "unknown"
+    assert snapshot["game_profile_present"] is False
+    assert snapshot["entity_count"] == 0
+    assert snapshot["entities_empty"] is True
+    assert snapshot["confidence"] == 0.9
+    assert snapshot["provider"] == "vision"
+    assert snapshot["provider_verified"] is False
+    assert snapshot["stale"] is False
+    assert snapshot["is_stale_at_max_age"] is False
+    assert snapshot["is_fresh_at_max_age"] is True
+    assert snapshot["timestamp_ms"] == 500
+    assert snapshot["now_ms"] >= snapshot["timestamp_ms"]
+    assert snapshot["now_ms"] - snapshot["timestamp_ms"] <= 10
+    assert snapshot["snapshot_generation_ms"] >= 0.0
+    assert snapshot["index"] == 2
+    assert snapshot["scheduler_skipped"] is False
+    assert snapshot["scheduler_skip_reason"] is None
+    assert snapshot["live_accepted"] is True
+    assert snapshot["outcome_reason"] == "ok"
+    assert set(snapshot).isdisjoint(
+        {"entities", "cells", "entity_uid", "coordinates", "uid"}
+    )
+    assert report["snapshot"]["last_accepted_snapshot"]["index"] == 4
+
+
+def test_m3q_scheduler_skipped_frames_become_unknown_stale_not_accepted() -> None:
+    clock = FakeClock()
+    raw_stream = b"".join(
+        [
+            _packet(500_000, b"cfg!", config=True),
+            _packet(500_000, b"\x00\x00\x00\x01\x65key", key=True),
+            _packet(510_000, b"\x00\x00\x00\x01\x41a"),
+            _packet(520_000, b"\x00\x00\x00\x01\x41b"),
+            _packet(530_000, b"\x00\x00\x00\x01\x41c"),
+        ]
+    )
+    sock = ScriptedSocket(_chunks(raw_stream, 5), clock=clock)
+    aligned = AlignedMonotonicClock(clock=clock)
+    inner = FakeInnerClassifier()
+    gate = LatestFrameClassifierGate(inner)
+    inner_adapter = FakeGatedAdapter(gate)
+    adapter = LatestFrameAdapter(
+        inner_adapter,
+        classifier_gate=gate,
+        ready_check=sock.has_data,
+    )
+    snapshot_adapter = VisionSnapshotAdapter(max_age_ms=500, min_confidence=0.60)
+    report = run_vision_probe(
+        sock,
+        adapter=adapter,
+        aligned_clock=aligned,
+        snapshot_adapter=snapshot_adapter,
+        duration_s=0.05,
+        hard_timeout_s=0.2,
+        min_packets=2,
+        min_frames=1,
+        max_packets=5,
+        idle_timeout_s=1.0,
+        poll_s=0.25,
+        clock=clock,
+    )
+    assert inner_adapter.closed is True
+    assert report["status"] == "ok"
+    assert report["counts"]["accepted_frames"] == 1
+    assert report["counts"]["scheduler_skipped_frames"] == 3
+    assert report["snapshot"]["counts"] == {
+        "frames_expected": 4,
+        "snapshots_total": 4,
+        "accepted": 1,
+        "rejected": 3,
+        "missing": 0,
+        "live_accepted_but_snapshot_rejected": 0,
+        "scheduler_skipped": 3,
+        "scheduler_skipped_snapshot_accepted": 0,
+        "rejected_after_accepted": 0,
+        "rejected_after_accepted_fail_closed": 0,
+        "fail_closed_violations": 0,
+        "error_count": 0,
+    }
+    assert report["snapshot"]["reason_counts"] == {"ok": 1, "unknown_state": 3}
+    assert report["snapshot"]["ui_state_counts"] == {"lobby": 1, "unknown": 3}
+    assert report["snapshot"]["accepted_ui_state_counts"] == {"lobby": 1}
+    assert report["snapshot"]["stale_counts"] == {"false": 1, "true": 3}
+    assert report["snapshot"]["provider_counts"] == {"vision": 4}
+    assert report["snapshot"]["provider_verified_counts"] == {"false": 4}
+    assert report["snapshot"]["mode_counts"] == {"unknown": 4}
+    assert report["snapshot"]["entities_max"] == 0
+    for packet in report["packets"][1:4]:
+        snapshot = packet["snapshot"]
+        assert snapshot["accepted"] is False
+        assert snapshot["ui_state"] == "unknown"
+        assert snapshot["stale"] is True
+        assert snapshot["is_stale_at_max_age"] is True
+        assert snapshot["is_fresh_at_max_age"] is False
+        assert snapshot["confidence"] == 0.0
+        assert snapshot["entity_count"] == 0
+        assert snapshot["mode"] == "unknown"
+        assert snapshot["provider"] == "vision"
+        assert snapshot["provider_verified"] is False
+        assert snapshot["scheduler_skipped"] is True
+        assert snapshot["live_accepted"] is False
+        assert snapshot["outcome_reason"] == "unknown_state"
+        assert snapshot["timestamp_ms"] == packet["pts_ms"]
+
+
+def test_m3q_rejected_after_accepted_never_leaks_previous_lobby() -> None:
+    clock = FakeClock()
+    raw_stream = b"".join(
+        [
+            _packet(500_000, b"cfg!", config=True),
+            _packet(500_000, b"\x00\x00\x00\x01\x65key", key=True),
+            _packet(510_000, b"\x00\x00\x00\x01\x41p"),
+        ]
+    )
+    sock = ScriptedSocket(
+        _chunks(raw_stream, 3),
+        clock=clock,
+        advance_per_recv_s=0.001,
+    )
+    aligned = AlignedMonotonicClock(clock=clock)
+    adapter = FakeAdapter(aligned, accepted_sequence=[True, False])
+    snapshot_adapter = VisionSnapshotAdapter(max_age_ms=500, min_confidence=0.60)
+    report = run_vision_probe(
+        sock,
+        adapter=adapter,
+        aligned_clock=aligned,
+        snapshot_adapter=snapshot_adapter,
+        duration_s=0.05,
+        hard_timeout_s=0.2,
+        min_packets=2,
+        min_frames=1,
+        max_packets=3,
+        idle_timeout_s=1.0,
+        poll_s=0.25,
+        clock=clock,
+    )
+    assert report["status"] == "ok"
+    assert report["snapshot"]["counts"]["accepted"] == 1
+    assert report["snapshot"]["counts"]["rejected"] == 1
+    assert report["snapshot"]["counts"]["rejected_after_accepted"] == 1
+    assert (
+        report["snapshot"]["counts"]["rejected_after_accepted_fail_closed"] == 1
+    )
+    assert report["snapshot"]["counts"]["fail_closed_violations"] == 0
+    first = report["packets"][1]["snapshot"]
+    second = report["packets"][2]["snapshot"]
+    assert first["accepted"] is True
+    assert first["ui_state"] == "lobby"
+    assert second["accepted"] is False
+    assert second["ui_state"] == "unknown"
+    assert second["stale"] is True
+    assert second["confidence"] == 0.0
+    assert second["entity_count"] == 0
+    assert report["snapshot"]["last_snapshot"]["index"] == 3
+    assert report["snapshot"]["last_snapshot"]["ui_state"] == "unknown"
+    assert report["snapshot"]["last_accepted_snapshot"]["index"] == 2
+    assert report["snapshot"]["last_accepted_snapshot"]["ui_state"] == "lobby"
+
+
+@pytest.mark.parametrize(
+    ("live_reason", "snapshot_reason"),
+    [
+        (LiveFrameReason.FRAME_STALE, "stale"),
+        (LiveFrameReason.FUTURE_PTS, "future"),
+        (LiveFrameReason.GEOMETRY_MISMATCH, "geometry"),
+    ],
+)
+def test_m3q_rejected_live_frame_maps_to_unknown_stale_snapshot(
+    live_reason: LiveFrameReason,
+    snapshot_reason: str,
+) -> None:
+    observation = ScreenObservation(
+        timestamp_ms=0.0,
+        ui_state=GameUiState.LOBBY,
+        page=ScreenPage.LOBBY,
+        confidence=0.9,
+        evidence={"reason": "synthetic_rule"},
+    )
+    live_result = LiveVisionFrameResult(
+        pts_ms=0.0,
+        now_ms=1000.0,
+        frame_age_ms=10.0,
+        width=1920,
+        height=1080,
+        observation=observation,
+        accepted=False,
+        reason=live_reason,
+    )
+    result = VisionSnapshotAdapter(max_age_ms=500, min_confidence=0.60).observe(
+        live_result, now_ms=1000
+    )
+    assert result.accepted is False
+    assert result.reason.value == snapshot_reason
+    snapshot = result.snapshot
+    assert snapshot.timestamp_ms == 0
+    assert snapshot.ui_state is GameUiState.UNKNOWN
+    assert snapshot.stale is True
+    assert snapshot.confidence == 0.0
+    assert snapshot.entities == []
+    assert snapshot.mode == "unknown"
+    assert snapshot.game_profile is None
+    assert snapshot.provider.value == "vision"
+    assert snapshot.provider_verified is False
+    assert snapshot.is_stale(1000, 500) is True
+    assert snapshot.is_fresh(1000, 500) is False
+
+
+def test_m3q_snapshot_adapter_exception_fails_closed_and_blocks() -> None:
+    clock = FakeClock()
+    raw_stream = b"".join(
+        [
+            _packet(500_000, b"cfg!", config=True),
+            _packet(500_000, b"\x00\x00\x00\x01\x65key", key=True),
+            _packet(510_000, b"\x00\x00\x00\x01\x41p"),
+        ]
+    )
+    sock = ScriptedSocket(_chunks(raw_stream, 3), clock=clock)
+    aligned = AlignedMonotonicClock(clock=clock)
+    adapter = FakeAdapter(aligned)
+    report = run_vision_probe(
+        sock,
+        adapter=adapter,
+        aligned_clock=aligned,
+        snapshot_adapter=ExplodingSnapshotAdapter(),
+        duration_s=0.05,
+        hard_timeout_s=0.2,
+        min_packets=2,
+        min_frames=1,
+        max_packets=3,
+        idle_timeout_s=1.0,
+        poll_s=0.25,
+        clock=clock,
+    )
+    assert adapter.closed is True
+    assert report["status"] == "blocked"
+    assert "snapshot_integration_failure" in report["blocked_reasons"]
+    assert report["snapshot"]["counts"]["frames_expected"] == 2
+    assert report["snapshot"]["counts"]["snapshots_total"] == 2
+    assert report["snapshot"]["counts"]["accepted"] == 0
+    assert report["snapshot"]["counts"]["rejected"] == 0
+    assert report["snapshot"]["counts"]["fail_closed_violations"] == 2
+    assert report["snapshot"]["counts"]["error_count"] == 2
+    assert report["snapshot"]["last_snapshot"] is None
+    assert report["snapshot"]["last_accepted_snapshot"] is None
+    codes = [error["code"] for error in report["errors"]]
+    assert codes.count("snapshot_adapter_exception") == 2
 
 
 def test_summarize_numbers_and_runtime_metadata_cleanup_flags() -> None:

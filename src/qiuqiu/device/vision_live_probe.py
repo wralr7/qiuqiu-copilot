@@ -37,6 +37,7 @@ from qiuqiu.vision.screen_state import (
     ScreenPage,
     ScreenStateProvider,
 )
+from qiuqiu.vision.snapshot_adapter import VisionSnapshotAdapter
 from qiuqiu.world.models import GameUiState
 
 __all__ = [
@@ -570,6 +571,39 @@ def _config_dict(config: Any) -> dict[str, Any] | None:
     return None
 
 
+def _bool_label(value: bool) -> str:
+    return "true" if value else "false"
+
+
+def _snapshot_summary(
+    result: Any,
+    *,
+    now_ms: int,
+    generation_ms: float,
+    max_age_ms: int,
+) -> dict[str, Any]:
+    snapshot = result.snapshot
+    return {
+        "accepted": bool(result.accepted),
+        "reason": _enum_value(result.reason),
+        "detail": getattr(result, "detail", ""),
+        "timestamp_ms": int(snapshot.timestamp_ms),
+        "ui_state": _enum_value(snapshot.ui_state),
+        "mode": str(snapshot.mode),
+        "game_profile_present": snapshot.game_profile is not None,
+        "entity_count": len(snapshot.entities),
+        "entities_empty": len(snapshot.entities) == 0,
+        "confidence": round(float(snapshot.confidence), 4),
+        "provider": _enum_value(snapshot.provider),
+        "provider_verified": bool(snapshot.provider_verified),
+        "stale": bool(snapshot.stale),
+        "is_stale_at_max_age": bool(snapshot.is_stale(now_ms, max_age_ms)),
+        "is_fresh_at_max_age": bool(snapshot.is_fresh(now_ms, max_age_ms)),
+        "now_ms": int(now_ms),
+        "snapshot_generation_ms": round(float(generation_ms), 3),
+    }
+
+
 def run_vision_probe(
     video_socket: Any,
     *,
@@ -585,6 +619,7 @@ def run_vision_probe(
     clock: Callable[[], float] = time.monotonic,
     config: Any = None,
     video_header: dict[str, Any] | None = None,
+    snapshot_adapter: VisionSnapshotAdapter | None = None,
 ) -> dict[str, Any]:
     """Read packets for a bounded window and summarize sanitized evidence."""
 
@@ -600,6 +635,10 @@ def run_vision_probe(
         raise ValueError("invalid packet/frame targets")
     if idle_timeout_s <= 0 or poll_s <= 0:
         raise ValueError("idle_timeout_s and poll_s must be positive")
+    if snapshot_adapter is not None and not callable(
+        getattr(snapshot_adapter, "observe", None)
+    ):
+        raise TypeError("snapshot_adapter must implement observe(source, now_ms=...)")
 
     start_s = float(clock())
     hard_deadline_s = start_s + float(hard_timeout_s)
@@ -622,8 +661,23 @@ def run_vision_probe(
     kind_counts: Counter[str] = Counter()
     scheduler_skip_reason_counts: Counter[str] = Counter()
     scheduler_skipped_outcome_reasons: Counter[str] = Counter()
+    snapshot_reason_counts: Counter[str] = Counter()
+    snapshot_ui_state_counts: Counter[str] = Counter()
+    snapshot_accepted_ui_state_counts: Counter[str] = Counter()
+    snapshot_provider_counts: Counter[str] = Counter()
+    snapshot_provider_verified_counts: Counter[str] = Counter()
+    snapshot_stale_counts: Counter[str] = Counter()
+    snapshot_mode_counts: Counter[str] = Counter()
+    snapshot_timestamps_ms: list[int] = []
+    snapshot_accepted_timestamps_ms: list[int] = []
+    snapshot_ages_ms: list[int] = []
+    snapshot_accepted_ages_ms: list[int] = []
+    snapshot_generation_ms: list[float] = []
     last_frame: dict[str, Any] | None = None
     last_accepted: dict[str, Any] | None = None
+    last_snapshot: dict[str, Any] | None = None
+    last_accepted_snapshot: dict[str, Any] | None = None
+    had_accepted_snapshot = False
     stop_reason = "not_started"
     packets_total = 0
     config_packets = 0
@@ -634,8 +688,31 @@ def run_vision_probe(
     rejected_frames = 0
     adapter_rejected_packets = 0
     scheduler_skipped_frames = 0
+    snapshot_total = 0
+    snapshot_accepted = 0
+    snapshot_rejected = 0
+    snapshot_missing_frames = 0
+    snapshot_violations = 0
+    snapshot_scheduler_skipped_accepted = 0
+    snapshot_live_accepted_but_rejected = 0
+    snapshot_rejected_after_accepted = 0
+    snapshot_rejected_after_accepted_fail_closed = 0
+    snapshot_entities_nonempty_count = 0
+    snapshot_entities_max = 0
+    snapshot_profile_present_count = 0
+    snapshot_error_count = 0
     adapter_closed = False
     close_error: str | None = None
+    snapshot_max_age_ms = (
+        int(getattr(snapshot_adapter, "max_age_ms", 500))
+        if snapshot_adapter is not None
+        else 500
+    )
+    snapshot_min_confidence = (
+        float(getattr(snapshot_adapter, "min_confidence", 0.60))
+        if snapshot_adapter is not None
+        else 0.60
+    )
 
     try:
         while True:
@@ -832,6 +909,160 @@ def run_vision_probe(
             if scheduler_skipped:
                 scheduler_skipped_outcome_reasons[reason] += 1
 
+            snapshot_summary: dict[str, Any] | None = None
+            if snapshot_adapter is not None and not meta.is_config:
+                snapshot_total += 1
+                snapshot_now_ms: int | None = None
+                try:
+                    raw_now = float(aligned_clock())
+                    if math.isfinite(raw_now) and raw_now >= 0.0:
+                        snapshot_now_ms = math.ceil(raw_now)
+                except Exception:  # noqa: BLE001 - fallback evidence below
+                    snapshot_now_ms = None
+                if snapshot_now_ms is None and live_result is not None:
+                    raw_now = getattr(live_result, "now_ms", None)
+                    if (
+                        isinstance(raw_now, (int, float))
+                        and not isinstance(raw_now, bool)
+                        and math.isfinite(float(raw_now))
+                        and float(raw_now) >= 0.0
+                    ):
+                        snapshot_now_ms = math.ceil(float(raw_now))
+                if snapshot_now_ms is None:
+                    snapshot_now_ms = 0
+
+                if live_result is not None:
+                    snapshot_source: Any = live_result
+                elif (
+                    isinstance(observation, ScreenObservation)
+                    and accepted
+                    and not scheduler_skipped
+                ):
+                    snapshot_source = observation
+                else:
+                    snapshot_source = ScreenObservation(
+                        timestamp_ms=meta.pts_us / 1000.0,
+                        ui_state=GameUiState.UNKNOWN,
+                        page=ScreenPage.UNKNOWN,
+                        confidence=0.0,
+                        evidence={
+                            "reason": "adapter_rejected",
+                            "outcome_reason": reason,
+                            "scheduler_skipped": scheduler_skipped,
+                        },
+                    )
+                snapshot_start_s = float(clock())
+                try:
+                    snapshot_result = snapshot_adapter.observe(
+                        snapshot_source, now_ms=snapshot_now_ms
+                    )
+                    snapshot_gen_ms = max(
+                        0.0, (float(clock()) - snapshot_start_s) * 1000.0
+                    )
+                    snapshot_summary = _snapshot_summary(
+                        snapshot_result,
+                        now_ms=snapshot_now_ms,
+                        generation_ms=snapshot_gen_ms,
+                        max_age_ms=snapshot_max_age_ms,
+                    )
+                    snapshot_summary.update(
+                        {
+                            "index": packet_index,
+                            "scheduler_skipped": scheduler_skipped,
+                            "scheduler_skip_reason": scheduler_skip_reason,
+                            "live_accepted": (
+                                bool(getattr(live_result, "accepted", False))
+                                if live_result is not None
+                                else None
+                            ),
+                            "outcome_reason": reason,
+                        }
+                    )
+                except Exception as exc:  # noqa: BLE001 - fail-closed evidence
+                    snapshot_error_count += 1
+                    snapshot_violations += 1
+                    errors.append(
+                        {
+                            "index": packet_index,
+                            "at_elapsed_ms": round((process_end_s - start_s) * 1000.0, 3),
+                            "code": "snapshot_adapter_exception",
+                            "detail": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
+                else:
+                    snap = snapshot_summary
+                    snap_ts = int(snap["timestamp_ms"])
+                    snap_age = int(snapshot_now_ms) - snap_ts
+                    snapshot_timestamps_ms.append(snap_ts)
+                    snapshot_ages_ms.append(snap_age)
+                    snapshot_generation_ms.append(snapshot_gen_ms)
+                    snapshot_reason_counts[snap["reason"]] += 1
+                    snapshot_ui_state_counts[snap["ui_state"]] += 1
+                    snapshot_provider_counts[snap["provider"]] += 1
+                    snapshot_provider_verified_counts[
+                        _bool_label(snap["provider_verified"])
+                    ] += 1
+                    snapshot_stale_counts[_bool_label(snap["stale"])] += 1
+                    snapshot_mode_counts[snap["mode"]] += 1
+                    if snap["entity_count"] > 0:
+                        snapshot_entities_nonempty_count += 1
+                    snapshot_entities_max = max(
+                        snapshot_entities_max, int(snap["entity_count"])
+                    )
+                    if snap["game_profile_present"]:
+                        snapshot_profile_present_count += 1
+
+                    common_ok = (
+                        snap["provider"] == "vision"
+                        and snap["provider_verified"] is False
+                        and snap["entity_count"] == 0
+                        and snap["entities_empty"] is True
+                        and snap["mode"] == "unknown"
+                        and snap["game_profile_present"] is False
+                    )
+                    if snap["accepted"]:
+                        snapshot_accepted += 1
+                        snapshot_accepted_ui_state_counts[snap["ui_state"]] += 1
+                        snapshot_accepted_timestamps_ms.append(snap_ts)
+                        snapshot_accepted_ages_ms.append(snap_age)
+                        accepted_ok = (
+                            common_ok
+                            and snap["ui_state"] != "unknown"
+                            and snap["stale"] is False
+                            and snap["is_stale_at_max_age"] is False
+                            and snap["is_fresh_at_max_age"] is True
+                            and float(snap["confidence"]) >= snapshot_min_confidence
+                        )
+                        if not accepted_ok:
+                            snapshot_violations += 1
+                        if scheduler_skipped:
+                            snapshot_scheduler_skipped_accepted += 1
+                            snapshot_violations += 1
+                        last_accepted_snapshot = dict(snap)
+                        had_accepted_snapshot = True
+                    else:
+                        snapshot_rejected += 1
+                        snapshot_fail_closed = (
+                            common_ok
+                            and snap["ui_state"] == "unknown"
+                            and snap["stale"] is True
+                            and snap["is_stale_at_max_age"] is True
+                            and snap["is_fresh_at_max_age"] is False
+                            and float(snap["confidence"]) == 0.0
+                        )
+                        if not snapshot_fail_closed:
+                            snapshot_violations += 1
+                        if (
+                            live_result is not None
+                            and getattr(live_result, "accepted", False)
+                        ):
+                            snapshot_live_accepted_but_rejected += 1
+                        if had_accepted_snapshot:
+                            snapshot_rejected_after_accepted += 1
+                            if snapshot_fail_closed:
+                                snapshot_rejected_after_accepted_fail_closed += 1
+                    last_snapshot = dict(snap)
+
             record: dict[str, Any] = {
                 "index": packet_index,
                 "arrival_elapsed_ms": round((arrival_s - start_s) * 1000.0, 3),
@@ -857,6 +1088,7 @@ def run_vision_probe(
                 "clock_newly_aligned": newly_aligned,
                 "scheduler_skipped": scheduler_skipped,
                 "scheduler_skip_reason": scheduler_skip_reason,
+                "snapshot": snapshot_summary,
             }
             packets.append(record)
             if meta.is_config:
@@ -911,6 +1143,10 @@ def run_vision_probe(
     duration_ok = elapsed_s >= duration_s - 0.25
     counts_ok = packets_total >= min_packets and decoded_frames >= min_frames
     sample_sufficient = duration_ok or counts_ok
+    if snapshot_adapter is not None:
+        snapshot_missing_frames = max(
+            snapshot_missing_frames, frame_packets - snapshot_total
+        )
     structural_reasons = sorted(
         reason
         for reason in reason_counts
@@ -928,6 +1164,12 @@ def run_vision_probe(
         blocked_reasons.append("no_decoded_frames")
     if close_error is not None:
         blocked_reasons.append("adapter_close_error")
+    if snapshot_adapter is not None and (
+        snapshot_violations > 0
+        or snapshot_missing_frames > 0
+        or snapshot_error_count > 0
+    ):
+        blocked_reasons.append("snapshot_integration_failure")
     if blocked_reasons:
         status = "blocked"
     elif accepted_frames == 0:
@@ -946,6 +1188,69 @@ def run_vision_probe(
     state_refresh_rate_hz = (
         round(accepted_frames / elapsed_s, 3) if elapsed_s > 0 else None
     )
+    if snapshot_adapter is None:
+        snapshot_report: dict[str, Any] = {"enabled": False}
+    else:
+        snapshot_report = {
+            "enabled": True,
+            "config": {
+                "max_age_ms": snapshot_max_age_ms,
+                "min_confidence": snapshot_min_confidence,
+                "profile": None,
+                "require_profile": bool(
+                    getattr(snapshot_adapter, "require_profile", False)
+                ),
+            },
+            "counts": {
+                "frames_expected": frame_packets,
+                "snapshots_total": snapshot_total,
+                "accepted": snapshot_accepted,
+                "rejected": snapshot_rejected,
+                "missing": snapshot_missing_frames,
+                "live_accepted_but_snapshot_rejected": (
+                    snapshot_live_accepted_but_rejected
+                ),
+                "scheduler_skipped": scheduler_skipped_frames,
+                "scheduler_skipped_snapshot_accepted": (
+                    snapshot_scheduler_skipped_accepted
+                ),
+                "rejected_after_accepted": snapshot_rejected_after_accepted,
+                "rejected_after_accepted_fail_closed": (
+                    snapshot_rejected_after_accepted_fail_closed
+                ),
+                "fail_closed_violations": snapshot_violations,
+                "error_count": snapshot_error_count,
+            },
+            "reason_counts": dict(sorted(snapshot_reason_counts.items())),
+            "ui_state_counts": dict(sorted(snapshot_ui_state_counts.items())),
+            "accepted_ui_state_counts": dict(
+                sorted(snapshot_accepted_ui_state_counts.items())
+            ),
+            "provider_counts": dict(sorted(snapshot_provider_counts.items())),
+            "provider_verified_counts": dict(
+                sorted(snapshot_provider_verified_counts.items())
+            ),
+            "stale_counts": dict(sorted(snapshot_stale_counts.items())),
+            "mode_counts": dict(sorted(snapshot_mode_counts.items())),
+            "entities_nonempty_count": snapshot_entities_nonempty_count,
+            "entities_max": snapshot_entities_max,
+            "game_profile_present_count": snapshot_profile_present_count,
+            "timestamp_ms": summarize_numbers(
+                [float(value) for value in snapshot_timestamps_ms]
+            ),
+            "accepted_timestamp_ms": summarize_numbers(
+                [float(value) for value in snapshot_accepted_timestamps_ms]
+            ),
+            "snapshot_age_ms": summarize_numbers(
+                [float(value) for value in snapshot_ages_ms]
+            ),
+            "accepted_snapshot_age_ms": summarize_numbers(
+                [float(value) for value in snapshot_accepted_ages_ms]
+            ),
+            "generation_ms": summarize_numbers(snapshot_generation_ms),
+            "last_snapshot": last_snapshot,
+            "last_accepted_snapshot": last_accepted_snapshot,
+        }
 
     return {
         "phase": "M3L",
@@ -1032,6 +1337,7 @@ def run_vision_probe(
         },
         "final_classifier": last_frame,
         "last_accepted": last_accepted,
+        "snapshot": snapshot_report,
         "adapter_closed": adapter_closed,
         "adapter_close_error": close_error,
         "errors": errors,
