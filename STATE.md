@@ -42,7 +42,8 @@
 
 ## Active cards
 
-- None. Device/core/voice workers idle after merging M3Q/M5A/M4I; all worktrees synced to `main`.
+- `docs/tasks/M5B-situation-reporter.md` — core worker, offline: deterministic Chinese situation reporter from fresh `WorldSnapshot` (fail-closed unknown/stale, no LLM/device/actions).
+- Device and voice workers idle after merging M3Q/M5A/M4I; all worktrees synced to `main`.
 - **Blocked on user-owned prerequisites:**
   - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
   - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
