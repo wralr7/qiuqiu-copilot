@@ -38,6 +38,7 @@
 - no-op 对照脚本（仅两行 `console.log` + 2s timer）：15:58:09 启动，18s 时正常大厅，**15:58:41** 同样 exit(0)（约 32 秒）；随后 JSHook ViewActivity 到前台。
 - 说明：**不是 bridge 枚举或方法调用导致退出**；JSHook/FridaMod 注入本身（或注入触发的检测/自动退出流程）在约 30 秒窗口后结束游戏。根因待查。
 - 尚未验证：无 hook 时游戏是否稳定 >40s（阴性对照）；先进入训练营再注入并窗口内单次调用；长期稳定注入方案（自有 LSPosed 模块或其他方式）。
+- 后续对照（见 §7）已确认：无注入稳定 ≥60s；**运行中游戏被注入后可存活 >95s 并继续前台运行**（直到主动结束 daemon 才被杀）。因此 ~30s 退出只发生在启动期注入/启动期脚本路径。
 
 ## 5. 安全与隐私
 
@@ -51,3 +52,39 @@
 2. 若确认是注入触发：先无 hook 启动并进入训练营活动教学，再对已运行游戏触发 JSHook 注入，在约 30s 窗口内用已初始化的 IL2CPP bridge 快速只读确认 `GameCoreCenter.get_instance()` 非 null，然后做**一次**受控 `SendSpit()` 或 `SendDevide()` 调用，截图/日志验证动作与副作用。
 3. 若窗口内调用有效但无法长期存活：记录为限时窗口能力；研究自有 LSPosed 模块（旧 LockBallXposed 为自有工程，可重新启用/改版）或其他长期方案，不复制第三方闭源。
 4. 与模拟器 M7C 直摇杆（`anchor+0x3C/+0x40`）互补：模拟器走宿主内存直写；手机走运行时 bridge 直调；两侧均先训练营，失败只在教学内重试。
+
+## 7. 运行中注入与 `il2cpp_runtime_invoke` 实验（16:04–16:26）
+
+### 7.1 对照与注入生命周期
+
+- **无注入阴性对照（16:04:0x）**：JSHook 该游戏开关 OFF、hooklist ishook=false；启动游戏后主进程 25016 在 20s/45s/60s 均存活且前台为游戏，logcat 无 `jshook_frida`，无弹窗 → 游戏本身稳定。
+- **运行中注入（16:07:44）**：游戏已在“吐孢子分身教学”活动步骤 1 运行约 3 分钟；打开 JSHook 该游戏“启用 Hook 服务”后 daemon 立刻 ptrace 25016 并注入（`开始hook应用` toast）。脚本报错但游戏继续存活到 16:11:19（注入后约 3.5 分钟），期间切回前台 15s 仍存活 → **运行中注入不触发 30s 退出**。
+- **启动期注入（15:54/15:56/15:58 对照）**：无论 bridge 探针还是两行 no-op 脚本，游戏均在约 30–32s 后 cleanly exit(0)（no-op 时 18s 仍在大厅、32s 退出）。这是启动期注入路径的问题（检测/自动退出流程或 JSHook 启动注入副作用），不是枚举本身。
+- **杀 JSHook root daemon = 杀被注入游戏**：16:11:20 `su -c kill 22531` 后 Zygote 记录 `Process 25016 exited due to signal 9 (Killed)`；daemon 结束会连带 SIGKILL 其已注入进程。不能靠杀 daemon 热重载脚本；每次换脚本需完整重启游戏并重新激活。
+- **JSHook UI/配置坑**：
+  - App 内存缓存 hooklist：重启后的 App 可能把内存中的旧 `jslist` 写回 `/sdcard/Android/data/me.jsonet.jshook/data/hooklist`，覆盖 root 写入。**可靠做法**：把自研探针内容写进 App 当前选中的脚本文件槽位（本项目用 `jsdata/m7b_il2cpp_probe.js` 槽位，原 M7B 探针另存 ignored research），无论 App 写回什么名字都执行自研代码。
+  - “启用 Hook 服务”开关 ON 时：若 daemon 活着且游戏在运行，开/关可触发对运行中游戏的立即注入（16:07、16:13）；新开 JSHook 进程/激活 daemon 时若配置 ON 也会自动 hook 运行中游戏（16:18:53、16:25:02）。若目标进程已被 hook，“开始注入”会 `skip duplicate: pid=... already hooked`。
+  - 激活后会出现“激活成功”日志弹窗（确定按钮约 `(2096,1031)`，横屏）；未关掉时点击会落在弹窗背后并把其它开关（如“冻结应用”）误开——需先关弹窗再操作，本机曾误开“冻结应用”并已关回。
+  - 前台/激活步骤需要等 UI 稳定再点；`am start -n me.jsonet.jshook/.activity.ViewActivity` 非导出（SecurityException），`SplashActivity` 可用。
+  - 主线程调度 `Il2Cpp.perform(block, "main")` 依赖 Unity 主循环（SynchronizationContext.Post）：游戏在后台时回调会排队，切回前台后才执行。必须注入后尽快把游戏切回前台。
+
+### 7.2 Bridge API 实测
+
+- `Il2Cpp.domain.assemblies` 正常：73 assemblies，`BobMainScript`，`GameCoreCenter` 624 fields（40 static）。
+- **静态单例字段**：`GameCoreCenter.<instance>k__BackingField`（static，type `GameCoreCenter`，offset 0x0）。用 bridge `klass.field(...).value`（底层 `il2cpp_field_static_get_value`）可直接读出非空实例（如 `0x783612e000`、`0x78578a3000`、`0x7843518000`），无需调用 `get_instance()`。`SelfScore`=0、`_JostickDir`=(0,0,0)、`lastSendSpiting`/`lastSendSpitingMin`/`lastSendSplitTime`/`lastSendDivideTime`/`lastSendDevideMin` 均 0、`_skillFeedPress`=false（步骤 1 静态基线）。
+- **bridge 的 `method().invoke()` 不可靠**：`k.method("get_instance").invoke()` 抛 `Error: access violation accessing 0x58`。观察运行时方法 RVA 按签名分组：所有 `void()` 方法共享 `0x20dcbc4`、所有 `void(bool)` 共享 `0x20e3938`、所有 `void(Vector3)` 共享 `0x20dfa94`（`get_instance`/`get_JostickDir`/`SetFreeTypeFlag` 等有各自唯一值）→ bridge 的 `virtualAddress` 实际取到按签名共享的 invoker/stub 指针，不是真实方法体地址，直接当函数跳会崩。
+- **`il2cpp_runtime_invoke` 可用**：运行时导出存在（`Process.findModuleByName("libil2cpp.so").findExportByName("il2cpp_runtime_invoke")`，如 `0x79eb136be4`）；Frida 17 无 `Module.findExportByName`（TypeError）。
+  - 签名按 `pointer(pointer method, pointer obj, pointer params, pointer excSlot)` 调用；`method` 用 bridge `k.method(name).handle`（MethodInfo*），`obj` 为静态 NULL 或实例指针，`params` 为 NULL（无参）或参数指针数组。
+  - **`runtime_invoke(get_instance)` 返回 `0x78578a3000`、`exc=0x0`，与静态 `<instance>k__BackingField` 指针完全相同** → runtime_invoke 通道与静态单例互相验证。
+  - `SendSpit()` 单次（16:21:51.94，步骤 1）：`ret=0x0 exc=0x0`；前后 `SelfScore`=0、`_JostickDir`=(0,0,0)。12s 后截图教学仍步骤 1（0/3，01:24），无可见孢子/无步骤推进。
+  - `Move(Vector3(0.5,0,0))`（16:25:13.12，步骤 1，参数用 16 字节 buffer 写 float x/y/z + `params[0]=buffer`）：`ret=0x0 exc=0x0`；2.5s 后 `Move(0,0,0)` 也 `ret=0x0 exc=0x0`；过程截图（s2@02:16、s4@02:12）教学仍步骤 1、0/3、球位置未变；`_JostickDir` 读回变成 `(0,0,9.18e-41)`→停后 `(1.4e-45,0,0)` 的诡异小值（可能是传参/字段读取偏差，或方法仅写了未消费字段）。
+  - `SendSpit()` 连续 5 次（16:25:17.137–18.016，间隔约 220ms）：5 次均 `ret=0x0 exc=0x0`；之后 `lastSendSpiting` 等所有冷却字段仍 0、`_skillFeedPress=false`、`SelfScore=0`；画面无孢子、教学仍步骤 1（0/3）。
+
+### 7.3 结论与下一步（诚实边界）
+
+- **已证明**：运行中注入可行且不触发 30s 退出；静态单例字段可读；`il2cpp_runtime_invoke` 是正确调用通道（get_instance 返回注册单例、无异常）。
+- **未证明**：`SendSpit()`/`Move(Vector3)` 经 `runtime_invoke` 返回无 C# 异常但**没有可观测效果**（无孢子/无位移/冷却字段不变/步骤不推进）。最可能原因：这些动作方法在 19.6.0 运行时 `methodPointer` 被保护壳按签名共享为空 stub（dump 里旧 19.3.3 同样按签名共享 RVA：`SendSpit/SendDevide/SendMove/AutoSpiting/...` 全是 `0x017b4d70`），真实实现经其它派发路径；也可能需要先满足教程状态/输入状态（步骤 1 只要求移动，尚未到吐孢子步骤）或参数/字段布局不对。
+- 下一步建议：
+  1) 用 `il2cpp_runtime_invoke` 调 `SendDevide()`/`FreeTypePress(true)`/`FreeTypeClick(true)` 等，优先选择唯一 RVA 的方法或带明确后续字段变化的方法，并在调用后读更多字段（如 `BallUpdateList`/`BallDic` 计数、`lastSend*`、`_skillFeedPress`）；同时在步骤 2/3（吐孢子/分身教学步骤）试 `SendSpit()`，排除步骤门控。
+  2) 若要直写移动：按 M7C 思路用 bridge 字段读定位电话端真实摇杆 float 对（`_JostickDir` 或其副本/输入层）做差分标定，而非依赖 `Move(Vector3)` 传参。
+  3) 若动作方法确为 stub：走向真实调用点 hook（找 `SelfPlayerEvent`/按钮回调/协议发送处 Interceptor.attach 记录或触发），或评估自有 LSPosed 模块；同时保持“视觉只做安全门、失败自动再玩一次、只训练营”的约束。
