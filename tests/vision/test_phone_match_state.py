@@ -183,6 +183,9 @@ def test_config_defaults_and_validation() -> None:
     assert config.min_result_panel_blue == 0.70
     assert config.min_result_title_white == 0.09
     assert config.min_result_rank_white == 0.03
+    assert config.min_revive_title_green == 0.006
+    assert config.min_revive_subtext_white == 0.02
+    assert config.max_revive_bright_green == 0.48
     assert config.min_hud_minimap_green == 0.007
     assert config.min_hud_minimap_dark_green == 0.004
     assert config.min_hud_shield_white == 0.025
@@ -937,6 +940,7 @@ def test_committed_phone_benchmark_matches_m6f_benchmark() -> None:
     assert report["state_counts_video"] == {
         "in_match_hud": 2649,
         "result_or_overlay": 0,
+        "revive_or_dead_overlay": 0,
         "loading_or_menu": 218,
         "unknown": 74,
     }
@@ -988,13 +992,17 @@ def test_committed_phone_benchmark_matches_m6f_benchmark() -> None:
     screenshots = report["screenshots"]["summary"]
     assert screenshots["total_defined"] == 20
     assert screenshots["available"] == 20
-    assert screenshots["hud_screenshots"] == 7
-    assert screenshots["hud_detected_as_hud"] == 7
+    assert screenshots["hud_screenshots"] == 4
+    assert screenshots["hud_detected_as_hud"] == 4
     assert screenshots["hud_missed"] == 0
     assert screenshots["result_screenshots"] == 1
     assert screenshots["result_detected_as_result"] == 1
     assert screenshots["false_hud_on_result_screenshots"] == 0
     assert screenshots["false_result_on_hud_screenshots"] == 0
+    assert screenshots["revive_screenshots"] == 3
+    assert screenshots["revive_detected_as_revive"] == 3
+    assert screenshots["false_hud_on_revive_screenshots"] == 0
+    assert screenshots["false_result_on_revive_screenshots"] == 0
     assert screenshots["other_screenshots"] == 12
     assert screenshots["false_hud_on_other_screenshots"] == 0
     assert screenshots["other_screenshots_unsupported_geometry"] == 2
@@ -1010,11 +1018,15 @@ def test_committed_phone_benchmark_matches_m6f_benchmark() -> None:
         "classic_observe_02",
         "classic_observe_03",
         "classic_observe_04",
+    ):
+        assert entries[alias]["predicted_state"] == "in_match_hud"
+    for alias in (
         "classic_observe_05",
         "classic_observe_06",
         "classic_observe_07",
     ):
-        assert entries[alias]["predicted_state"] == "in_match_hud"
+        assert entries[alias]["expected_family"] == "revive"
+        assert entries[alias]["predicted_state"] == "revive_or_dead_overlay"
     assert entries["classic_observe_08"]["predicted_state"] == "result_or_overlay"
     assert entries["classic_observe_08"]["intended_label"] == (
         "result_overlay_4th_place"
@@ -1052,6 +1064,8 @@ def test_real_m6f_phone_screenshots_conditional_smoke() -> None:
         classic / "00_after_start.png",
         classic / "01_queue_15s.png",
         classic / "04_near_end.png",
+        classic / "05_after_recording.png",
+        classic / "06_result_check.png",
         classic / "07_final_result.png",
         classic / "08_after_wait.png",
         IGNORED_M6F / "10_classic_lobby_phone.png",
@@ -1065,7 +1079,18 @@ def test_real_m6f_phone_screenshots_conditional_smoke() -> None:
         (classic / "00_after_start.png", PhoneMatchUiState.LOADING_OR_MENU),
         (classic / "01_queue_15s.png", PhoneMatchUiState.IN_MATCH_HUD),
         (classic / "04_near_end.png", PhoneMatchUiState.IN_MATCH_HUD),
-        (classic / "07_final_result.png", PhoneMatchUiState.IN_MATCH_HUD),
+        (
+            classic / "05_after_recording.png",
+            PhoneMatchUiState.REVIVE_OR_DEAD_OVERLAY,
+        ),
+        (
+            classic / "06_result_check.png",
+            PhoneMatchUiState.REVIVE_OR_DEAD_OVERLAY,
+        ),
+        (
+            classic / "07_final_result.png",
+            PhoneMatchUiState.REVIVE_OR_DEAD_OVERLAY,
+        ),
         (classic / "08_after_wait.png", PhoneMatchUiState.RESULT_OR_OVERLAY),
         (
             IGNORED_M6F / "06_mode_selector_phone.png",
