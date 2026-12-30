@@ -1,0 +1,236 @@
+{
+  "schema_version": "m6e-match-observation-v1",
+  "status": "ok",
+  "h264_bytes": 20511005,
+  "packet_count": 1775,
+  "config_packet_count": 1,
+  "frame_packet_count": 1774,
+  "keyframe_packet_count": 2,
+  "decoded_frames": 1774,
+  "first_pts_ms": 546870.549,
+  "last_pts_ms": 607712.622,
+  "total_span_ms": 60842.073,
+  "segments": [
+    {
+      "state": "unknown",
+      "start_frame": 0,
+      "end_frame": 197,
+      "frame_count": 197,
+      "start_pts_ms": 546870.549,
+      "end_pts_ms": 554081.748,
+      "start_elapsed_ms": 0.0,
+      "end_elapsed_ms": 7211.199,
+      "duration_ms": 7211.199,
+      "confidence_min": 0.0,
+      "confidence_mean": 0.0,
+      "confidence_max": 0.0,
+      "reasons": [
+        "no_rule_matched"
+      ],
+      "unresolved": true
+    },
+    {
+      "state": "loading_or_menu",
+      "start_frame": 197,
+      "end_frame": 327,
+      "frame_count": 130,
+      "start_pts_ms": 554114.097,
+      "end_pts_ms": 558481.986,
+      "start_elapsed_ms": 7243.548,
+      "end_elapsed_ms": 11611.437,
+      "duration_ms": 4367.889,
+      "confidence_min": 0.6381,
+      "confidence_mean": 0.6882,
+      "confidence_max": 0.7137,
+      "reasons": [
+        "queue_or_menu_matched"
+      ],
+      "unresolved": false
+    },
+    {
+      "state": "unknown",
+      "start_frame": 327,
+      "end_frame": 346,
+      "frame_count": 19,
+      "start_pts_ms": 558581.897,
+      "end_pts_ms": 559669.854,
+      "start_elapsed_ms": 11711.348,
+      "end_elapsed_ms": 12799.305,
+      "duration_ms": 1087.957,
+      "confidence_min": 0.0,
+      "confidence_mean": 0.0,
+      "confidence_max": 0.0,
+      "reasons": [
+        "no_rule_matched"
+      ],
+      "unresolved": true
+    },
+    {
+      "state": "in_match_hud",
+      "start_frame": 346,
+      "end_frame": 953,
+      "frame_count": 607,
+      "start_pts_ms": 559715.514,
+      "end_pts_ms": 580273.128,
+      "start_elapsed_ms": 12844.965,
+      "end_elapsed_ms": 33402.579,
+      "duration_ms": 20557.614,
+      "confidence_min": 0.6602,
+      "confidence_mean": 0.6681,
+      "confidence_max": 0.6733,
+      "reasons": [
+        "hud_layout_matched"
+      ],
+      "unresolved": false
+    },
+    {
+      "state": "result_or_overlay",
+      "start_frame": 953,
+      "end_frame": 1774,
+      "frame_count": 821,
+      "start_pts_ms": 580305.632,
+      "end_pts_ms": 607712.622,
+      "start_elapsed_ms": 33435.083,
+      "end_elapsed_ms": 60842.073,
+      "duration_ms": 27406.99,
+      "confidence_min": 0.6282,
+      "confidence_mean": 0.6365,
+      "confidence_max": 0.649,
+      "reasons": [
+        "result_panel_matched"
+      ],
+      "unresolved": false
+    }
+  ],
+  "transitions": [
+    {
+      "from_state": "unknown",
+      "to_state": "loading_or_menu",
+      "from_frame": 196,
+      "to_frame": 197,
+      "from_pts_ms": 554081.748,
+      "to_pts_ms": 554114.097,
+      "from_elapsed_ms": 7211.199,
+      "to_elapsed_ms": 7243.548,
+      "gap_ms": 32.349
+    },
+    {
+      "from_state": "loading_or_menu",
+      "to_state": "unknown",
+      "from_frame": 326,
+      "to_frame": 327,
+      "from_pts_ms": 558481.986,
+      "to_pts_ms": 558581.897,
+      "from_elapsed_ms": 11611.437,
+      "to_elapsed_ms": 11711.348,
+      "gap_ms": 99.911
+    },
+    {
+      "from_state": "unknown",
+      "to_state": "in_match_hud",
+      "from_frame": 345,
+      "to_frame": 346,
+      "from_pts_ms": 559669.854,
+      "to_pts_ms": 559715.514,
+      "from_elapsed_ms": 12799.305,
+      "to_elapsed_ms": 12844.965,
+      "gap_ms": 45.66
+    },
+    {
+      "from_state": "in_match_hud",
+      "to_state": "result_or_overlay",
+      "from_frame": 952,
+      "to_frame": 953,
+      "from_pts_ms": 580273.128,
+      "to_pts_ms": 580305.632,
+      "from_elapsed_ms": 33402.579,
+      "to_elapsed_ms": 33435.083,
+      "gap_ms": 32.504
+    }
+  ],
+  "state_counts": {
+    "in_match_hud": 607,
+    "result_or_overlay": 821,
+    "loading_or_menu": 130,
+    "unknown": 216
+  },
+  "hud_segment_count": 1,
+  "hud_frames": 607,
+  "hud_total_duration_ms": 20557.614,
+  "hud_frame_ratio": 0.342165,
+  "hud_confidence_min": 0.6602,
+  "hud_confidence_mean": 0.6681,
+  "hud_confidence_max": 0.6733,
+  "result_segment_count": 1,
+  "result_frames": 821,
+  "result_start_frame": 953,
+  "result_start_pts_ms": 580305.632,
+  "result_start_elapsed_ms": 33435.083,
+  "result_end_frame": 1774,
+  "result_end_pts_ms": 607712.622,
+  "result_end_elapsed_ms": 60842.073,
+  "loading_or_menu_frames": 130,
+  "unknown_frames": 216,
+  "other_frames": 346,
+  "known_state_frames": 1558,
+  "known_state_ratio": 0.878241,
+  "unknown_items": [
+    "mode",
+    "weight_or_score",
+    "entities_or_players",
+    "uid_or_nickname",
+    "rank_points_or_skill_rating",
+    "death_cause",
+    "character_displacement"
+  ],
+  "limitations": [
+    "仅页面级状态分段与聚合摘要；不检测实体、球体、玩家、队友/敌人、UID、昵称或坐标。",
+    "不读取或推断模式、体重/分数、段位积分、死亡原因、赛季、内吐或技巧评级；这些字段保持 unknown。",
+    "自动状态摘要不替代 E5 双标注、人工复核或技巧验证/授权。",
+    "固定 1920×1080 / 0 旋转 clean-E0 观察；其他分辨率/皮肤/主题/版本/模式未验证。",
+    "状态为空或 UNKNOWN 时如实报告，不推断屏外或隐藏信息。",
+    "body_motion 仅为背景像素平移统计，不是角色/相机绝对位移或移动成功证据。"
+  ],
+  "motion_enabled": true,
+  "body_motion": {
+    "claim_scope": "background_translation_only",
+    "evaluated_pairs": 606,
+    "valid_pairs": 583,
+    "invalid_pairs": 23,
+    "valid_rate": 0.962046,
+    "zero_motion_pairs": 569,
+    "nonzero_motion_pairs": 14,
+    "reason_counts": {
+      "low_correlation": 17,
+      "scene_change_or_low_similarity": 6
+    },
+    "dx_px": {
+      "count": 583,
+      "min": 0.0,
+      "p50": 0.0,
+      "mean": 0.178,
+      "p95": 0.0,
+      "max": 12.76
+    },
+    "dy_px": {
+      "count": 583,
+      "min": -0.13,
+      "p50": 0.0,
+      "mean": 0.023,
+      "p95": 0.0,
+      "max": 2.61
+    },
+    "magnitude_px": {
+      "count": 583,
+      "min": 0.0,
+      "p50": 0.0,
+      "mean": 0.18,
+      "p95": 0.0,
+      "max": 13.03
+    },
+    "direction_counts": {
+      "右": 14,
+      "静止": 569
+    }
+  }
+}
