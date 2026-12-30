@@ -88,3 +88,20 @@
   1) 用 `il2cpp_runtime_invoke` 调 `SendDevide()`/`FreeTypePress(true)`/`FreeTypeClick(true)` 等，优先选择唯一 RVA 的方法或带明确后续字段变化的方法，并在调用后读更多字段（如 `BallUpdateList`/`BallDic` 计数、`lastSend*`、`_skillFeedPress`）；同时在步骤 2/3（吐孢子/分身教学步骤）试 `SendSpit()`，排除步骤门控。
   2) 若要直写移动：按 M7C 思路用 bridge 字段读定位电话端真实摇杆 float 对（`_JostickDir` 或其副本/输入层）做差分标定，而非依赖 `Move(Vector3)` 传参。
   3) 若动作方法确为 stub：走向真实调用点 hook（找 `SelfPlayerEvent`/按钮回调/协议发送处 Interceptor.attach 记录或触发），或评估自有 LSPosed 模块；同时保持“视觉只做安全门、失败自动再玩一次、只训练营”的约束。
+
+## 8. 后续突破（16:30–16:32）：字段 setter 直调成功，内部移动/分身/吐孢子全部获证
+
+- 更正 §7.3：bridge 的 ValueType 读取不可靠（`_JostickDir` 曾读出 9.18e-41 等垃圾值）；改用原始内存 `instance.handle+offset` 读 float32 后，字段读写均准确。`il2cpp_runtime_invoke` 对共享 RVA 的方法同样有效。
+- **v6（大厅，16:30:30.5–33.1，pid 31321）**：
+  - raw t0：`J=(0,0,0)`，`splitT/divideT/spitT/spitMin/devideMin=0`，`feedPressB=0`。
+  - `runtime_invoke(set_skillFeedPress(true))` → 300ms 后 raw `feedPressB=1`；`set_skillFeedPress(false)` → 0。证明 `void(bool)` 共享 RVA 方法真实执行。
+  - `runtime_invoke(set_JostickDir(0.5,0,0))` → raw `J=(0.5,0,0)`；`set_JostickDir(0,0,0)` → `(0,0,0)`。证明 Vector3 参数（`params[0]` 指向 12 字节 float buffer）传递正确且真实写字段。
+  - `SendDevide()` 在大厅 `ret=0 exc=0`，冷却字段未变（不在对局内，无效果合理）。
+- **v7（吐孢子分身教学步骤 1，16:32:22.147–29.959，pid 2854，激活后 daemon 7893 注入运行中游戏；hooklist ishook=true，槽位内容=probe7）**：
+  - `set_JostickDir(0.5,0,0)`：t1(700ms)、t2(1500ms) raw `J=(0.5,0,0)`；2.3s 后 `set_JostickDir(0,0,0)` → t3 `J=(0,0,0)`。
+  - 截图 w2@02:45（setJ 保持中）教学已从步骤 1 切到步骤 2 文案“向对方连续点击吐孢子按钮，吐出孢子诱惑对方” → **直设 `_JostickDir` 推动球并推进教学步骤 1→2**（与模拟器 M7C 一致）。
+  - `SendDevide()` 一次（+3.2s，`ret=0 exc=0`）→ 截图 w3@02:41 **出现两个“哈哈不说谎”玩家球并排**（旁边为粉色队友）→ **分身成功**；`splitT/divideT/devideMin` 仍 0（该组冷却字段未随本次分身更新，原因未知）；w4@02:40 又见单球（两球可能已自动合并，时间未量化）。
+  - `set_skillFeedPress(true)`（+5.3s）→ t6(300ms) **`lastSendSpiting` 0→40.8077698**、`feedPressB=1`；t7(1.9s) **`spitT=42.4326134`**、`_JostickDir=(-1,0.0001765,0)`（游戏自身吐孢子逻辑在跑并改写方向）；截图 w4@02:40 右下吐孢子按钮高亮发光。`set_skillFeedPress(false)`（+7.5s）→ t8 `feedPressB=0`、`spitT=42.6824379`、`J=(-1,0.0001765,0)`（未手动归零）。
+  - 结论：**手机端已可用内部字段/方法直接驱动三种核心动作**：`set_JostickDir(Vector3)` 移动、`SendDevide()` 分身、`set_skillFeedPress(bool)` 保持吐孢子（游戏自动循环）。全部经静态单例 + `il2cpp_runtime_invoke`，无需视觉/触摸主控；视觉仅作安全门。
+- 下一步：用 `set_skillFeedPress(true)` 保持 + `SendDevide()` 组合完成“吐孢子分身”3/3（步骤 3 连续分身/合球的方向角度需标定），每次失败定量归因并自动“再玩一次”；之后补三角/旋转与花式教学。
+- 手机当前状态：游戏 pid 2854 在“吐孢子分身”教学步骤 2、daemon 7893 活跃、hooklist ishook=true（槽位 `m7b_il2cpp_probe.js` 内容=probe7）、KernelSU root 活跃；未进真实对局。
