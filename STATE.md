@@ -48,6 +48,7 @@
 - **Blocked on user-owned prerequisites:**
   - Higher cooperative tutorials (`八分中合`/`三角侧合`/`旋转合球`) require real-match rating (`直线四分中合`/`四方四分中合` to C or Diamond I / Master I); current scope forbids match/real-game input.
   - E6 real microphone: default Intel mic array + Realtek speaker air-path loopback gave 0/5 VAD segments at ~−94 dBFS ambient; needs manual Windows mic level/mute/privacy check or external USB/headset mic, then rerun `tools/voice_bench/run_acoustic_loopback_bench.py --real-audio`.
+    - Follow-up read-only Core Audio/registry check: active default input `麦克风阵列 (Intel 智音技术)` is **not muted**, endpoint volume **0.906**, Windows microphone consent store `Allow`; no simple mute/privacy cause. Remaining cause is effective hardware/array gain (or driver enhancement), needs user-side amplifier/level/enhancement check or an external USB/headset mic, then rerun the same probe.
   - M5 advanced techniques / M6 live 巨星大逃杀 require explicit match/live authorization and further validation; not implemented/verified.
 
 ## Lead-verified checks
