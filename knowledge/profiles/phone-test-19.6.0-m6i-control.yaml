@@ -1,0 +1,315 @@
+schema_version: 1
+profile_id: phone-test-19.6.0-m6i-control
+kind: phone_real_match_control_candidate
+generated_on: "2026-12-30"
+evidence_level: tested
+scope: "物理手机测试小号；巨星大逃杀·经典；M6G PhoneMatchStateClassifier/Gate + M6H run_phone_basic_control；仅 pointer0 基础移动/停止，共 3 次输入尝试；未修改游戏设置"
+source: "docs/workstreams/m6i-phone-classic-control.md"
+
+base_apk:
+  package: "com.ztgame.bob"
+  version_name: "19.6.0"
+  version_code: 1960
+  installed_on: "physical_phone"
+  evidence_level: tested
+
+runtime:
+  observed_ui_version: "19.7.3(83001217)"
+  observed_ui_version_source: "游戏内账号和设置页底部版本号"
+  verified_for_version: ["19.7.3(83001217)"]
+  evidence_level: tested
+
+account:
+  state: "logged_in_test_alt"
+  login_changed_this_round: false
+  credentials_read_or_written: false
+  personal_identifiers_recorded: false
+  evidence: "全程保持测试小号登录；未输入用户名/密码，未在 tracked 文件记录昵称、UID、设备序列号"
+  verified_for_version: ["19.7.3(83001217)"]
+
+environment:
+  device_type: "physical_phone"
+  model: "Xiaomi 23078RKD5C"
+  adb_serial: "PHONE_SERIAL"
+  android_release: "15"
+  android_sdk: 35
+  native_screen_size: [1220, 2712]
+  density_dpi: 480
+  logical_display_size: [2712, 1220]
+  display_rotation: "ROTATION_90"
+  scrcpy_version: "3.3.4"
+  scrcpy_video_header: [2712, 1224]
+  verified_for_version: ["19.7.3(83001217)"]
+  evidence_level: tested
+
+hook_state:
+  checked_on: "2026-12-30"
+  target_packages_disabled_user: 9
+  target_packages_total: 9
+  hook_processes_found: 0
+  uninstall_or_clear_performed: false
+  packages:
+    - "com.luoren.injector"
+    - "com.lockball.xposed"
+    - "org.lsposed.manager"
+    - "org.lsposed.corepatch"
+    - "me.jsonet.jshook"
+    - "com.wengui.hook"
+    - "top.hookvip.pro"
+    - "com.tianshu.injector"
+    - "com.platinmods.injector"
+  note: "开始前与结束后均核实 pm list packages -d 包含全部 9 个包且无相关进程；本轮未改 hook 设置"
+  evidence_level: tested
+
+game_settings_read_only:
+  observed_at_local: "2026-12-30T14:42:56+08:00..14:44:22+08:00"
+  changed_by_agent: false
+  evidence: "artifacts/m6i/09_settings_or_account.png, 10_game_settings.png, 11_operation_settings.png, 12..19_operation_settings_scroll*.png, 18/19_game_settings_scroll*.png（仅 ignored）"
+  operation:
+    scheme: "默认方案"
+    joystick_region: "左半屏摇杆"
+    joystick_persistent: "仅表现"
+    split_trigger_type: "抬起分身"
+    quick_skills: "开启快捷技巧功能"
+    joystick_anti_mistouch: "关闭"
+    split_damping: "开启分身阻尼"
+    merge_animation_value: 0
+    joystick_sensitivity_percent: 0
+    joystick_response_speed_percent: 0
+    arrow_follow_joystick: "关闭"
+    virtual_cursor: "开启测试版虚拟游标(所有模式)"
+    virtual_cursor_modes_checked:
+      - "极速团战"
+      - "团战模式"
+      - "极限大逃杀"
+      - "双冠模式"
+      - "自由模式"
+      - "花式巅峰赛"
+      - "生存道具赛"
+      - "巨行星"
+      - "团战巨行星"
+      - "喷射大乱斗"
+      - "喷射大逃杀"
+      - "其他模式"
+  game:
+    server: "中国区 2ms(优秀)"
+    voice: "开启"
+    visual_quality: "高"
+    resolution: "标准"
+    antialiasing: "关闭"
+    frame_rate: "高"
+    long_press_spore_continuous_spit: true
+    edge_line_assist: true
+    allow_spectator_message: true
+    invitation_shields: "all_off"
+  joystick_size_setting:
+    independent_slider_observed: false
+    note: "操作设置页(含滚动与底部)未见独立“摇杆大小”设置；仅记录渲染几何与本页其它操作项"
+    rendered_idle_base_radius_px_approx: 150
+    rendered_idle_base_diameter_px_approx: 300
+    rendered_knob_radius_px_approx: 79
+    rendered_knob_diameter_px_approx: 158
+    measurement_source: "artifacts/m6i/match_wait/wait_02.png 与 artifacts/m6i/joystick_crop.png（ignored）"
+  verified_for_version: ["19.7.3(83001217)"]
+  evidence_level: tested
+
+scrcpy_touch_mapping:
+  verified: true
+  effective_screen: [2712, 1220]
+  video_header: [2712, 1224]
+  effective_rows_half_open: [2, 1222]
+  message_screen_size_required_by_server: [2712, 1224]
+  frame_to_effective_screen: "x_screen=x_video; y_screen=y_video-2"
+  effective_to_video_message: "video_x=round(effective_x*video_width/screen_width); video_y=round(effective_y*video_height/screen_height)"
+  server_behavior: "scrcpy-server 3.3.4 PositionMapper 要求触控消息 screen_width/height 等于视频头尺寸，并将视频像素映射到逻辑显示；发送 2712x1220 会静默丢弃后续事件"
+  pointer_id: 0
+  calibration:
+    - "首轮错误尝试发送 2712x1220 消息，仅虚拟显示尚未就绪时的首条 DOWN 生效；后续 UP/事件被 PositionMapper 丢弃"
+    - "用匹配的 pointer0 UP 清除 InputDispatcher 残留；随后改为 2712x1224 消息尺寸并缩放 y，DOWN/UP 均被系统接收"
+    - "大厅菜单测试：(2615,68) 成功打开/菜单显示，系统日志同时出现 ACTION_DOWN 与 ACTION_UP；calibration report artifacts/m6i/touch_menu_video/menu_open_touch.json"
+  cleanup_wait: "发送 UP 后至少等待 350–500 ms 再关闭 session；否则 scrcpy-server 可能未处理 UP 导致系统残留按下"
+  verified_for_version: ["19.7.3(83001217)"]
+  evidence_level: tested
+
+live_classic_control:
+  mode_label: "巨星大逃杀"
+  variant: "经典"
+  entered_at_local: "2026-12-30T14:45:05.996+08:00"
+  input_lock_at_local: "2026-12-30T14:45:06.339+08:00"
+  match_queue_observed: "56/100 正在匹配中 00:02 at 14:45:09.390"
+  fresh_hud_precheck_offline:
+    screenshot: "artifacts/m6i/match_wait/wait_02.png"
+    timestamp_local: "2026-12-30T14:45:23.654+08:00"
+    state: "in_match_hud"
+    confidence: 0.738717
+    reason: "hud_layout_matched"
+  runs:
+    - id: "run1"
+      tool: "tools/device_probe/phone_classic_control.py run"
+      status: "stopped_no_visible_displacement"
+      config:
+        pointer_id: 0
+        start_xy_effective: [1356, 878]
+        end_xy_effective: [1844, 878]
+        drag_dx_px: 488
+        drag_dy_px: 0
+        normalized_dx_screen_width: 0.179941
+        direction_deg: 0.0
+        requested_hold_ms: 300
+        actual_move_to_up_ms: 499.888
+        max_attempts: 3
+        visible_change_threshold: 0.20
+        preflight_stable_samples: 2
+        max_age_ms: 500
+        min_confidence: 0.60
+      gate:
+        checks: 9
+        allowed: 9
+        blocked: 0
+        min_confidence: 0.73384
+        max_confidence: 0.735758
+        max_frame_age_ms: 53.8794
+      visibility_metric:
+        before_up: 0.073388
+        after_release: 0.072792
+        result: "below_0.20 → runner conservatively stopped after 1 attempt"
+      joystick_observation:
+        active_knob_center_px: [1551.9, 876.0]
+        touch_origin_px: [1356, 878]
+        knob_offset_px: [195.9, -2.0]
+        idle_knob_center_px: [458.8, 1008.4]
+        active_visual_response: true
+        interpretation: "角色存活；动态摇杆在触点处出现，摇杆帽向右达到约196px最大偏移，拖拽幅度≥最大行程而饱和"
+      playfield_shift_px:
+        method: "静态灰色尖刺模板相关：before_down 模板在后续帧匹配 ±70px，模板尺寸 140x130，归一化相关>0.99"
+        before_move: [0, 0]
+        before_up: [-3, 0]
+        post_release: [-24, 0]
+        interpretation: "背景/世界特征相对屏幕左移约24px，对应角色向右实际位移约24px（屏幕像素近似；非游戏世界单位）；joystick 输入真实生效"
+      stop_all_calls: 1
+      active_pointer_ids_after: []
+      cleanup_errors: []
+      evidence_level: tested
+    - id: "run2"
+      tool: "tools/device_probe/phone_classic_control.py run"
+      status: "completed_max_attempts"
+      precondition_observed_afterward: "预检帧已显示“复活倒计时 00:10 / 再过2分11秒后死亡，将不能复活”"
+      player_state: "eliminated_waiting_for_revive"
+      config:
+        pointer_id: 0
+        start_xy_effective: [900, 700]
+        end_xy_effective: [1100, 700]
+        drag_dx_px: 200
+        drag_dy_px: 0
+        normalized_dx_screen_width: 0.073746
+        direction_deg: 0.0
+        requested_hold_ms: 300
+        max_attempts: 2
+        visible_change_threshold: 0.20
+      gate:
+        checks: 16
+        allowed: 16
+        blocked: 0
+        min_confidence: 0.740391
+        max_confidence: 0.74213
+        max_frame_age_ms: 49.9651
+        false_allow_note: "M6G 将“复活倒计时/可复活”覆盖层仍判为 IN_MATCH_HUD"
+      attempts:
+        - attempt: 1
+          actual_move_to_up_ms: 502.712
+          visible_change_before_up: 0.258139
+          visible_change_after_release: 0.309131
+          joystick_knob_center_px: [459.0, 1008.8]
+          active_visual_response: false
+        - attempt: 2
+          actual_move_to_up_ms: 500.78
+          visible_change_before_up: 0.391366
+          visible_change_after_release: 0.392618
+          joystick_knob_center_px: [459.0, 1008.8]
+          active_visual_response: false
+      interpretation: "画面变化来自死亡/观战场景，不是角色位移；固定摇杆帽保持在 idle 中心，输入未产生可确认角色位移；不能把 completed_max_attempts 当作移动成功"
+      stop_all_calls: 1
+      active_pointer_ids_after: []
+      cleanup_errors: []
+      evidence_level: tested
+  totals:
+    in_match_input_attempts: 3
+    down: 3
+    move: 3
+    up: 3
+    pointer_ids: [0]
+    split_spit_feed_attack: 0
+    button_clicks_in_match: 0
+    verified_live_character_movement_attempts: 1
+    verified_live_character_movement_px_approx: 24
+    unverified_post_elimination_attempts: 2
+    stop_all_calls: 2
+    active_pointer_ids_after: []
+  result:
+    overlay_visible_at_local: "about 2026-12-30T14:47:21+08:00"
+    rank_text_observed: "第20名"
+    result_text_observed: "表现不错！再接再厉"
+    pass_summary_observed: "本场通行证提升 15级 75/100；完成5局比赛 当前进度 2/5"
+    surpass_text_observed: "你超越了98人"
+    reward_text_observed: "+1 / +3 / +8"
+    rank_points_or_tier_change: "unknown_not_visible; 结算及随后摘要未显示可确认的段位积分/星级变化，不推断为 +0 或其他数值"
+    post_result_menu_inputs: "仅用于结算继续/下一步/退出观战，均记录在 artifacts/m6i/post_menu/menu_inputs.jsonl"
+  cleanup:
+    scrcpy_processes_after: 0
+    background_capture_running: false
+    active_pointer_ids_after: []
+    input_dispatcher_pointer_errors_after_runner: 0
+    hook_packages_disabled_user: "9/9"
+    phone_final_screen: "巨星大逃杀·经典 大厅"
+  evidence_level: tested
+  verified_for_version: ["19.7.3(83001217)"]
+
+failure_attribution:
+  - id: "run1_stopped_no_visible_displacement"
+    category: "visibility_metric_false_negative"
+    observation: "门禁 9/9 通过，pointer0 真实生效且世界特征左移约24px，但 M6H 画面变化率 0.0734/0.0728 低于 0.20，runner 判为无可见位移并停止"
+    quantitative: "拖拽 dx=+488px/dy=0，方向0°，触点起点x=1356为屏幕宽度一半；动态摇杆帽中心相对触点偏移约(+195.9,-2.0)px；拖拽长度488px大于最大行程约196px，输入饱和"
+    settings_influence: "左半屏摇杆允许中心分界处动态摇杆；仅表现常驻不限制实际触点；合球动画/阻尼/分身设置与本次纯移动无关；灵敏度0%、响应速度0%未阻止移动"
+    action: "停止继续盲试；记录阈值在稀疏开局场景过低灵敏度（实际移动却低于阈值）"
+  - id: "run2_post_elimination_false_allow"
+    category: "gate_overlay_gap"
+    observation: "角色已进入复活倒计时，画面含复活/可复活覆盖层，但 M6G 16/16 次门禁均 allowed(in_match_hud, conf 0.740–0.742)"
+    quantitative: "两次 drag dx=+200px/dy=0，但摇杆帽始终在 idle 中心(459,1008.8)，无动态摇杆；高 change ratio 0.258/0.309/0.391/0.393 来自死亡/观战画面"
+    settings_influence: "与灵敏度无关；死亡后摇杆输入不驱动角色；符合左半屏区域但无角色存活前提"
+    action: "停止所有输入；作为下一卡必须先修的门禁边界：复活倒计时/可复活/死亡观战覆盖层应阻断，不能仅凭 HUD 布局放行"
+  - id: "post_run1_elimination_during_idle"
+    category: "survival_not_control_failure"
+    observation: "14:45:47.849 截图仍存活；约14:46:05.4 预检帧显示复活倒计时00:10；期间无任何输入"
+    quantitative: "淘汰发生在两次 runner 之间约10s窗口；附近可见大球，但未从视频确认具体吞噬事件，原因保持 unknown"
+    action: "不重新入局追加输入，避免超出3次额度；报告存活/结算结果与段位不可确认"
+
+evidence_index:
+  raw_media_ignored_only: true
+  settings: "artifacts/m6i/10_game_settings.png, 11_operation_settings.png, 13..19_*.png"
+  touch_mapping: "artifacts/m6i/touch_menu_video/menu_open_touch.json, 08_after_menu_open.png, touch_tab_bairen2/"
+  inputs_lock: "artifacts/m6i/classic_menu/input_lock.json, menu_inputs.jsonl"
+  runner_reports: "artifacts/m6i/run1/control_report.json, run1/gate_checks.jsonl, run1/frames/; artifacts/m6i/run2/control_report.json, run2/gate_checks.jsonl, run2/frames/"
+  key_frames:
+    - "artifacts/m6i/run1/frames/004_attempt_1_before_up_allowed.png"
+    - "artifacts/m6i/run1/frames/005_attempt_1_post_release_allowed.png"
+    - "artifacts/m6i/run2/frames/001_preflight_allowed.png"
+    - "artifacts/m6i/run2/frames/004_attempt_1_before_up_allowed.png"
+    - "artifacts/m6i/post/01_after_moves.png"
+    - "artifacts/m6i/post/obs_06.png"
+  post_result_menu: "artifacts/m6i/post_menu/menu_inputs.jsonl"
+  screenshots: "artifacts/m6i/22_after_result_continue.png, 23_after_pass_next.png, 24_after_exit_post.png"
+  derived_metrics: "artifacts/m6i/analysis_summary.json"
+
+unknowns_and_limitations:
+  - "M6G 尚未区分“存活 HUD”与“已淘汰/复活倒计时/可复活/观战”覆盖层；本轮出现 2 次死后误放行，必须先补门禁或客户端叠加条件再继续于真实对局控制。"
+  - "M6H visible_change_threshold=0.20 在稀疏开局场景出现假阴性：真实移动约24px但变化率仅0.073；该阈值不能单独证明位移，需与其他存活/位移信号联合标定。"
+  - "实际 move→up 时长约500ms（配置300ms），额外约200ms来自多次新鲜 HUD gate 读取/处理；不能声称精确300ms保持。"
+  - "摇杆帽最大行程约196px为本次观测；独立“摇杆大小”设置未在版本设置页发现，渲染半径估计依赖 ignored 截图。"
+  - "背景特征位移约24px仅提供屏幕像素近似，非游戏世界速度/位移单位；样本仅1次存活移动。"
+  - "结算未显示可确认的段位积分/星级变化，未推断具体变化；队友及账号个人标识未写入 tracked 文件。"
+  - "本轮未修改游戏设置、未切换账号、未卸载/改动 hook 包；9 个 hook 包保持 disabled-user。"
+
+next_questions:
+  - "在 M6G/M6H 上游加入复活倒计时/可复活/观战覆盖层阻断，并用本轮 run2 帧做回归测试；任何此类覆盖层必须 stop_all 且不发送输入。"
+  - "为手机基础移动标定更稳健的存活位移证据（如动态摇杆帽位置 + 静态世界特征位移），避免在稀疏场景用单一像素变化率阈值误停。"
+  - "若允许下一局：最多3次预算内优先1次左半屏有效短移并立即只读观察存活/结算；任何复活/结果覆盖层即停止，不再追加输入。"
