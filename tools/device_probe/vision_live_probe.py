@@ -36,6 +36,7 @@ from qiuqiu.device.vision_live_probe import (
 from qiuqiu.vision.live_state import LiveVisionConfig
 from qiuqiu.vision.scrcpy_adapter import ScrcpyVisionAdapter
 from qiuqiu.vision.screen_state import ConservativeScreenStateClassifier
+from qiuqiu.vision.snapshot_adapter import VisionSnapshotAdapter
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -202,10 +203,15 @@ def main(argv: list[str] | None = None) -> int:
                     classifier_gate=classifier_gate,
                     ready_check=_make_ready_check(session.video_socket),
                 )
+            snapshot_adapter = VisionSnapshotAdapter(
+                max_age_ms=500,
+                min_confidence=config.min_confidence,
+            )
             report = run_vision_probe(
                 session.video_socket,
                 adapter=probe_adapter,
                 aligned_clock=aligned_clock,
+                snapshot_adapter=snapshot_adapter,
                 duration_s=args.duration_s,
                 hard_timeout_s=args.hard_timeout_s,
                 min_packets=args.min_packets,
@@ -217,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
                 config=config,
                 video_header=video_header,
             )
-            report["milestone"] = "M3O"
+            report["milestone"] = "M3Q"
             report["latest_only_requested"] = bool(args.latest_only)
             report["classifier_calls"] = len(timed_classifier.durations_ms)
             report["classifier_gate"] = classifier_gate.stats()
@@ -267,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     report["environment"]["expected_profile"] = "ldplayer-clean-19.7.3"
     report["environment"]["expected_runtime_version"] = "19.7.3(83001217)"
     report["recorded_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    report["milestone"] = "M3Q"
     _write_json(output_path, report)
 
     summary = {
@@ -282,6 +289,7 @@ def main(argv: list[str] | None = None) -> int:
         "classifier_calls": report.get("classifier_calls"),
         "classifier_gate": report.get("classifier_gate"),
         "classifier_timing_ms": report.get("classifier_timing_ms"),
+        "snapshot": report.get("snapshot"),
         "clock_alignment": report.get("clock_alignment"),
         "observation": report.get("observation"),
         "final_classifier": report.get("final_classifier"),
